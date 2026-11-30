@@ -46,6 +46,8 @@ export function listerVariantesActives(boutiqueId: string): (VarianteRecherchee 
 
 export interface VarianteCatalogue extends VarianteRecherchee {
   categorieNom: string | null;
+  /** Vignette de la variante, sinon celle de l'article ; '' = pas de photo. */
+  vignette: string;
   quantiteDisponible: number;
   /** Article en déstockage : prixVente est alors le prix de déstockage, prixNormal l'ancien prix. */
   prixNormal: number | null;
@@ -68,6 +70,7 @@ export function listerVariantesCatalogue(boutiqueId: string, depotId?: string): 
     `SELECT v.id as id, v.produit_id as produitId, p.nom as produitNom, v.reference as reference,
             v.code_barres as codeBarres, v.prix_vente as prixVente, v.prix_achat as prixAchat,
             v.seuil_alerte as seuilAlerte, c.nom as categorieNom,
+            COALESCE(NULLIF(v.vignette, ''), p.vignette, '') as vignette,
             COALESCE(s.quantite, 0) as quantiteDisponible,
             (SELECT d.prix_destockage FROM destockages d
              WHERE d.variante_id = v.id AND d.statut = 'en_cours' AND d.supprime = 0

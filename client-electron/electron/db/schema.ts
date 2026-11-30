@@ -6,7 +6,9 @@
 // (0/1 : reste à pousser), supprime (0/1 : soft delete), date_synchronisation.
 // Les champs ImageField (photo, logo) ne sont pas synchronisés dans ce passage
 // (transfert de fichiers hors périmètre) : absents du schéma local, ignorés
-// silencieusement s'ils arrivent dans un pull (voir services/sync.ts).
+// silencieusement s'ils arrivent dans un pull (voir services/sync.ts). Les photos
+// d'articles passent par `vignette` / `photo_grande` (texte : image compressée),
+// qui voyagent comme les autres colonnes.
 const SUIVI_SYNC = `
   date_creation TEXT,
   date_modification TEXT,
@@ -66,6 +68,8 @@ CREATE TABLE IF NOT EXISTS produits (
   categorie_id TEXT,
   unite_id TEXT,
   description TEXT DEFAULT '',
+  vignette TEXT DEFAULT '',
+  photo_grande TEXT DEFAULT '',
   actif INTEGER DEFAULT 1,
   ${SUIVI_SYNC}
 );
@@ -97,6 +101,8 @@ CREATE TABLE IF NOT EXISTS variantes (
   quantite_detail REAL,
   recette_quantite REAL DEFAULT 1,
   recette_frais REAL DEFAULT 0,
+  vignette TEXT DEFAULT '',
+  photo_grande TEXT DEFAULT '',
   ${SUIVI_SYNC}
 );
 
@@ -174,6 +180,8 @@ CREATE TABLE IF NOT EXISTS ventes (
   total_net REAL DEFAULT 0,
   statut TEXT DEFAULT 'payee',
   commande_client_id TEXT,
+  date_vente TEXT,
+  saisie_differee INTEGER DEFAULT 0,
   ${SUIVI_SYNC}
 );
 

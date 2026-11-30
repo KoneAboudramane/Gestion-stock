@@ -1,5 +1,5 @@
 import { ouvrirBaseDeDonnees } from "../db";
-import { maintenant, suiviSyncNeuf } from "../db/helpers";
+import { dateVenteDe, maintenant, suiviSyncNeuf } from "../db/helpers";
 import type { CommandeClientLocale, LigneCommandeClientLocale } from "../db/schema";
 import { deposerSurCompteClient, soldeCompteClient, type OperationCompte } from "./comptesTiers";
 import { creerVente, type PaiementEntree, type VenteCreee } from "./ventes";
@@ -375,7 +375,7 @@ export async function obtenirCommandeClient(id: string): Promise<CommandeClientD
   const livraisons = (await db.getAllFromIndex("ventes", "boutique_id", commande.boutique_id))
     .filter((v) => !v.supprime && v.commande_client_id === id)
     .sort((a, b) => a.date_creation.localeCompare(b.date_creation))
-    .map((v) => ({ venteId: v.id, numero: v.numero, dateCreation: v.date_creation, totalNet: v.total_net, statut: v.statut }));
+    .map((v) => ({ venteId: v.id, numero: v.numero, dateCreation: dateVenteDe(v), totalNet: v.total_net, statut: v.statut }));
   return { ...base, lignes, livraisons, soldeCompteClient: await soldeCompteClient(commande.client_id) };
 }
 

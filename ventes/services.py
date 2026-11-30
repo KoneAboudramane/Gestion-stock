@@ -7,7 +7,10 @@ Un paiement en espèces crée aussi une entrée dans tresorerie.MouvementCaisse
 Cahier des charges §8 : numérotation automatique, devise FCFA sans décimales
 (montants arrondis à l'unité), bénéfice figé sur le coût au moment de la vente.
 """
+from datetime import timedelta
+
 from django.db import transaction
+from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
 from clients.models import Credit, MouvementCompteClient
@@ -15,7 +18,7 @@ from clients.services import solde_compte_client
 from core.services import generer_numero_sequentiel
 from stock.models import MouvementStock
 from stock.services import appliquer_mouvement, destockage_actif, terminer_destockage_si_epuise
-from tresorerie.models import MouvementCaisse
+from tresorerie.models import ClotureCaisse, MouvementCaisse
 from tresorerie.services import enregistrer_mouvement
 
 from .models import LigneVente, Paiement, Vente
@@ -25,11 +28,41 @@ def _generer_numero(boutique):
     return generer_numero_sequentiel(boutique, Vente, "VTE")
 
 
+# --- Vente faite pendant une coupure de courant, saisie après coup ----------
+# (décisions du 2026-11-29) : droit de rôle dédié, 7 jours en arrière au plus,
+# jamais dans le futur. La vente compte au jour réel dans les rapports et la
+# comptabilité ; son numéro suit le jour de saisie. L'argent en espèces entre
+# dans la caisse du jour réel tant qu'elle n'a pas été clôturée depuis, sinon
+# dans celle du jour de saisie (on ne rouvre jamais une journée clôturée).
+DELAI_SAISIE_DIFFEREE = timedelta(days=7)
+# Écart d'horloge toléré entre l'appareil et le serveur.
+TOLERANCE_HORLOGE = timedelta(minutes=5)
+
+
+def verifier_date_vente(date_vente, maintenant=None):
+    maintenant = maintenant or timezone.now()
+    if date_vente > maintenant + TOLERANCE_HORLOGE:
+        raise ValidationError("La date de la vente ne peut pas être dans le futur.")
+    if date_vente < maintenant - DELAI_SAISIE_DIFFEREE:
+        raise ValidationError("Une vente faite pendant une coupure se saisit dans les 7 jours.")
+
+
+def date_entree_caisse(depot, date_vente):
+    """Date de l'entrée d'espèces d'une vente saisie après coup (voir plus haut)."""
+    if ClotureCaisse.objects.filter(depot=depot, supprime=False, date_creation__gte=date_vente).exists():
+        return None  # journée déjà clôturée : caisse du jour de saisie
+    return date_vente
+
+
 @transaction.atomic
 def creer_vente(
     boutique, depot, utilisateur, client, statut,
-    lignes_donnees, paiements_donnees, remise_globale=0,
+    lignes_donnees, paiements_donnees, remise_globale=0, date_vente=None,
 ):
+    """`date_vente` : seulement pour une vente faite pendant une coupure,
+    saisie après coup (droit vérifié par l'appelant, voir VenteSerializer)."""
+    if date_vente is not None:
+        verifier_date_vente(date_vente)
     lignes_calculees = []
     total_brut = 0
     for donnee in lignes_donnees:
@@ -77,7 +110,10 @@ def creer_vente(
         boutique=boutique, depot=depot, client=client, utilisateur=utilisateur,
         numero=numero, total_brut=total_brut, remise=remise_globale, total_net=total_net,
         statut=statut,
+        date_vente=date_vente or timezone.now(),
+        saisie_differee=date_vente is not None,
     )
+    date_caisse = date_entree_caisse(depot, date_vente) if date_vente is not None else None
 
     for donnee in lignes_calculees:
         LigneVente.objects.create(vente=vente, **donnee)
@@ -92,11 +128,18 @@ def creer_vente(
     for donnee_paiement in paiements_donnees:
         paiement = Paiement.objects.create(vente=vente, **donnee_paiement)
         if paiement.mode == Paiement.Mode.ESPECES:
-            enregistrer_mouvement(
+            mouvement = enregistrer_mouvement(
                 depot, MouvementCaisse.Type.ENTREE, MouvementCaisse.Categorie.VENTE_ESPECES,
-                paiement.montant, motif=f"Vente {numero}", utilisateur=utilisateur,
+                paiement.montant,
+                motif=f"Vente {numero}" + (
+                    f" du {timezone.localtime(date_vente):%d/%m} (saisie après coupure)" if date_vente else ""
+                ),
+                utilisateur=utilisateur,
                 reference_type="ventes.Paiement", reference_id=paiement.id,
             )
+            if date_caisse is not None:
+                # date_creation est en auto_now_add : antidatée après coup.
+                MouvementCaisse.objects.filter(pk=mouvement.pk).update(date_creation=date_caisse)
         elif paiement.mode == Paiement.Mode.COMPTE_CLIENT:
             MouvementCompteClient.objects.create(
                 client=client, type=MouvementCompteClient.Type.UTILISATION, montant=paiement.montant,

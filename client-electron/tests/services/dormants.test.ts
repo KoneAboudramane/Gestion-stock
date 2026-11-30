@@ -46,7 +46,7 @@ describe("rapports.produitsDormants", () => {
       lignes: [{ varianteId, quantite: 1 }],
       paiements: [{ mode: "especes", montant: prix }],
     });
-    executer("UPDATE ventes SET date_creation = ? WHERE id = ?", [il_y_a(joursVente), vente.id]);
+    executer("UPDATE ventes SET date_creation = ?, date_vente = ? WHERE id = ?", [il_y_a(joursVente), il_y_a(joursVente), vente.id]);
   }
 
   beforeEach(async () => {

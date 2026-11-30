@@ -65,6 +65,9 @@ export default function AccesCreationBoutique({ allerConnexion }: { allerConnexi
   // Laissez-passer admin : appareil qui n'a jamais vu internet (docs/plan_laissez_passer_admin.md).
   const [avecLaissezPasser, setAvecLaissezPasser] = useState(false);
   const [laissezPasser, setLaissezPasser] = useState("");
+  // Double vérification exigée pour ce compte : 2e étape, code de l'appli d'authentification.
+  const [jetonEtape, setJetonEtape] = useState<string | null>(null);
+  const [code, setCode] = useState("");
 
   async function chargerEtatConnexion() {
     const etat = await api.auth.etatConnexionAdmin();
@@ -86,6 +89,8 @@ export default function AccesCreationBoutique({ allerConnexion }: { allerConnexi
     setModaleOuverte(null);
     setValide(false);
     setPassword("");
+    setJetonEtape(null);
+    setCode("");
   }
   useInactivite(5 * 60_000, valide, verrouiller);
 
@@ -108,7 +113,12 @@ export default function AccesCreationBoutique({ allerConnexion }: { allerConnexi
           ? await api.auth.connexionAdminParLaissezPasser(laissezPasser, username.trim(), password)
           : await api.auth.connexionAdmin(username.trim(), password);
       if (resultat.succes) {
-        setValide(true);
+        if (resultat.resultat && resultat.resultat.etape === "code") {
+          setJetonEtape(resultat.resultat.jetonEtape);
+          setCode("");
+        } else {
+          setValide(true);
+        }
       } else {
         setErreur(resultat.message);
         setPassword("");
@@ -117,6 +127,38 @@ export default function AccesCreationBoutique({ allerConnexion }: { allerConnexi
     } finally {
       setEnCours(false);
     }
+  }
+
+  async function verifierCode(evenement: React.FormEvent) {
+    evenement.preventDefault();
+    if (!jetonEtape) return;
+    setErreur(null);
+    setEnCours(true);
+    try {
+      const resultat = await api.auth.validerCodeAdmin(username.trim(), password, jetonEtape, code);
+      if (resultat.succes) {
+        setJetonEtape(null);
+        setCode("");
+        setValide(true);
+      } else {
+        setErreur(resultat.message);
+        setCode("");
+        // Étape expirée (5 min) : retour au mot de passe.
+        if (/expirée/i.test(resultat.message)) {
+          setJetonEtape(null);
+          setPassword("");
+        }
+      }
+    } finally {
+      setEnCours(false);
+    }
+  }
+
+  function annulerCode() {
+    setJetonEtape(null);
+    setCode("");
+    setPassword("");
+    setErreur(null);
   }
 
   if (valide) {
@@ -145,6 +187,45 @@ export default function AccesCreationBoutique({ allerConnexion }: { allerConnexi
         {modaleOuverte === "abonnement" && <GererAbonnement onFermer={fermer} username={username} password={password} />}
         {modaleOuverte === "options" && <ModaleOptionsBoutique onFermer={fermer} username={username} password={password} />}
       </>
+    );
+  }
+
+  if (jetonEtape) {
+    return (
+      <div className="ecran-auth">
+        <div className="panneau-formulaire">
+          <form onSubmit={verifierCode} className="carte-auth carte-auth-admin">
+            <div className="entete-auth-admin">
+              <span className="icone-auth-admin">🔐</span>
+              <div>
+                <h1>Double vérification</h1>
+                <p className="sous-titre">Compte {username.trim()} : mot de passe accepté.</p>
+              </div>
+            </div>
+            {erreur && <div className="message-erreur">{erreur}</div>}
+            <label>
+              Code à 6 chiffres de votre appli d'authentification
+              <input
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/[^0-9]/g, "").slice(0, 6))}
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                placeholder="123456"
+                autoFocus
+                required
+                pattern="[0-9]{6}"
+              />
+              <span className="sous-info">Le code change toutes les 30 secondes. Il est demandé une fois par ouverture de l'appli.</span>
+            </label>
+            <button type="submit" className="bouton-primaire" disabled={enCours || code.length !== 6}>
+              {enCours ? "Vérification…" : "🔓 Valider le code"}
+            </button>
+            <button type="button" className="lien" onClick={annulerCode}>
+              ← Revenir au mot de passe
+            </button>
+          </form>
+        </div>
+      </div>
     );
   }
 

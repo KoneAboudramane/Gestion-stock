@@ -1,5 +1,5 @@
 import { ouvrirBaseDeDonnees } from "../db";
-import { ecrireLigne, suiviSyncNeuf } from "../db/helpers";
+import { dateVenteDe, ecrireLigne, suiviSyncNeuf } from "../db/helpers";
 import type { ReleveDormantsLocal, VenteLocale } from "../db/schema";
 import { listerDestockages } from "./stock";
 
@@ -70,7 +70,7 @@ async function ventesPeriode(boutiqueId: string, debut: string, fin: string): Pr
   const db = await ouvrirBaseDeDonnees();
   const ventes = await db.getAllFromIndex("ventes", "boutique_id", boutiqueId);
   return ventes.filter(
-    (v) => !v.supprime && v.statut !== "annulee" && v.date_creation >= debut && v.date_creation <= fin,
+    (v) => !v.supprime && v.statut !== "annulee" && dateVenteDe(v) >= debut && dateVenteDe(v) <= fin,
   );
 }
 
@@ -115,7 +115,7 @@ export async function ventesParJour(boutiqueId: string, debut: string, fin: stri
   const ventes = await ventesPeriode(boutiqueId, debut, fin);
   const parJour = new Map<string, number>();
   for (const v of ventes) {
-    const jour = v.date_creation.slice(0, 10);
+    const jour = dateVenteDe(v).slice(0, 10);
     parJour.set(jour, (parJour.get(jour) ?? 0) + v.total_net);
   }
   return [...parJour.entries()].map(([jour, totalNet]) => ({ jour, totalNet })).sort((a, b) => a.jour.localeCompare(b.jour));
@@ -349,7 +349,7 @@ export async function produitsDormants(boutiqueId: string, jours: number): Promi
     for (const l of await db.getAllFromIndex("lignes_vente", "vente_id", vente.id)) {
       if (l.supprime) continue;
       const actuelle = derniereVenteParVariante.get(l.variante_id);
-      if (!actuelle || vente.date_creation > actuelle) derniereVenteParVariante.set(l.variante_id, vente.date_creation);
+      if (!actuelle || dateVenteDe(vente) > actuelle) derniereVenteParVariante.set(l.variante_id, dateVenteDe(vente));
     }
   }
 
@@ -486,12 +486,12 @@ export async function sortiesDormance(boutiqueId: string, seuil: number): Promis
     for (const l of await db.getAllFromIndex("lignes_vente", "vente_id", vente.id)) {
       if (l.supprime) continue;
       ajouter(l.variante_id, {
-        date: vente.date_creation,
+        date: dateVenteDe(vente),
         type: "vente",
         enDestockage: !!l.destockage_id,
         sortie: {
           id: `vente-${l.id}`,
-          date: vente.date_creation,
+          date: dateVenteDe(vente),
           varianteId: l.variante_id,
           action: "revendu",
           motif: "",

@@ -5,6 +5,8 @@ import type { CSSProperties } from "react";
 
 import type { Session } from "../api";
 import ChampMontant from "../components/ChampMontant";
+import ChoixPhoto, { CellulePhoto, Vignette } from "../components/ChoixPhoto";
+import type { PhotoArticle } from "../lib/photo";
 import ModaleConfirmation from "../components/ModaleConfirmation";
 import ModaleRecette from "../components/ModaleRecette";
 import { formaterMontant } from "../lib/formatage";
@@ -17,6 +19,8 @@ import {
   creerProduit,
   creerValeurAttribut,
   creerVariante,
+  definirPhotoProduit,
+  definirPhotoVariante,
   ErreurProduit,
   listerAttributs,
   listerCategories,
@@ -507,6 +511,19 @@ function DetailProduit({
   const [ventesHistorique, setVentesHistorique] = useState<LigneVenteHistorique[]>([]);
   const [pageDetail, setPageDetail] = useState<"details" | "mouvements" | "ventes" | "detail">("details");
 
+  /** Photo de l'article (null = la retirer). Une erreur remonte au sélecteur, qui l'affiche. */
+  async function enregistrerPhotoProduit(photo: PhotoArticle | null) {
+    if (!produit) return;
+    await definirPhotoProduit(produit.id, photo);
+    await rafraichir();
+  }
+
+  /** Photo propre à une variante (null = la retirer : celle de l'article s'affiche). */
+  async function enregistrerPhotoVariante(varianteId: string, photo: PhotoArticle | null) {
+    await definirPhotoVariante(varianteId, photo);
+    await rafraichir();
+  }
+
   async function rafraichir() {
     const resultat = await obtenirProduit(produitId);
     if (resultat) setProduit(resultat);
@@ -677,6 +694,16 @@ function DetailProduit({
                 </>
               ) : (
                 <div className="fiche-infos-produit">
+                  {(peutGerer || produit.photoGrande) && (
+                    <ChoixPhoto
+                      photo={produit.photoGrande}
+                      taille="grande"
+                      libelle="Photo de l'article"
+                      desactive={!peutGerer}
+                      onChoisie={(photo) => enregistrerPhotoProduit(photo)}
+                      onRetiree={peutGerer ? () => enregistrerPhotoProduit(null) : undefined}
+                    />
+                  )}
                   <div>
                     <span className="sous-info">Catégorie</span>
                     <strong>{produit.categorieNom || "—"}</strong>
@@ -744,7 +771,22 @@ function DetailProduit({
                       return (
                         <tr key={v.id}>
                           <td data-label="N°">{index + 1}</td>
-                          <td data-label="Référence">{v.reference || ""}</td>
+                          <td data-label="Référence">
+                            <span className="reference-avec-photo">
+                              {produit.variantes.length > 1 && (peutGerer || v.vignette || produit.vignette) && (
+                                <ChoixPhoto
+                                  photo={v.vignette}
+                                  heritee={produit.vignette}
+                                  taille="petite"
+                                  libelle="Photo de la variante"
+                                  desactive={!peutGerer}
+                                  onChoisie={(photo) => enregistrerPhotoVariante(v.id, photo)}
+                                  onRetiree={peutGerer ? () => enregistrerPhotoVariante(v.id, null) : undefined}
+                                />
+                              )}
+                              {v.reference || ""}
+                            </span>
+                          </td>
                           {afficherCodeBarres && <td data-label="Code-barres">{v.codeBarres || ""}</td>}
                           {afficherAttributs && <td data-label="Attributs">{v.valeurs.join(", ") || ""}</td>}
                           {peutVoirCout && (
@@ -991,6 +1033,8 @@ interface LigneProduitGroupe {
   quantiteInitiale: string;
   /** « Se vend aussi au détail » : l'article de détail à créer et relier. */
   detail: { quantite: number; uniteId: string; uniteNom: string; nom: string; prixVente: number } | null;
+  /** Photo choisie (déjà réduite), enregistrée avec l'article. */
+  photo: PhotoArticle | null;
 }
 
 /**
@@ -1086,6 +1130,7 @@ function FormulaireProduitsGroupe({
   const [prixVente, setPrixVente] = useState("0");
   const [seuilAlerte, setSeuilAlerte] = useState("0");
   const [quantiteInitiale, setQuantiteInitiale] = useState("0");
+  const [photo, setPhoto] = useState<PhotoArticle | null>(null);
   const [avecDetail, setAvecDetail] = useState(false);
   const [detailQuantite, setDetailQuantite] = useState("");
   const [detailUniteId, setDetailUniteId] = useState("");
@@ -1126,6 +1171,10 @@ function FormulaireProduitsGroupe({
   }
 
   const [lignes, setLignes] = useState<LigneProduitGroupe[]>([]);
+  // Ligne de la liste rechargée dans le formulaire pour être corrigée (✏️), sinon null.
+  const [ligneEnModificationId, setLigneEnModificationId] = useState<string | null>(null);
+  // Colonne « Photo » de la liste en attente : dès qu'une ligne a une photo.
+  const listeGroupeAvecPhotos = lignes.some((l) => l.photo);
   const [erreur, setErreur] = useState<string | null>(null);
   const [enCours, setEnCours] = useState(false);
   const [prochaineRefBase, setProchaineRefBase] = useState<number | null>(null);
@@ -1155,23 +1204,69 @@ function FormulaireProduitsGroupe({
     return `REF-${String(prochaineRefBase + index).padStart(6, "0")}`;
   }
 
-  function ajouterProduit(): LigneProduitGroupe | null {
+  /** Vide le formulaire de gauche (après un ajout, une mise à jour ou une modification abandonnée). */
+  function viderFormulaire() {
+    setNom("");
+    setCategorieId("");
+    setUniteId("");
+    setCodeBarres("");
+    setPrixAchat("0");
+    setPrixVente("0");
+    setSeuilAlerte("0");
+    setQuantiteInitiale("0");
+    setAvecDetail(false);
+    setDetailQuantite("");
+    setDetailUniteId("");
+    setDetailNom("");
+    setDetailNomModifie(false);
+    setDetailPrix("0");
+    setDetailPrixModifie(false);
+    setPhoto(null);
+    setLigneEnModificationId(null);
+  }
+
+  /** ✏️ : recharge une ligne de la liste dans le formulaire, pour la corriger. */
+  function modifierLigne(ligne: LigneProduitGroupe) {
+    setErreur(null);
+    setNom(ligne.nom);
+    setCategorieId(ligne.categorieId);
+    setUniteId(ligne.uniteId);
+    setCodeBarres(ligne.codeBarres);
+    setPrixAchat(ligne.prixAchat);
+    setPrixVente(ligne.prixVente);
+    setSeuilAlerte(ligne.seuilAlerte);
+    setQuantiteInitiale(ligne.quantiteInitiale);
+    setAvecDetail(!!ligne.detail);
+    setDetailQuantite(ligne.detail ? String(ligne.detail.quantite) : "");
+    setDetailUniteId(ligne.detail?.uniteId ?? "");
+    // Nom et prix du détail tels qu'ils avaient été validés (pas recalculés).
+    setDetailNom(ligne.detail?.nom ?? "");
+    setDetailNomModifie(!!ligne.detail);
+    setDetailPrix(ligne.detail ? String(ligne.detail.prixVente) : "0");
+    setDetailPrixModifie(!!ligne.detail);
+    setPhoto(ligne.photo);
+    setLigneEnModificationId(ligne.id);
+  }
+
+  /** Ajoute l'article saisi à la liste, ou met à jour la ligne en modification (à sa place). Renvoie la nouvelle liste. */
+  function ajouterProduit(): LigneProduitGroupe[] | null {
     if (!nom.trim()) return null;
     const cle = cleNomArticle(nom);
-    const nomPris = [...nomsExistants, ...lignes.map((l) => l.nom)].find((n) => cleNomArticle(n) === cle);
+    const autresLignes = lignes.filter((l) => l.id !== ligneEnModificationId);
+    const nomPris = [...nomsExistants, ...autresLignes.map((l) => l.nom)].find((n) => cleNomArticle(n) === cle);
     if (nomPris) {
       setErreur(`Un article nommé « ${nomPris} » existe déjà${nomsExistants.includes(nomPris) ? "" : " dans la liste"}.`);
       return null;
     }
     const code = codeBarres.trim();
-    const codePris = code ? lignes.find((l) => l.codeBarres.trim() === code) : undefined;
+    const codePris = code ? autresLignes.find((l) => l.codeBarres.trim() === code) : undefined;
     if (codePris) {
       setErreur(`Le code-barres ${code} est déjà utilisé par « ${codePris.nom} » dans la liste.`);
       return null;
     }
     setErreur(null);
     const ligne: LigneProduitGroupe = {
-      id: crypto.randomUUID(),
+      id: ligneEnModificationId ?? crypto.randomUUID(),
       nom: nom.trim(),
       categorieId,
       categorieNom: categories.find((c) => c.id === categorieId)?.nom ?? "",
@@ -1192,24 +1287,14 @@ function FormulaireProduitsGroupe({
               prixVente: Number(detailPrix) || 0,
             }
           : null,
+      photo,
     };
-    setLignes((actuel) => [...actuel, ligne]);
-    setNom("");
-    setCategorieId("");
-    setUniteId("");
-    setCodeBarres("");
-    setPrixAchat("0");
-    setPrixVente("0");
-    setSeuilAlerte("0");
-    setQuantiteInitiale("0");
-    setAvecDetail(false);
-    setDetailQuantite("");
-    setDetailUniteId("");
-    setDetailNom("");
-    setDetailNomModifie(false);
-    setDetailPrix("0");
-    setDetailPrixModifie(false);
-    return ligne;
+    const nouvelleListe = ligneEnModificationId
+      ? lignes.map((l) => (l.id === ligneEnModificationId ? ligne : l))
+      : [...lignes, ligne];
+    setLignes(nouvelleListe);
+    viderFormulaire();
+    return nouvelleListe;
   }
 
   function surEntree(evenement: React.KeyboardEvent) {
@@ -1221,6 +1306,7 @@ function FormulaireProduitsGroupe({
 
   function retirerLigne(id: string) {
     setLignes((actuel) => actuel.filter((l) => l.id !== id));
+    if (id === ligneEnModificationId) viderFormulaire();
   }
 
   async function soumettre(evenement: React.FormEvent) {
@@ -1236,8 +1322,11 @@ function FormulaireProduitsGroupe({
 
   async function choisirArticleEnCours(ajouter: boolean) {
     setFenetreEnCours(false);
-    const ligne = ajouter ? ajouterProduit() : null;
-    await verifierEtEnregistrer(ligne ? [...lignes, ligne] : lignes);
+    const liste = ajouter ? ajouterProduit() : null;
+    // Ajout refusé (nom ou code-barres en double) : l'erreur est affichée, on n'enregistre pas.
+    if (ajouter && !liste) return;
+    if (!ajouter) viderFormulaire();
+    await verifierEtEnregistrer(liste ?? lignes);
   }
 
   async function verifierEtEnregistrer(liste: LigneProduitGroupe[]) {
@@ -1288,6 +1377,14 @@ function FormulaireProduitsGroupe({
         }
         // Créé : retiré de la liste, pour ne pas le recréer si la suite échoue et qu'on réessaie.
         setLignes((actuel) => actuel.filter((l) => l.id !== ligne.id));
+        if (ligne.photo) {
+          try {
+            await definirPhotoProduit(cree.id, ligne.photo);
+          } catch (e) {
+            setErreur(`"${ligne.nom}" créé, mais sa photo a échoué : ${e instanceof Error ? e.message : "erreur inattendue."}`);
+            return;
+          }
+        }
         if (ligne.detail) {
           try {
             await creerArticleDeDetail({
@@ -1348,7 +1445,16 @@ function FormulaireProduitsGroupe({
           <div className="grille-champs ajout-produit-groupe">
             <label>
               Désignation
-              <input value={nom} onChange={(e) => setNom(e.target.value)} onKeyDown={surEntree} autoFocus />
+              <span className="champ-avec-photo">
+                <input value={nom} onChange={(e) => setNom(e.target.value)} onKeyDown={surEntree} autoFocus />
+                <ChoixPhoto
+                  photo={photo?.vignette ?? ""}
+                  taille="petite"
+                  libelle="Photo de l'article"
+                  onChoisie={setPhoto}
+                  onRetiree={() => setPhoto(null)}
+                />
+              </span>
             </label>
             <label>
               Catégorie
@@ -1599,9 +1705,16 @@ function FormulaireProduitsGroupe({
                 ))}
               </select>
             </label>
-            <button type="button" className="bouton-ajouter-produit-groupe" onClick={ajouterProduit}>
-              + Ajouter à la liste
-            </button>
+            <div className="actions-ajout-produit-groupe">
+              <button type="button" className="bouton-ajouter-produit-groupe" onClick={() => ajouterProduit()}>
+                {ligneEnModificationId ? "✔ Mettre à jour la ligne" : "+ Ajouter à la liste"}
+              </button>
+              {ligneEnModificationId && (
+                <button type="button" className="bouton-annuler-modification-groupe" onClick={viderFormulaire}>
+                  ✕ Annuler la modification
+                </button>
+              )}
+            </div>
           </div>
         </div>
 
@@ -1611,6 +1724,7 @@ function FormulaireProduitsGroupe({
               <thead>
                 <tr>
                   <th className="colonne-numero-groupe">N°</th>
+                  {listeGroupeAvecPhotos && <th className="colonne-photo">Photo</th>}
                   <th>Référence</th>
                   <th className="col-designation-groupe">Désignation</th>
                   <th>Catégorie</th>
@@ -1625,8 +1739,27 @@ function FormulaireProduitsGroupe({
               </thead>
               <tbody>
                 {lignes.map((l, index) => (
-                  <tr key={l.id}>
+                  <tr
+                    key={l.id}
+                    className={`ligne-groupe-cliquable${l.id === ligneEnModificationId ? " ligne-groupe-en-modification" : ""}`}
+                    onClick={() => modifierLigne(l)}
+                    title="Cliquer pour modifier"
+                  >
                     <td data-label="N°" className="colonne-numero-groupe">{index + 1}</td>
+                    {listeGroupeAvecPhotos && (
+                      <td data-label="Photo" className="colonne-photo">
+                        <CellulePhoto
+                          vignette={l.photo?.vignette ?? ""}
+                          titre={l.nom}
+                          chargerGrande={() => l.photo?.photoGrande ?? ""}
+                          onAjouter={(photo) => {
+                          setLignes((actuel) => actuel.map((x) => (x.id === l.id ? { ...x, photo } : x)));
+                          // Ligne en cours de correction : le formulaire garde la même photo.
+                          if (l.id === ligneEnModificationId) setPhoto(photo);
+                        }}
+                        />
+                      </td>
+                    )}
                     <td data-label="Référence" className="reference-auto">{referenceApercu(index)}</td>
                     <td data-label="Désignation" className="col-designation-groupe">
                       {l.nom}
@@ -1647,9 +1780,23 @@ function FormulaireProduitsGroupe({
                     <td className="colonne-numero-groupe">
                       <button
                         type="button"
+                        className="bouton-modifier-ligne-groupe"
+                        title="Modifier cet article"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          modifierLigne(l);
+                        }}
+                      >
+                        ✏️
+                      </button>
+                      <button
+                        type="button"
                         className="bouton-retirer-ligne-groupe"
                         title="Retirer de la liste"
-                        onClick={() => retirerLigne(l.id)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          retirerLigne(l.id);
+                        }}
                       >
                         ✕
                       </button>
@@ -1661,6 +1808,7 @@ function FormulaireProduitsGroupe({
                 {Array.from({ length: Math.max(0, 10 - lignes.length) }).map((_, i) => (
                   <tr key={`vide-${i}`} className="ligne-groupe-vide">
                     <td className="colonne-numero-groupe">&nbsp;</td>
+                    {listeGroupeAvecPhotos && <td className="colonne-photo">&nbsp;</td>}
                     <td>&nbsp;</td>
                     <td className="col-designation-groupe">&nbsp;</td>
                     <td>&nbsp;</td>
@@ -1692,10 +1840,19 @@ function FormulaireProduitsGroupe({
       {fenetreEnCours && (
         <div className="fond-modale" onClick={() => setFenetreEnCours(false)}>
           <div className="modale-confirmation" onClick={(e) => e.stopPropagation()}>
-            <h3>Article pas encore dans la liste</h3>
+            <h3>{ligneEnModificationId ? "Modification pas encore appliquée" : "Article pas encore dans la liste"}</h3>
             <p>
-              « <strong>{nom.trim()}</strong> » est en cours de saisie mais n'a pas été ajouté à la liste. L'ajouter avant
-              d'enregistrer ?
+              {ligneEnModificationId ? (
+                <>
+                  La modification de « <strong>{nom.trim()}</strong> » n'a pas été appliquée à la liste. L'appliquer avant
+                  d'enregistrer ?
+                </>
+              ) : (
+                <>
+                  « <strong>{nom.trim()}</strong> » est en cours de saisie mais n'a pas été ajouté à la liste. L'ajouter
+                  avant d'enregistrer ?
+                </>
+              )}
             </p>
             <div className="actions-formulaire">
               <button type="button" className="lien" onClick={() => setFenetreEnCours(false)}>
@@ -1703,11 +1860,11 @@ function FormulaireProduitsGroupe({
               </button>
               {lignes.length > 0 && (
                 <button type="button" className="lien" onClick={() => choisirArticleEnCours(false)}>
-                  Enregistrer sans lui
+                  {ligneEnModificationId ? "Enregistrer sans la modification" : "Enregistrer sans lui"}
                 </button>
               )}
               <button type="button" className="bouton-valider" onClick={() => choisirArticleEnCours(true)} autoFocus>
-                Ajouter et enregistrer
+                {ligneEnModificationId ? "Appliquer et enregistrer" : "Ajouter et enregistrer"}
               </button>
             </div>
           </div>
@@ -1812,6 +1969,17 @@ function OngletProduits({ session }: { session: Session }) {
   });
   const [produitASupprimerId, setProduitASupprimerId] = useState<string | null>(null);
 
+  /** Photo en grand d'un article de la liste (celle de l'article, sinon d'une variante). */
+  async function grandePhotoArticle(id: string): Promise<string> {
+    const detail = await obtenirProduit(id);
+    return detail?.photoGrande || detail?.variantes.find((v) => v.photoGrande)?.photoGrande || "";
+  }
+
+  async function ajouterPhotoArticle(id: string, photo: PhotoArticle) {
+    await definirPhotoProduit(id, photo);
+    await rafraichirListe();
+  }
+
   async function rafraichirListe() {
     setProduits(await listerProduitsLocal(session.boutiqueId));
   }
@@ -1886,6 +2054,8 @@ function OngletProduits({ session }: { session: Session }) {
     statut: p.actif ? "Actif" : "Inactif",
   }));
 
+  // Au moins une photo dans la liste : chaque nom garde la place d'une vignette (alignement).
+  const listeAvecPhotos = produitsVisibles.some((p) => p.vignette);
   const produitsTries = useMemo(() => {
     const copie = [...produitsVisibles];
     copie.sort((a, b) => {
@@ -2028,6 +2198,7 @@ function OngletProduits({ session }: { session: Session }) {
           <thead>
             <tr>
               <th>N°</th>
+              {listeAvecPhotos && <th className="colonne-photo">Photo</th>}
               <th>Référence</th>
               <th className="th-triable" onClick={() => basculerTri("nom")}>
                 Désignation{icone("nom")}
@@ -2049,6 +2220,16 @@ function OngletProduits({ session }: { session: Session }) {
             {produitsTries.map((p, index) => (
               <tr key={p.id} onClick={() => setProduitSelectionneId(p.id)}>
                 <td data-label="N°">{index + 1}</td>
+                {listeAvecPhotos && (
+                  <td data-label="Photo" className="colonne-photo">
+                    <CellulePhoto
+                      vignette={p.vignette}
+                      titre={p.nom}
+                      chargerGrande={() => grandePhotoArticle(p.id)}
+                      onAjouter={peutGerer ? (photo) => ajouterPhotoArticle(p.id, photo) : undefined}
+                    />
+                  </td>
+                )}
                 <td data-label="Référence">{p.reference || ""}</td>
                 <td data-label="Désignation">
                   {p.nom}
@@ -2125,6 +2306,7 @@ function OngletProduits({ session }: { session: Session }) {
             {Array.from({ length: Math.max(0, 10 - Math.max(1, produitsTries.length)) }).map((_, i) => (
               <tr key={`vide-${i}`} className="ligne-groupe-vide">
                 <td>&nbsp;</td>
+                {listeAvecPhotos && <td className="colonne-photo">&nbsp;</td>}
                 <td>&nbsp;</td>
                 <td>&nbsp;</td>
                 <td>&nbsp;</td>

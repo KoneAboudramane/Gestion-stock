@@ -1,3 +1,4 @@
+import { dateVenteDe } from "../db/helpers";
 import { ouvrirBaseDeDonnees } from "../db";
 import {
   libelleCategorieDepense,
@@ -139,7 +140,7 @@ export async function genererEcrituresLocales(boutiqueId: string): Promise<Ecrit
       if (tva) lignes.push(ligne("4431", 0, tva));
       ecritures.push({
         id: `vente-paiement-${paiement.id}`,
-        date: vente.date_creation.slice(0, 10),
+        date: dateVenteDe(vente).slice(0, 10),
         journal: "VE",
         libelle: `Vente ${vente.numero || vente.id} (${libelleModePaiement(paiement.mode)})`,
         referenceType: "ventes.Paiement",

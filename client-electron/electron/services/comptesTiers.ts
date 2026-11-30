@@ -438,7 +438,7 @@ export function resumesComptesFournisseurs(boutiqueId: string, depuis: string): 
 
 export function releveCompletClient(clientId: string): OperationTiers[] {
   const ventes = tousLesResultats<Omit<VenteBrute, "paiements">>(
-    `SELECT id, numero, total_net as totalNet, statut, date_creation as dateCreation, date_modification as dateModification
+    `SELECT id, numero, total_net as totalNet, statut, COALESCE(date_vente, date_creation) as dateCreation, date_modification as dateModification
      FROM ventes WHERE client_id = ? AND supprime = 0`,
     [clientId],
   );

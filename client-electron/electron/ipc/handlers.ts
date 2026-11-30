@@ -147,6 +147,11 @@ export function enregistrerLesHandlers(): void {
   ipcMain.handle("auth:connexionAdmin", (_evt, username: string, password: string) =>
     executerEnSecuriteAsync(() => auth.connexionAdmin(username, password)),
   );
+  ipcMain.handle(
+    "auth:validerCodeAdmin",
+    (_evt, username: string, password: string, jetonEtape: string, code: string) =>
+      executerEnSecuriteAsync(() => auth.validerCodeAdmin(username, password, jetonEtape, code)),
+  );
   ipcMain.handle("auth:connexionAdminParLaissezPasser", (_evt, code: string, username: string, password: string) =>
     executerEnSecuriteAsync(() => auth.connexionAdminParLaissezPasser(code, username, password)),
   );
@@ -386,6 +391,12 @@ export function enregistrerLesHandlers(): void {
     executerEnSecurite(() => produits.modifierProduit(id, champs)),
   );
   ipcMain.handle("produits:supprimer", (_evt, id: string) => executerEnSecurite(() => produits.supprimerProduit(id)));
+  ipcMain.handle("produits:definirPhoto", (_evt, id: string, photo: produits.PhotoArticle | null) =>
+    executerEnSecurite(() => produits.definirPhotoProduit(id, photo)),
+  );
+  ipcMain.handle("variantes:definirPhoto", (_evt, id: string, photo: produits.PhotoArticle | null) =>
+    executerEnSecurite(() => produits.definirPhotoVariante(id, photo)),
+  );
   ipcMain.handle("produits:usagesCatalogue", (_evt, boutiqueId: string) => produits.usagesCatalogue(boutiqueId));
   ipcMain.handle("produits:prochaineReference", (_evt, boutiqueId: string) =>
     produits.prochaineReferenceProduit(boutiqueId),

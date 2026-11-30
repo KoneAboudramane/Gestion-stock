@@ -18,6 +18,8 @@ interface VenteBrute {
   id: string;
   numero: string;
   date_creation: string;
+  /** Moment réel de la vente (absent sur un serveur pas encore à jour). */
+  date_vente?: string;
   statut: "payee" | "credit" | "annulee";
   total_net: string;
   client: string | null;
@@ -27,7 +29,7 @@ function versVenteResume(b: VenteBrute): VenteResume {
   return {
     id: b.id,
     numero: b.numero,
-    dateCreation: b.date_creation,
+    dateCreation: b.date_vente ?? b.date_creation,
     statut: b.statut,
     totalNet: Number(b.total_net),
     clientId: b.client,

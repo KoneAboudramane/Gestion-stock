@@ -88,7 +88,7 @@ export function syntheseVentes(boutiqueId: string, debut: string, fin: string): 
     `SELECT COALESCE(SUM(total_brut), 0) as totalBrut, COALESCE(SUM(remise), 0) as totalRemises,
             COALESCE(SUM(total_net), 0) as totalNet, COUNT(*) as nombreVentes
      FROM ventes
-     WHERE boutique_id = ? AND supprime = 0 AND statut != 'annulee' AND date_creation BETWEEN ? AND ?`,
+     WHERE boutique_id = ? AND supprime = 0 AND statut != 'annulee' AND COALESCE(date_vente, date_creation) BETWEEN ? AND ?`,
     [boutiqueId, debut, fin],
   )!;
 
@@ -97,7 +97,7 @@ export function syntheseVentes(boutiqueId: string, debut: string, fin: string): 
      FROM lignes_vente lv
      JOIN ventes v ON v.id = lv.vente_id
      WHERE v.boutique_id = ? AND v.supprime = 0 AND v.statut != 'annulee'
-       AND v.date_creation BETWEEN ? AND ? AND lv.supprime = 0`,
+       AND COALESCE(v.date_vente, v.date_creation) BETWEEN ? AND ? AND lv.supprime = 0`,
     [boutiqueId, debut, fin],
   )!;
 
@@ -124,9 +124,9 @@ export interface LigneVentesParJour {
 
 export function ventesParJour(boutiqueId: string, debut: string, fin: string): LigneVentesParJour[] {
   return tousLesResultats<LigneVentesParJour>(
-    `SELECT substr(date_creation, 1, 10) as jour, COALESCE(SUM(total_net), 0) as totalNet
+    `SELECT substr(COALESCE(date_vente, date_creation), 1, 10) as jour, COALESCE(SUM(total_net), 0) as totalNet
      FROM ventes
-     WHERE boutique_id = ? AND supprime = 0 AND statut != 'annulee' AND date_creation BETWEEN ? AND ?
+     WHERE boutique_id = ? AND supprime = 0 AND statut != 'annulee' AND COALESCE(date_vente, date_creation) BETWEEN ? AND ?
      GROUP BY jour
      ORDER BY jour ASC`,
     [boutiqueId, debut, fin],
@@ -148,7 +148,7 @@ export function topClients(boutiqueId: string, debut: string, fin: string, limit
             COUNT(*) as nombreVentes, COALESCE(SUM(v.total_net), 0) as totalNet
      FROM ventes v
      JOIN clients cl ON cl.id = v.client_id
-     WHERE v.boutique_id = ? AND v.supprime = 0 AND v.statut != 'annulee' AND v.date_creation BETWEEN ? AND ?
+     WHERE v.boutique_id = ? AND v.supprime = 0 AND v.statut != 'annulee' AND COALESCE(v.date_vente, v.date_creation) BETWEEN ? AND ?
      GROUP BY cl.id, cl.nom
      ORDER BY totalNet DESC
      LIMIT ?`,
@@ -182,7 +182,7 @@ export function topProduits(
      JOIN variantes va ON va.id = lv.variante_id
      JOIN produits p ON p.id = va.produit_id
      WHERE v.boutique_id = ? AND v.supprime = 0 AND v.statut != 'annulee'
-       AND v.date_creation BETWEEN ? AND ? AND lv.supprime = 0
+       AND COALESCE(v.date_vente, v.date_creation) BETWEEN ? AND ? AND lv.supprime = 0
      GROUP BY lv.variante_id, p.nom, va.reference
      ORDER BY quantiteVendue ${direction}
      LIMIT ?`,
@@ -274,7 +274,7 @@ export function produitsDormants(boutiqueId: string, jours: number): LigneProdui
     `SELECT v.id as varianteId, p.id as produitId, p.nom as produitNom, COALESCE(v.reference, '') as reference,
             COALESCE(v.code_barres, '') as codeBarres, v.prix_vente as prixVente, v.prix_achat as prixAchat,
             v.seuil_alerte as seuilAlerte, st.total as quantiteStock,
-            (SELECT MAX(ve.date_creation) FROM lignes_vente lv JOIN ventes ve ON ve.id = lv.vente_id
+            (SELECT MAX(COALESCE(ve.date_vente, ve.date_creation)) FROM lignes_vente lv JOIN ventes ve ON ve.id = lv.vente_id
              WHERE lv.variante_id = v.id AND lv.supprime = 0 AND ve.statut != 'annulee') as derniereVente,
             (SELECT MIN(m.date_creation) FROM mouvements_stock m
              WHERE m.variante_id = v.id AND m.type = 'entree' AND m.supprime = 0) as premiereEntree,
@@ -425,7 +425,7 @@ export function sortiesDormance(boutiqueId: string, seuil: number): SortieDorman
     evenements.set(varianteId, [...(evenements.get(varianteId) ?? []), e]);
 
   for (const v of tousLesResultats<{ id: string; varianteId: string; date: string; quantite: number; montant: number; destockageId: string | null }>(
-    `SELECT lv.id as id, lv.variante_id as varianteId, ve.date_creation as date, lv.quantite as quantite,
+    `SELECT lv.id as id, lv.variante_id as varianteId, COALESCE(ve.date_vente, ve.date_creation) as date, lv.quantite as quantite,
             lv.sous_total as montant, lv.destockage_id as destockageId
      FROM lignes_vente lv JOIN ventes ve ON ve.id = lv.vente_id
      WHERE ve.boutique_id = ? AND ve.statut != 'annulee' AND lv.supprime = 0`,
@@ -520,7 +520,7 @@ export function ventesParVendeur(boutiqueId: string, debut: string, fin: string)
   return tousLesResultats<LigneVentesVendeur>(
     `SELECT utilisateur_id as utilisateurId, COUNT(*) as nombreVentes, COALESCE(SUM(total_net), 0) as totalNet
      FROM ventes
-     WHERE boutique_id = ? AND supprime = 0 AND statut != 'annulee' AND date_creation BETWEEN ? AND ?
+     WHERE boutique_id = ? AND supprime = 0 AND statut != 'annulee' AND COALESCE(date_vente, date_creation) BETWEEN ? AND ?
      GROUP BY utilisateur_id
      ORDER BY totalNet DESC`,
     [boutiqueId, debut, fin],
@@ -546,7 +546,7 @@ export function ventesParCategorie(boutiqueId: string, debut: string, fin: strin
      JOIN produits p ON p.id = va.produit_id
      LEFT JOIN categories c ON c.id = p.categorie_id
      WHERE v.boutique_id = ? AND v.supprime = 0 AND v.statut != 'annulee'
-       AND v.date_creation BETWEEN ? AND ? AND lv.supprime = 0
+       AND COALESCE(v.date_vente, v.date_creation) BETWEEN ? AND ? AND lv.supprime = 0
      GROUP BY c.id, c.nom
      ORDER BY caGenere DESC`,
     [boutiqueId, debut, fin],
@@ -566,7 +566,7 @@ export function ventesParModePaiement(boutiqueId: string, debut: string, fin: st
      FROM paiements p
      JOIN ventes v ON v.id = p.vente_id
      WHERE v.boutique_id = ? AND v.supprime = 0 AND v.statut != 'annulee'
-       AND v.date_creation BETWEEN ? AND ? AND p.supprime = 0
+       AND COALESCE(v.date_vente, v.date_creation) BETWEEN ? AND ? AND p.supprime = 0
      GROUP BY p.mode
      ORDER BY total DESC`,
     [boutiqueId, debut, fin],

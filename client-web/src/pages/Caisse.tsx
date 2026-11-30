@@ -3,6 +3,8 @@ import { useEffect, useMemo, useState } from "react";
 import { ModaleDetaillerEnCaisse, grosDisponible, type GrosDisponible } from "../components/VenteAuDetail";
 import type { Session } from "../api/auth";
 import ChampMontant from "../components/ChampMontant";
+import { CellulePhoto, Vignette } from "../components/ChoixPhoto";
+import VenteApresCoupure, { dateVenteIso, erreurDateVente } from "../components/VenteApresCoupure";
 import FactureVente from "../components/FactureVente";
 import ModaleConfirmation from "../components/ModaleConfirmation";
 import { useDevise } from "../contexts/DeviseContext";
@@ -19,6 +21,7 @@ import { creerClient, listerClientsDetail, listerCredits } from "../services/cli
 import { reservations, type Reservation } from "../services/commandesClient";
 import { compteClient } from "../services/comptesTiers";
 import { creerVente, ErreurVente, type VenteCreee } from "../services/ventes";
+import { obtenirProduit } from "../services/produits";
 import { ModaleCommandesClients, type CommandePreparee } from "./CommandesClients";
 
 /**
@@ -78,6 +81,10 @@ function depuisLe(date: string): string {
 
 export default function Caisse({ session }: { session: Session }) {
   const peutModifierPrix = !!session.permissions.modifier_prix;
+  // Vente faite pendant une coupure de courant, saisie après coup (le patron l'a toujours).
+  const peutSaisirApresCoupure = session.role === "Patron" || !!session.permissions.saisir_vente_differee;
+  const [venteApresCoupure, setVenteApresCoupure] = useState(false);
+  const [dateVenteApresCoupure, setDateVenteApresCoupure] = useState("");
   const devise = useDevise();
 
   const [terme, setTerme] = useState("");
@@ -169,6 +176,9 @@ export default function Caisse({ session }: { session: Session }) {
     });
   }, [panier, catalogue, reservationsDepot]);
 
+  // Vignettes du catalogue (variante, sinon article), pour le panier.
+  const vignettes = useMemo(() => new Map(catalogue.map((v) => [v.id, v.vignette ?? ""])), [catalogue]);
+
   const quantitesDisponiblesAjustees = useMemo(() => {
     const disponibles = new Map(catalogue.map((v) => [v.id, v.quantiteDisponible]));
     for (const ligne of panier) {
@@ -255,6 +265,14 @@ export default function Caisse({ session }: { session: Session }) {
           selectionModale.some((s) => s.varianteId === v.id),
       )
     : catalogueFiltre;
+  // Colonne « Photo » de la fenêtre des articles : dès qu'un article affiché en a une.
+  const catalogueAvecPhotos = catalogueModale.some((v) => v.vignette);
+
+  /** Photo en grand d'un article de la caisse : celle de la variante, sinon celle de l'article. */
+  async function grandePhotoVariante(produitId: string, varianteId: string): Promise<string> {
+    const detail = await obtenirProduit(produitId);
+    return detail?.variantes.find((v) => v.id === varianteId)?.photoGrande || detail?.photoGrande || "";
+  }
 
   function choisirClient(client: ClientBoutique) {
     setClientId(client.id);
@@ -542,6 +560,14 @@ export default function Caisse({ session }: { session: Session }) {
       setErreur("Choisissez un opérateur Mobile Money.");
       return;
     }
+    const avecDateReelle = peutSaisirApresCoupure && venteApresCoupure;
+    if (avecDateReelle) {
+      const erreurDate = erreurDateVente(dateVenteApresCoupure);
+      if (erreurDate) {
+        setErreur(erreurDate);
+        return;
+      }
+    }
 
     const montantCompteNombre = Number(montantCompte) || 0;
     if (montantCompteNombre > 0 && (!clientId || montantCompteNombre > soldeCompteClient)) {
@@ -574,6 +600,7 @@ export default function Caisse({ session }: { session: Session }) {
         })),
         paiements: paiementsAEnvoyer,
         remiseGlobale: remiseGlobaleNombre,
+        dateVente: avecDateReelle ? dateVenteIso(dateVenteApresCoupure) : null,
       });
       setTicket(resultat);
       listerVariantesCatalogue(session.boutiqueId, depotId || undefined).then(setCatalogue);
@@ -685,6 +712,7 @@ export default function Caisse({ session }: { session: Session }) {
                   return (
                     <li key={v.id} className={enRupture ? "ligne-rupture" : undefined} onMouseDown={() => ajouterAuPanier(v)}>
                       <span>
+                        <Vignette src={v.vignette ?? ""} taille={28} />
                         {v.produitNom}
                         {v.reference && ` (${v.reference})`}
                       </span>
@@ -801,6 +829,14 @@ export default function Caisse({ session }: { session: Session }) {
               </span>
             </div>
           </div>
+          {peutSaisirApresCoupure && (
+            <VenteApresCoupure
+              active={venteApresCoupure}
+              valeur={dateVenteApresCoupure}
+              onActive={setVenteApresCoupure}
+              onValeur={setDateVenteApresCoupure}
+            />
+          )}
           <div className="zone-erreur-vente">
             {infoCaisse && <div className="message-succes">{infoCaisse}</div>}
             {erreur && <div className="message-erreur">{erreur}</div>}
@@ -921,6 +957,7 @@ export default function Caisse({ session }: { session: Session }) {
                   <thead>
                     <tr>
                       <th>N°</th>
+                      {catalogueAvecPhotos && <th className="colonne-photo">Photo</th>}
                       <th>Référence</th>
                       <th>Désignation</th>
                       <th>Qté disponible</th>
@@ -952,8 +989,19 @@ export default function Caisse({ session }: { session: Session }) {
                           }}
                         >
                           <td data-label="N°">{index + 1}</td>
+                          {catalogueAvecPhotos && (
+                            <td data-label="Photo" className="colonne-photo">
+                              <CellulePhoto
+                                vignette={v.vignette ?? ""}
+                                titre={v.produitNom}
+                                chargerGrande={() => grandePhotoVariante(v.produitId, v.id)}
+                              />
+                            </td>
+                          )}
                           <td data-label="Référence">{v.reference || ""}</td>
-                          <td data-label="Désignation">{v.produitNom}</td>
+                          <td data-label="Désignation">
+                            {v.produitNom}
+                          </td>
                           <td data-label="Qté disponible">{quantiteAjustee <= v.seuilAlerte ? <span className="badge-rupture">{quantiteAjustee}</span> : quantiteAjustee}</td>
                           <td data-label="Prix de vente" onClick={selection ? (e) => e.stopPropagation() : undefined}>
                             {selection ? (
@@ -1005,6 +1053,7 @@ export default function Caisse({ session }: { session: Session }) {
                       Array.from({ length: Math.max(0, 10 - catalogueModale.length) }).map((_, i) => (
                         <tr key={`vide-${i}`} className="ligne-groupe-vide">
                           <td>&nbsp;</td>
+                          {catalogueAvecPhotos && <td className="colonne-photo">&nbsp;</td>}
                           <td>&nbsp;</td>
                           <td>&nbsp;</td>
                           <td>&nbsp;</td>
@@ -1261,6 +1310,7 @@ export default function Caisse({ session }: { session: Session }) {
                   <td data-label="N°">{index + 1}</td>
                   <td data-label="Référence">{l.reference || ""}</td>
                   <td data-label="Désignation">
+                    <Vignette src={vignettes.get(l.varianteId) ?? ""} taille={24} />
                     {l.produitNom}{" "}
                     {l.enDestockage && <span className="badge-destockage">Déstockage</span>}
                   </td>

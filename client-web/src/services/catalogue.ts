@@ -19,6 +19,8 @@ export interface VarianteCatalogue {
   prixAchat: number;
   seuilAlerte: number;
   categorieNom: string | null;
+  /** Vignette de la variante, sinon celle de l'article ; '' = pas de photo. */
+  vignette: string;
   quantiteDisponible: number;
   /** Article en déstockage : prixVente est alors le prix de déstockage, prixNormal l'ancien prix. */
   prixNormal: number | null;
@@ -31,6 +33,13 @@ export async function listerVariantesCatalogue(boutiqueId: string, depotId?: str
     (p) => p.actif && !p.supprime,
   );
   const produitsParId = new Map(produits.map((p) => [p.id, p]));
+  // Articles de gros (cartons) par article de détail : un détail jamais stocké
+  // ici reste visible si son carton y est en stock (la caisse proposera de le détailler).
+  const grosParDetail = new Map<string, string[]>();
+  for (const v of await db.getAll("variantes")) {
+    if (v.supprime || !v.variante_detail_id) continue;
+    grosParDetail.set(v.variante_detail_id, [...(grosParDetail.get(v.variante_detail_id) ?? []), v.id]);
+  }
 
   const resultat: VarianteCatalogue[] = [];
   for (const produit of produits) {
@@ -38,7 +47,20 @@ export async function listerVariantesCatalogue(boutiqueId: string, depotId?: str
       (v) => v.actif && !v.supprime,
     );
     for (const variante of variantes) {
-      const quantiteDisponible = await obtenirQuantiteStock(variante.id, depotId);
+      // Le caissier ne voit que ce qui est dans son dépôt (même à 0 : rupture),
+      // comme le bureau (client-electron/electron/services/catalogue.ts).
+      const ligneStock = await db.getFromIndex("stocks", "variante_depot", [variante.id, depotId]);
+      if (!ligneStock) {
+        let detailDUnGrosEnStock = false;
+        for (const grosId of grosParDetail.get(variante.id) ?? []) {
+          if ((await obtenirQuantiteStock(grosId, depotId)) > 0) {
+            detailDUnGrosEnStock = true;
+            break;
+          }
+        }
+        if (!detailDUnGrosEnStock) continue;
+      }
+      const quantiteDisponible = ligneStock?.quantite ?? 0;
       const destockage = await destockageActif(variante.id);
       resultat.push({
         id: variante.id,
@@ -50,6 +72,7 @@ export async function listerVariantesCatalogue(boutiqueId: string, depotId?: str
         prixAchat: variante.prix_achat,
         seuilAlerte: variante.seuil_alerte,
         categorieNom: null,
+        vignette: variante.vignette || produitsParId.get(variante.produit_id)?.vignette || "",
         quantiteDisponible,
         prixNormal: destockage ? variante.prix_vente : null,
       });

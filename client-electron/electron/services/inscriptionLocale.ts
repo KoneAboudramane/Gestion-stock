@@ -35,6 +35,7 @@ const PERMISSIONS_PATRON: Record<string, boolean> = {
   enregistrer_depense: true,
   gerer_tresorerie: true,
   consulter_comptabilite: true,
+  saisir_vente_differee: true,
 };
 
 /** Essai gratuit de 15 jours à l'ouverture (même durée que comptes/services.py::DUREE_ESSAI). */

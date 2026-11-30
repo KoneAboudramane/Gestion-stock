@@ -44,6 +44,46 @@ export interface ParametresVente {
   remiseGlobale?: number;
   /** Livraison d'une commande client : la commande est mise à jour dans la même transaction. */
   commandeClientId?: string | null;
+  /**
+   * Vente faite pendant une coupure de courant, saisie après coup : moment
+   * réel de la vente (ISO). Droit « saisir_vente_differee » vérifié par l'écran.
+   */
+  dateVente?: string | null;
+}
+
+// --- Vente faite pendant une coupure, saisie après coup (miroir de ventes/services.py) ---
+// 7 jours en arrière au plus, jamais dans le futur. Compte au jour réel dans
+// les rapports et la comptabilité ; numéro du jour de saisie. Espèces : caisse
+// du jour réel si elle n'a pas été clôturée depuis, sinon caisse du jour de saisie.
+export const JOURS_SAISIE_DIFFEREE = 7;
+const TOLERANCE_HORLOGE_MS = 5 * 60_000;
+
+export function verifierDateVente(dateVente: string, maintenant = Date.now()): void {
+  const instant = Date.parse(dateVente);
+  if (Number.isNaN(instant)) throw new ErreurVente("Date de la vente invalide.");
+  if (instant > maintenant + TOLERANCE_HORLOGE_MS) {
+    throw new ErreurVente("La date de la vente ne peut pas être dans le futur.");
+  }
+  if (instant < maintenant - JOURS_SAISIE_DIFFEREE * 24 * 3600_000) {
+    throw new ErreurVente(`Une vente faite pendant une coupure se saisit dans les ${JOURS_SAISIE_DIFFEREE} jours.`);
+  }
+}
+
+/** Date de l'entrée d'espèces d'une vente saisie après coup : null = caisse du jour de saisie. */
+function dateEntreeCaisse(depotId: string, dateVente: string): string | null {
+  const cloture = unResultat<{ id: string }>(
+    "SELECT id FROM clotures_caisse WHERE depot_id = ? AND supprime = 0 AND date_creation >= ? LIMIT 1",
+    [depotId, dateVente],
+  );
+  return cloture ? null : dateVente;
+}
+
+/** Moment réel d'une vente (alias `v`) : date_vente, ou date_creation pour une ligne pas encore complétée. */
+const DATE_VENTE_SQL = "COALESCE(v.date_vente, v.date_creation)";
+
+function jourMois(iso: string): string {
+  const d = new Date(iso);
+  return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`;
 }
 
 export interface VenteCreee {
@@ -66,6 +106,12 @@ export function creerVente(params: ParametresVente): VenteCreee {
     remiseGlobale = 0,
     commandeClientId = null,
   } = params;
+  // Date refusée si future ou trop ancienne ; à peu près « maintenant », c'est une vente ordinaire.
+  if (params.dateVente) verifierDateVente(params.dateVente);
+  const dateVente =
+    params.dateVente && Date.parse(params.dateVente) < Date.now() - TOLERANCE_HORLOGE_MS
+      ? new Date(params.dateVente).toISOString()
+      : null;
 
   verifierAbonnementActif(boutiqueId);
 
@@ -135,8 +181,8 @@ export function creerVente(params: ParametresVente): VenteCreee {
     executer(
       `INSERT INTO ventes
          (id, boutique_id, depot_id, client_id, utilisateur_id, numero, total_brut, remise, total_net, statut,
-          commande_client_id, date_creation, date_modification)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          commande_client_id, date_vente, saisie_differee, date_creation, date_modification)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         venteId,
         boutiqueId,
@@ -149,10 +195,13 @@ export function creerVente(params: ParametresVente): VenteCreee {
         totalNet,
         statut,
         commandeClientId,
+        dateVente ?? maintenant,
+        dateVente ? 1 : 0,
         maintenant,
         maintenant,
       ],
     );
+    const dateCaisse = dateVente ? dateEntreeCaisse(depotId, dateVente) : null;
     if (commandeClientId) {
       majLivraisonsCommande(
         commandeClientId,
@@ -202,16 +251,17 @@ export function creerVente(params: ParametresVente): VenteCreee {
         [paiementId, venteId, paiement.mode, paiement.operateur || "", paiement.montant, maintenant, maintenant],
       );
       if (paiement.mode === "especes") {
-        enregistrerMouvement({
+        const mouvementId = enregistrerMouvement({
           depotId,
           type: "entree",
           categorie: "vente_especes",
           montant: paiement.montant,
-          motif: `Vente ${numero}`,
+          motif: `Vente ${numero}` + (dateVente ? ` du ${jourMois(dateVente)} (saisie après coupure)` : ""),
           utilisateurId,
           referenceType: "ventes.Paiement",
           referenceId: paiementId,
         });
+        if (dateCaisse) executer("UPDATE mouvements_caisse SET date_creation = ? WHERE id = ?", [dateCaisse, mouvementId]);
       } else if (paiement.mode === "compte_client" && clientId) {
         ajouterMouvementCompteClient({
           clientId,
@@ -299,7 +349,11 @@ function majLivraisonsCommande(
 export interface VenteResume {
   id: string;
   numero: string;
+  /** Moment réel de la vente (= heure de saisie, sauf vente saisie après une coupure). */
   dateCreation: string;
+  /** 1 : vente faite pendant une coupure de courant, saisie après coup (le `dateSaisie`). */
+  saisieDifferee: number;
+  dateSaisie: string;
   depotNom: string;
   clientNom: string | null;
   statut: StatutVente;
@@ -339,7 +393,8 @@ export function listerVentes(
   parametres.push(limite);
 
   return tousLesResultats<VenteResume>(
-    `SELECT v.id as id, v.numero as numero, v.date_creation as dateCreation,
+    `SELECT v.id as id, v.numero as numero, ${DATE_VENTE_SQL} as dateCreation,
+            COALESCE(v.saisie_differee, 0) as saisieDifferee, v.date_creation as dateSaisie,
             d.nom as depotNom, c.nom as clientNom, v.statut as statut, v.total_net as totalNet,
             v.utilisateur_id as utilisateurId,
             (SELECT COALESCE(SUM(lv.quantite), 0) FROM lignes_vente lv
@@ -350,7 +405,7 @@ export function listerVentes(
      JOIN depots d ON d.id = v.depot_id
      LEFT JOIN clients c ON c.id = v.client_id
      WHERE ${conditions.join(" AND ")}
-     ORDER BY v.date_creation DESC
+     ORDER BY ${DATE_VENTE_SQL} DESC
      LIMIT ?`,
     parametres,
   );
@@ -376,7 +431,10 @@ export interface PaiementDetail {
 export interface VenteDetail {
   id: string;
   numero: string;
+  /** Moment réel de la vente (voir VenteResume). */
   dateCreation: string;
+  saisieDifferee: number;
+  dateSaisie: string;
   depotNom: string;
   clientNom: string | null;
   statut: StatutVente;
@@ -402,7 +460,7 @@ export interface LigneVenteHistorique {
 // détail produit en Produits.tsx.
 export function listerVentesParProduit(produitId: string, limite = 100): LigneVenteHistorique[] {
   return tousLesResultats<LigneVenteHistorique>(
-    `SELECT v.id as venteId, v.numero as venteNumero, v.date_creation as dateCreation,
+    `SELECT v.id as venteId, v.numero as venteNumero, ${DATE_VENTE_SQL} as dateCreation,
             c.nom as clientNom, v.statut as statut,
             lv.quantite as quantite, lv.prix_unitaire as prixUnitaire, lv.sous_total as sousTotal
      FROM lignes_vente lv
@@ -410,7 +468,7 @@ export function listerVentesParProduit(produitId: string, limite = 100): LigneVe
      JOIN ventes v ON v.id = lv.vente_id
      LEFT JOIN clients c ON c.id = v.client_id
      WHERE va.produit_id = ? AND lv.supprime = 0 AND v.supprime = 0
-     ORDER BY v.date_creation DESC
+     ORDER BY ${DATE_VENTE_SQL} DESC
      LIMIT ?`,
     [produitId, limite],
   );
@@ -418,7 +476,8 @@ export function listerVentesParProduit(produitId: string, limite = 100): LigneVe
 
 export function obtenirVente(id: string): VenteDetail | undefined {
   const vente = unResultat<Omit<VenteDetail, "lignes" | "paiements">>(
-    `SELECT v.id as id, v.numero as numero, v.date_creation as dateCreation,
+    `SELECT v.id as id, v.numero as numero, ${DATE_VENTE_SQL} as dateCreation,
+            COALESCE(v.saisie_differee, 0) as saisieDifferee, v.date_creation as dateSaisie,
             d.nom as depotNom, c.nom as clientNom, c.telephone as clientTelephone, v.statut as statut,
             v.total_brut as totalBrut, v.remise as remise, v.total_net as totalNet,
             v.utilisateur_id as utilisateurId

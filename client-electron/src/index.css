@@ -8698,9 +8698,43 @@ body.modales-agrandies .modale-selection-produits {
   grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
-/* Sous « Prix de vente » : dernière colonne. */
-.ajout-produit-groupe .bouton-ajouter-produit-groupe {
-  grid-column: 6;
+/* Sous « Prix de vente » : dernière colonne. En correction d'une ligne, « Annuler la
+   modification » se place à sa gauche, sur la même ligne (5e colonne, libre à cette rangée). */
+.ajout-produit-groupe .actions-ajout-produit-groupe {
+  grid-column: 5 / span 2;
+  align-self: end;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 0.6rem;
+}
+.actions-ajout-produit-groupe .bouton-ajouter-produit-groupe {
+  flex: 0 0 calc(50% - 0.3rem);
+}
+/* Bouton à part entière (pas un simple lien) : bien visible à côté de « Mettre à jour ». */
+.bouton-annuler-modification-groupe {
+  flex: 0 0 calc(50% - 0.3rem);
+  border: 2px solid var(--avertissement);
+  background: var(--avertissement-clair);
+  color: var(--avertissement-fonce);
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bouton-annuler-modification-groupe:hover:not(:disabled) {
+  background: var(--avertissement);
+  border-color: var(--avertissement);
+  color: white;
+}
+@media (max-width: 720px) {
+  .ajout-produit-groupe .actions-ajout-produit-groupe {
+    grid-column: 1 / -1;
+  }
+  .actions-ajout-produit-groupe .bouton-ajouter-produit-groupe,
+  .bouton-annuler-modification-groupe {
+    flex: 1 1 auto;
+  }
 }
 
 .champ-depot-initial select {
@@ -10922,3 +10956,239 @@ button.pastille-admin:hover {
 
 /* Écrans d'administration (interrupteurs, cartes d'option, fiche d'accès, laissez-passer…) :
    partage/styles/admin.css, importé dans main.tsx. */
+
+/* Caisse → vente faite pendant une coupure de courant, saisie après coup (VenteApresCoupure.tsx). */
+.bloc-vente-apres-coupure {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: var(--rayon-sm);
+  border: 1px dashed var(--bordure-tableau);
+}
+.bloc-vente-apres-coupure--active {
+  border-style: solid;
+  border-color: var(--avertissement);
+  background: var(--avertissement-clair);
+  color: var(--avertissement-fonce);
+}
+.case-vente-apres-coupure {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.champ-date-vente-apres-coupure {
+  width: 100%;
+}
+.bloc-vente-apres-coupure .sous-info {
+  color: inherit;
+  font-size: 0.78rem;
+}
+.badge-saisie-apres-coupure {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: var(--rayon-pilule);
+  background: var(--avertissement-clair);
+  color: var(--avertissement-fonce);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Nouvel article → corriger une ligne de la liste (✏️, ou clic sur la ligne). */
+.ligne-groupe-cliquable {
+  cursor: pointer;
+}
+.ligne-groupe-cliquable:hover td {
+  background: var(--couleur-primaire-clair);
+}
+.ligne-groupe-en-modification td,
+.ligne-groupe-en-modification:hover td {
+  background: var(--avertissement-clair);
+  color: var(--avertissement-fonce);
+  font-weight: 600;
+}
+.bouton-modifier-ligne-groupe {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin-right: 0.3rem;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--couleur-primaire);
+  background: var(--couleur-primaire-clair);
+  font-size: 0.7rem;
+  line-height: 1;
+}
+.bouton-modifier-ligne-groupe:hover:not(:disabled) {
+  background: var(--couleur-primaire);
+  transform: none;
+}
+
+/* Photos d'articles (ChoixPhoto.tsx) : cadre cliquable, 📷 si vide. */
+.choix-photo {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+}
+.cadre-photo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--bordure-tableau);
+  border-radius: var(--rayon-sm);
+  background: var(--surface);
+  cursor: pointer;
+}
+.cadre-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.cadre-photo--vide {
+  border-style: dashed;
+  color: var(--barre-texte);
+}
+.cadre-photo--heritee img {
+  opacity: 0.45;
+}
+.cadre-photo:hover:not(:disabled) {
+  border-color: var(--couleur-primaire);
+  transform: none;
+}
+.cadre-photo-icone {
+  font-size: 1.1em;
+  line-height: 1;
+}
+.choix-photo--petite .cadre-photo {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+}
+.choix-photo--moyenne .cadre-photo {
+  width: 96px;
+  height: 96px;
+}
+.choix-photo--grande .cadre-photo {
+  width: 160px;
+  height: 160px;
+}
+.choix-photo--grande .cadre-photo img {
+  object-fit: contain;
+  background: #ffffff;
+}
+.choix-photo--grande .cadre-photo-icone,
+.choix-photo--moyenne .cadre-photo-icone {
+  font-size: 2rem;
+}
+.actions-choix-photo {
+  display: flex;
+  gap: 0.6rem;
+}
+.retirer-photo-petite {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--danger);
+  background: var(--danger-clair);
+  color: var(--danger);
+  font-size: 0.6rem;
+  line-height: 1;
+}
+.choix-photo .message-erreur {
+  font-size: 0.78rem;
+  max-width: 220px;
+}
+/* Nouvel article : petite photo à droite du champ Désignation. */
+.champ-avec-photo {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.champ-avec-photo input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+/* Fiche : photo de variante devant la référence. */
+.reference-avec-photo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+/* Vignette en lecture seule (liste des articles, caisse). */
+.vignette-article {
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 0.45rem;
+  border-radius: 6px;
+  object-fit: cover;
+  border: 1px solid var(--bordure-tableau);
+  background: #ffffff;
+  flex-shrink: 0;
+}
+.vignette-article--vide {
+  border-style: dashed;
+  background: transparent;
+  opacity: 0.4;
+}
+
+/* Colonne « Photo » des tableaux d'articles (CellulePhoto) : clic = photo en grand. */
+th.colonne-photo,
+td.colonne-photo {
+  width: 52px;
+  text-align: center;
+  padding-left: 0.3rem;
+  padding-right: 0.3rem;
+}
+.cellule-photo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+}
+.cellule-photo .vignette-article {
+  margin-right: 0;
+}
+.bouton-vignette {
+  display: inline-flex;
+  padding: 0;
+  border: 1px solid var(--bordure-tableau);
+  border-radius: 6px;
+  overflow: hidden;
+  background: #ffffff;
+  cursor: zoom-in;
+}
+.bouton-vignette img {
+  display: block;
+  object-fit: cover;
+}
+.bouton-vignette:hover:not(:disabled) {
+  border-color: var(--couleur-primaire);
+  transform: none;
+}
+.apercu-photo {
+  max-width: min(92vw, 560px);
+  text-align: center;
+}
+.apercu-photo img {
+  max-width: 100%;
+  max-height: 65vh;
+  border-radius: var(--rayon-sm);
+  background: #ffffff;
+}

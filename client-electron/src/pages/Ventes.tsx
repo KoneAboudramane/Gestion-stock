@@ -316,7 +316,11 @@ export function DetailVente({
               <span className="sous-info">Date</span>
               <strong>
                 {new Date(vente.dateCreation).toLocaleString("fr-FR")}
+                {vente.saisieDifferee ? <span className="badge-saisie-apres-coupure">⚡ saisie après coupure</span> : null}
               </strong>
+              {vente.saisieDifferee && vente.dateSaisie ? (
+                <span className="sous-info">Saisie le {new Date(vente.dateSaisie).toLocaleString("fr-FR")}</span>
+              ) : null}
             </div>
             <div>
               <span className="sous-info">Dépôt</span>
@@ -926,6 +930,18 @@ export default function Ventes({ session }: { session: Session }) {
                             <td data-label="N°">{index + 1}</td>
                             <td data-label="Date">
                               {new Date(v.dateCreation).toLocaleString("fr-FR")}
+                              {v.saisieDifferee ? (
+                                <span
+                                  className="badge-saisie-apres-coupure"
+                                  title={
+                                    v.dateSaisie
+                                      ? `Vente faite pendant une coupure, saisie le ${new Date(v.dateSaisie).toLocaleString("fr-FR")}`
+                                      : "Vente faite pendant une coupure, saisie après coup"
+                                  }
+                                >
+                                  ⚡
+                                </span>
+                              ) : null}
                             </td>
                             <td data-label="Numéro">{v.numero}</td>
                             <td data-label="Dépôt">{v.depotNom}</td>

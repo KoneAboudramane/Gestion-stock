@@ -237,6 +237,42 @@ class PushIsolationTests(APITestCase):
         self.categorie_b.refresh_from_db()
         self.assertEqual(self.categorie_b.nom, "Categorie B")
 
+    def test_modification_avec_sa_propre_boutique_ne_vole_pas_l_enregistrement(self):
+        # Envoyer `boutique` = la sienne ne doit pas faire passer le contrôle :
+        # l'appartenance se vérifie sur l'enregistrement tel qu'il est en base.
+        reponse = self.client.post(
+            reverse("sync-push"),
+            {"changements": [{
+                "table": "catalogue.Categorie", "action": "modifie",
+                "enregistrement_id": str(self.categorie_b.id),
+                "donnees": {"nom": "Vole par A", "boutique": str(self.boutique_a.id)},
+            }]},
+            format="json",
+        )
+        self.assertEqual(reponse.data["resultats"][0]["statut"], "erreur")
+        self.categorie_b.refresh_from_db()
+        self.assertEqual(self.categorie_b.nom, "Categorie B")
+        self.assertEqual(self.categorie_b.boutique_id, self.boutique_b.id)
+
+    def test_variante_autre_boutique_non_rattachable_a_son_produit(self):
+        # Même faille par une FK intermédiaire : Variante → produit__boutique.
+        produit_a = Produit.objects.create(boutique=self.boutique_a, nom="Produit A")
+        produit_b = Produit.objects.create(boutique=self.boutique_b, nom="Produit B")
+        variante_b = Variante.objects.create(produit=produit_b, prix_vente=1000)
+        reponse = self.client.post(
+            reverse("sync-push"),
+            {"changements": [{
+                "table": "catalogue.Variante", "action": "modifie",
+                "enregistrement_id": str(variante_b.id),
+                "donnees": {"produit": str(produit_a.id), "prix_vente": "1"},
+            }]},
+            format="json",
+        )
+        self.assertEqual(reponse.data["resultats"][0]["statut"], "erreur")
+        variante_b.refresh_from_db()
+        self.assertEqual(variante_b.produit_id, produit_b.id)
+        self.assertEqual(variante_b.prix_vente, 1000)
+
     def test_produit_rattache_a_categorie_autre_boutique_refuse(self):
         import uuid
         reponse = self.client.post(

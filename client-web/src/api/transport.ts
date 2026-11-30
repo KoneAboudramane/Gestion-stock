@@ -76,6 +76,36 @@ async function rafraichirJetons(): Promise<boolean> {
   return rafraichissementEnCours;
 }
 
+/**
+ * Double vérification de l'Espace Admin : jeton rendu par le serveur après le
+ * code de l'appli d'authentification (comptes/views.py::VerifierCodeAdminView),
+ * joint à chaque appel (en-tête X-Jeton-Admin) en plus du mot de passe.
+ * Gardé pour l'onglet seulement (sessionStorage) : le fermer l'oublie. Seul, il
+ * ne sert à rien (le serveur exige toujours le mot de passe avec).
+ */
+const CLE_JETON_ADMIN = "gestion-stock:jeton-admin";
+let jetonAdminCourant: string | null = (() => {
+  try {
+    return sessionStorage.getItem(CLE_JETON_ADMIN);
+  } catch {
+    return null;
+  }
+})();
+
+export function definirJetonAdmin(jeton: string | null): void {
+  jetonAdminCourant = jeton;
+  try {
+    if (jeton) sessionStorage.setItem(CLE_JETON_ADMIN, jeton);
+    else sessionStorage.removeItem(CLE_JETON_ADMIN);
+  } catch {
+    // stockage indisponible : le jeton reste en mémoire
+  }
+}
+
+export function enteteJetonAdmin(): Record<string, string> {
+  return jetonAdminCourant ? { "X-Jeton-Admin": jetonAdminCourant } : {};
+}
+
 /** fetch() vers l'API Django, avec jeton Bearer et une tentative de rafraîchissement sur 401. */
 export async function apiFetch(chemin: string, options: RequestInit = {}): Promise<Response> {
   const executer = () =>
@@ -84,6 +114,7 @@ export async function apiFetch(chemin: string, options: RequestInit = {}): Promi
       headers: {
         "Content-Type": "application/json",
         ...(jetonsActuels ? { Authorization: `Bearer ${jetonsActuels.accessToken}` } : {}),
+        ...enteteJetonAdmin(),
         ...options.headers,
       },
     });

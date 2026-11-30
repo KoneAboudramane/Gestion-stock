@@ -4,6 +4,7 @@ Une Vente porte sur des Variantes prélevées dans un Dépôt précis et génèr
 automatiquement des sorties dans stock.MouvementStock (logique dans les vues/services).
 """
 from django.db import models
+from django.utils import timezone
 
 from core.models import ModeleBase
 
@@ -93,6 +94,14 @@ class Vente(ModeleBase):
     commande_client = models.ForeignKey(
         CommandeClient, on_delete=models.SET_NULL, null=True, blank=True, related_name="livraisons"
     )
+    # Moment réel de la vente : l'heure d'enregistrement d'ordinaire, plus tôt
+    # pour une vente saisie après une coupure de courant (`saisie_differee`).
+    # Rapports, journal de caisse et comptabilité s'y fient. `date_creation`
+    # reste l'heure de saisie — et sur le serveur, celle où la vente est
+    # arrivée par la synchronisation (le serveur n'accepte pas la date_creation
+    # d'un appareil) : seule `date_vente` voyage fidèlement.
+    date_vente = models.DateTimeField(default=timezone.now, db_index=True)
+    saisie_differee = models.BooleanField(default=False)
 
     def __str__(self):
         return f"Vente {self.numero or self.id} - {self.total_net}"

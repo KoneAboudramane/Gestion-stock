@@ -85,11 +85,11 @@ def sur_paiement_vente(sender, instance, created, **kwargs):
         vente = instance.vente
         if _reference_deja_comptabilisee("ventes.Paiement", instance.id):
             return
-        contexte = preparer_contexte(vente.boutique, vente.date_creation.date())
+        contexte = preparer_contexte(vente.boutique, vente.date_vente.date())
         ht, tva = decomposer_ttc(instance.montant, taux_tva(vente.boutique))
         compte_source = _compte_source_paiement(instance.mode, instance.operateur)
         creer_ecriture(
-            contexte, "VE", vente.date_creation.date(),
+            contexte, "VE", vente.date_vente.date(),
             f"Vente {vente.numero or vente.id} ({instance.get_mode_display()})",
             [
                 {"compte": compte_source, "debit": instance.montant},

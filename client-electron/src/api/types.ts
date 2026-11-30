@@ -195,6 +195,8 @@ export interface VarianteRecherchee {
 
 export interface VarianteCatalogue extends VarianteRecherchee {
   categorieNom: string | null;
+  /** Vignette de la variante, sinon celle de l'article ; '' = pas de photo. */
+  vignette: string;
   quantiteDisponible: number;
   /** Article en déstockage : prixVente est alors le prix de déstockage, prixNormal l'ancien prix. */
   prixNormal: number | null;
@@ -238,6 +240,8 @@ export interface ParametresVente {
   lignes: LigneVenteEntree[];
   paiements: PaiementEntree[];
   remiseGlobale?: number;
+  /** Vente faite pendant une coupure, saisie après coup : moment réel (ISO). */
+  dateVente?: string | null;
 }
 
 export interface VenteCreee {
@@ -254,7 +258,11 @@ export type StatutVenteHistorique = "payee" | "credit" | "annulee";
 export interface VenteResume {
   id: string;
   numero: string;
+  /** Moment réel de la vente. */
   dateCreation: string;
+  /** 1 : vente faite pendant une coupure, saisie après coup (le `dateSaisie`). */
+  saisieDifferee?: number;
+  dateSaisie?: string;
   depotNom: string;
   clientNom: string | null;
   statut: StatutVenteHistorique;
@@ -299,7 +307,10 @@ export interface PaiementDetail {
 export interface VenteDetail {
   id: string;
   numero: string;
+  /** Moment réel de la vente. */
   dateCreation: string;
+  saisieDifferee?: number;
+  dateSaisie?: string;
   depotNom: string;
   clientNom: string | null;
   clientTelephone: string | null;
@@ -387,6 +398,14 @@ export interface ProduitResume {
    * « detail » = article vendu à l'unité, détail de l'article `autreNom`. null = ni l'un ni l'autre.
    */
   venteDetail: { role: "gros" | "detail"; autreNom: string; quantite: number } | null;
+  /** Vignette de l'article, sinon celle de sa première variante qui en a une ; '' = pas de photo. */
+  vignette: string;
+}
+
+/** Photo d'article déjà réduite et compressée (src/lib/photo.ts) : data URL JPEG. */
+export interface PhotoArticle {
+  vignette: string;
+  photoGrande: string;
 }
 
 export interface VarianteDetail {
@@ -399,6 +418,9 @@ export interface VarianteDetail {
   actif: number;
   quantiteStock: number;
   valeurs: string[];
+  /** Photo propre à la variante ('' = celle de l'article s'affiche). */
+  vignette: string;
+  photoGrande: string;
 }
 
 export interface ProduitDetail {
@@ -410,6 +432,8 @@ export interface ProduitDetail {
   uniteNom: string | null;
   description: string;
   actif: number;
+  vignette: string;
+  photoGrande: string;
   variantes: VarianteDetail[];
 }
 
@@ -2025,7 +2049,17 @@ export interface WindowApi {
       attenteSecondes: number;
     }>;
     /** Connexion à l'Espace Admin (anti-essais, messages clairs). */
-    connexionAdmin(username: string, password: string): Promise<ResultatEcriture<{ source: "serveur" | "poste" }>>;
+    connexionAdmin(
+      username: string,
+      password: string,
+    ): Promise<ResultatEcriture<{ source: "serveur" | "poste"; etape?: undefined } | { etape: "code"; jetonEtape: string }>>;
+    /** Double vérification : code de l'appli d'authentification après un mot de passe juste. */
+    validerCodeAdmin(
+      username: string,
+      password: string,
+      jetonEtape: string,
+      code: string,
+    ): Promise<ResultatEcriture<{ source: "serveur" }>>;
     /** Laissez-passer admin : Espace Admin d'un ordinateur sans internet (docs/plan_laissez_passer_admin.md). */
     connexionAdminParLaissezPasser(code: string, username: string, password: string): Promise<ResultatEcriture<void>>;
     signalerLaissezPasser(): Promise<void>;
@@ -2113,6 +2147,8 @@ export interface WindowApi {
     obtenir(id: string): Promise<ProduitDetail | undefined>;
     creer(params: ParametresProduit): Promise<ResultatEcriture<{ produitId: string; varianteId: string }>>;
     modifier(id: string, champs: ChampsProduit): Promise<ResultatEcriture<void>>;
+    /** Photo de l'article (null = la retirer). */
+    definirPhoto(id: string, photo: PhotoArticle | null): Promise<ResultatEcriture<void>>;
     supprimer(id: string): Promise<ResultatEcriture<void>>;
     usagesCatalogue(boutiqueId: string): Promise<UsagesCatalogue>;
     prochaineReference(boutiqueId: string): Promise<string>;
@@ -2121,6 +2157,8 @@ export interface WindowApi {
   variantes: {
     creer(params: ParametresVarianteEntree): Promise<ResultatEcriture<string>>;
     modifier(id: string, champs: ChampsVariante): Promise<ResultatEcriture<void>>;
+    /** Photo propre à la variante (null = la retirer : celle de l'article s'affiche). */
+    definirPhoto(id: string, photo: PhotoArticle | null): Promise<ResultatEcriture<void>>;
   };
   categories: {
     lister(boutiqueId: string): Promise<ReferenceNommee[]>;

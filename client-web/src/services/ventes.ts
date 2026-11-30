@@ -1,5 +1,5 @@
 import { ouvrirBaseDeDonnees } from "../db";
-import { maintenant, suiviSyncNeuf } from "../db/helpers";
+import { dateVenteDe, maintenant, suiviSyncNeuf } from "../db/helpers";
 import type { CreditLocal, LigneVenteLocale, PaiementLocal, VenteLocale } from "../db/schema";
 import { verifierAbonnementActif } from "./abonnement";
 import { appliquerMouvement, destockageActif, terminerDestockageSiEpuise } from "./stock";
@@ -46,6 +46,41 @@ export interface ParametresVente {
   remiseGlobale?: number;
   /** Livraison d'une commande client : la commande est mise à jour avec la vente. */
   commandeClientId?: string | null;
+  /**
+   * Vente faite pendant une coupure de courant, saisie après coup : moment
+   * réel de la vente (ISO). Droit « saisir_vente_differee » vérifié par l'écran.
+   */
+  dateVente?: string | null;
+}
+
+// --- Vente faite pendant une coupure, saisie après coup (miroir de ventes/services.py) ---
+// 7 jours en arrière au plus, jamais dans le futur. Compte au jour réel dans
+// les rapports et la comptabilité ; numéro du jour de saisie. Espèces : caisse
+// du jour réel si elle n'a pas été clôturée depuis, sinon caisse du jour de saisie.
+export const JOURS_SAISIE_DIFFEREE = 7;
+const TOLERANCE_HORLOGE_MS = 5 * 60_000;
+
+export function verifierDateVente(dateVente: string, maintenantMs = Date.now()): void {
+  const instant = Date.parse(dateVente);
+  if (Number.isNaN(instant)) throw new ErreurVente("Date de la vente invalide.");
+  if (instant > maintenantMs + TOLERANCE_HORLOGE_MS) {
+    throw new ErreurVente("La date de la vente ne peut pas être dans le futur.");
+  }
+  if (instant < maintenantMs - JOURS_SAISIE_DIFFEREE * 24 * 3600_000) {
+    throw new ErreurVente(`Une vente faite pendant une coupure se saisit dans les ${JOURS_SAISIE_DIFFEREE} jours.`);
+  }
+}
+
+/** Date de l'entrée d'espèces d'une vente saisie après coup : null = caisse du jour de saisie. */
+async function dateEntreeCaisse(depotId: string, dateVente: string): Promise<string | null> {
+  const db = await ouvrirBaseDeDonnees();
+  const clotures = await db.getAllFromIndex("clotures_caisse", "depot_id", depotId);
+  return clotures.some((c) => !c.supprime && c.date_creation >= dateVente) ? null : dateVente;
+}
+
+function jourMois(iso: string): string {
+  const d = new Date(iso);
+  return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`;
 }
 
 export interface VenteCreee {
@@ -84,6 +119,12 @@ async function enregistrerVente(params: ParametresVente): Promise<VenteCreee> {
     remiseGlobale = 0,
     commandeClientId = null,
   } = params;
+  // Date refusée si future ou trop ancienne ; à peu près « maintenant », c'est une vente ordinaire.
+  if (params.dateVente) verifierDateVente(params.dateVente);
+  const dateVente =
+    params.dateVente && Date.parse(params.dateVente) < Date.now() - TOLERANCE_HORLOGE_MS
+      ? new Date(params.dateVente).toISOString()
+      : null;
 
   await verifierAbonnementActif(boutiqueId);
 
@@ -162,7 +203,10 @@ async function enregistrerVente(params: ParametresVente): Promise<VenteCreee> {
     commande_client_id: commandeClientId,
     ...suiviSyncNeuf(),
   };
+  vente.date_vente = dateVente ?? vente.date_creation;
+  vente.saisie_differee = dateVente ? 1 : 0;
   await db.put("ventes", vente);
+  const dateCaisse = dateVente ? await dateEntreeCaisse(depotId, dateVente) : null;
   if (commandeClientId) {
     await majLivraisonsCommande(
       commandeClientId,
@@ -213,16 +257,20 @@ async function enregistrerVente(params: ParametresVente): Promise<VenteCreee> {
     await db.put("paiements", paiementLocal);
 
     if (paiement.mode === "especes") {
-      await enregistrerMouvement({
+      const mouvementId = await enregistrerMouvement({
         depotId,
         type: "entree",
         categorie: "vente_especes",
         montant: paiement.montant,
-        motif: `Vente ${numero}`,
+        motif: `Vente ${numero}` + (dateVente ? ` du ${jourMois(dateVente)} (saisie après coupure)` : ""),
         utilisateurId,
         referenceType: "ventes.Paiement",
         referenceId: paiementId,
       });
+      if (dateCaisse) {
+        const mouvement = await db.get("mouvements_caisse", mouvementId);
+        if (mouvement) await db.put("mouvements_caisse", { ...mouvement, date_creation: dateCaisse });
+      }
     } else if (paiement.mode === "compte_client" && clientId) {
       await ajouterMouvementCompteClient({
         clientId,
@@ -279,7 +327,10 @@ export interface PaiementDetail {
 export interface VenteDetail {
   id: string;
   numero: string;
+  /** Moment réel de la vente (voir VenteResumeLocale). */
   dateCreation: string;
+  saisieDifferee: number;
+  dateSaisie: string;
   depotNom: string;
   clientNom: string | null;
   clientTelephone: string | null;
@@ -297,7 +348,11 @@ export interface VenteResumeLocale {
   depotId: string;
   clientId: string | null;
   numero: string;
+  /** Moment réel de la vente (= heure de saisie, sauf vente saisie après une coupure). */
   dateCreation: string;
+  /** 1 : vente faite pendant une coupure de courant, saisie après coup (le `dateSaisie`). */
+  saisieDifferee: number;
+  dateSaisie: string;
   depotNom: string;
   clientNom: string | null;
   statut: StatutVente;
@@ -372,7 +427,9 @@ export async function listerVentesLocales(
       depotId: v.depot_id,
       clientId: v.client_id,
       numero: v.numero,
-      dateCreation: v.date_creation,
+      dateCreation: dateVenteDe(v),
+      saisieDifferee: v.saisie_differee ?? 0,
+      dateSaisie: v.date_creation,
       depotNom: depot?.nom ?? "",
       clientNom: client?.nom ?? null,
       statut: v.statut,
@@ -507,7 +564,9 @@ export async function obtenirVenteDetail(venteId: string): Promise<VenteDetail |
   return {
     id: vente.id,
     numero: vente.numero,
-    dateCreation: vente.date_creation,
+    dateCreation: dateVenteDe(vente),
+    saisieDifferee: vente.saisie_differee ?? 0,
+    dateSaisie: vente.date_creation,
     depotNom: depot?.nom ?? "",
     clientNom: client?.nom ?? null,
     clientTelephone: client?.telephone ?? null,
@@ -546,7 +605,7 @@ export async function listerVentesParProduit(produitId: string, limite = 100): P
     resultat.push({
       venteId: vente.id,
       venteNumero: vente.numero,
-      dateCreation: vente.date_creation,
+      dateCreation: dateVenteDe(vente),
       clientNom: client?.nom ?? null,
       statut: vente.statut,
       quantite: lv.quantite,

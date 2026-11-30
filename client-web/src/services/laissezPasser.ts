@@ -1,7 +1,7 @@
 import { ed25519 } from "@noble/curves/ed25519";
 
 import { enregistrerIdentifiantAdminLocal, supprimerIdentifiantAdminLocal } from "../api/authHorsLigne";
-import { BASE_URL } from "../api/transport";
+import { BASE_URL, enteteJetonAdmin } from "../api/transport";
 import { listerTout } from "../db/helpers";
 import { CLE_PUBLIQUE_ACTIVATION } from "./activation";
 import { dateDuJourSure } from "./abonnement";
@@ -207,7 +207,7 @@ export async function genererLaissezPasser(username: string, password: string, d
   try {
     reponse = await fetch(`${BASE_URL}/admin/laissez-passer/depuis-appli/`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...enteteJetonAdmin() },
       body: JSON.stringify({ username, password, duree_jours: dureeJours === null ? "illimite" : dureeJours }),
       signal: AbortSignal.timeout(15000),
     });
@@ -248,7 +248,7 @@ async function actionLaissezPasser(
   try {
     reponse = await fetch(`${BASE_URL}/admin/laissez-passer/depuis-appli/`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...enteteJetonAdmin() },
       body: JSON.stringify({ username, password, ...corpsAction }),
       signal: AbortSignal.timeout(15000),
     });

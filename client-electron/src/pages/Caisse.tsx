@@ -4,6 +4,8 @@ import { ModaleDetaillerEnCaisse, grosDisponible, type GrosDisponible } from "..
 import { api } from "../api/client";
 import type { ClientBoutique, OperateurMobileMoney, Reservation, Session, VarianteCatalogue, VenteCreee } from "../api/client";
 import ChampMontant from "../components/ChampMontant";
+import { CellulePhoto, Vignette } from "../components/ChoixPhoto";
+import VenteApresCoupure, { dateVenteIso, erreurDateVente } from "../components/VenteApresCoupure";
 import FactureVente from "../components/FactureVente";
 import ModaleConfirmation from "../components/ModaleConfirmation";
 import { useDevise } from "../contexts/DeviseContext";
@@ -61,6 +63,10 @@ function depuisLe(date: string): string {
 
 export default function Caisse({ session }: { session: Session }) {
   const peutModifierPrix = !!session.permissions.modifier_prix;
+  // Vente faite pendant une coupure de courant, saisie après coup (le patron l'a toujours).
+  const peutSaisirApresCoupure = session.role === "Patron" || !!session.permissions.saisir_vente_differee;
+  const [venteApresCoupure, setVenteApresCoupure] = useState(false);
+  const [dateVenteApresCoupure, setDateVenteApresCoupure] = useState("");
   const devise = useDevise();
 
   const [terme, setTerme] = useState("");
@@ -147,6 +153,9 @@ export default function Caisse({ session }: { session: Session }) {
   // Quantité disponible affichée = quantité en dépôt moins ce qui est déjà
   // dans le panier — recalculée à chaque ajout/retrait/modif de quantité,
   // sans nouvelle requête (le stock réel ne bouge qu'à la validation de la vente).
+  // Vignettes du catalogue (variante, sinon article), pour le panier.
+  const vignettes = useMemo(() => new Map(catalogue.map((v) => [v.id, v.vignette ?? ""])), [catalogue]);
+
   const quantitesDisponiblesAjustees = useMemo(() => {
     const disponibles = new Map(catalogue.map((v) => [v.id, v.quantiteDisponible]));
     for (const ligne of panier) {
@@ -254,6 +263,14 @@ export default function Caisse({ session }: { session: Session }) {
           selectionModale.some((s) => s.varianteId === v.id),
       )
     : catalogueFiltre;
+  // Colonne « Photo » de la fenêtre des articles : dès qu'un article affiché en a une.
+  const catalogueAvecPhotos = catalogueModale.some((v) => v.vignette);
+
+  /** Photo en grand d'un article de la caisse : celle de la variante, sinon celle de l'article. */
+  async function grandePhotoVariante(produitId: string, varianteId: string): Promise<string> {
+    const detail = await api.produits.obtenir(produitId);
+    return detail?.variantes.find((v) => v.id === varianteId)?.photoGrande || detail?.photoGrande || "";
+  }
 
   function choisirClient(client: ClientBoutique) {
     setClientId(client.id);
@@ -562,6 +579,14 @@ export default function Caisse({ session }: { session: Session }) {
       setErreur("Choisissez un opérateur Mobile Money.");
       return;
     }
+    const avecDateReelle = peutSaisirApresCoupure && venteApresCoupure;
+    if (avecDateReelle) {
+      const erreurDate = erreurDateVente(dateVenteApresCoupure);
+      if (erreurDate) {
+        setErreur(erreurDate);
+        return;
+      }
+    }
 
     const montantCompteNombre = Number(montantCompte) || 0;
     if (montantCompteNombre > 0 && (!clientId || montantCompteNombre > soldeCompteClient)) {
@@ -594,6 +619,7 @@ export default function Caisse({ session }: { session: Session }) {
         })),
         paiements: paiementsAEnvoyer,
         remiseGlobale: remiseGlobaleNombre,
+        dateVente: avecDateReelle ? dateVenteIso(dateVenteApresCoupure) : null,
       });
       if (resultat.succes) {
         setTicket(resultat.vente);
@@ -727,6 +753,7 @@ export default function Caisse({ session }: { session: Session }) {
                       onMouseDown={() => ajouterAuPanier(v)}
                     >
                       <span>
+                        <Vignette src={v.vignette ?? ""} taille={28} />
                         {v.produitNom}
                         {v.reference && ` (${v.reference})`}
                       </span>
@@ -856,6 +883,14 @@ export default function Caisse({ session }: { session: Session }) {
               </span>
             </div>
           </div>
+          {peutSaisirApresCoupure && (
+            <VenteApresCoupure
+              active={venteApresCoupure}
+              valeur={dateVenteApresCoupure}
+              onActive={setVenteApresCoupure}
+              onValeur={setDateVenteApresCoupure}
+            />
+          )}
           <div className="zone-erreur-vente">
             {infoCaisse && <div className="message-succes">{infoCaisse}</div>}
             {erreur && <div className="message-erreur">{erreur}</div>}
@@ -994,6 +1029,7 @@ export default function Caisse({ session }: { session: Session }) {
                   <thead>
                     <tr>
                       <th>N°</th>
+                      {catalogueAvecPhotos && <th className="colonne-photo">Photo</th>}
                       <th>Référence</th>
                       <th>Désignation</th>
                       <th>Qté disponible</th>
@@ -1029,8 +1065,19 @@ export default function Caisse({ session }: { session: Session }) {
                           }}
                         >
                           <td>{index + 1}</td>
+                          {catalogueAvecPhotos && (
+                            <td className="colonne-photo">
+                              <CellulePhoto
+                                vignette={v.vignette ?? ""}
+                                titre={v.produitNom}
+                                chargerGrande={() => grandePhotoVariante(v.produitId, v.id)}
+                              />
+                            </td>
+                          )}
                           <td>{v.reference || ""}</td>
-                          <td>{v.produitNom}</td>
+                          <td>
+                            {v.produitNom}
+                          </td>
                           <td>
                             {quantiteAjustee <= v.seuilAlerte ? (
                               <span className="badge-rupture">{quantiteAjustee}</span>
@@ -1103,6 +1150,7 @@ export default function Caisse({ session }: { session: Session }) {
                       Array.from({ length: Math.max(0, 10 - catalogueModale.length) }).map((_, i) => (
                         <tr key={`vide-${i}`} className="ligne-groupe-vide">
                           <td>&nbsp;</td>
+                          {catalogueAvecPhotos && <td className="colonne-photo">&nbsp;</td>}
                           <td>&nbsp;</td>
                           <td>&nbsp;</td>
                           <td>&nbsp;</td>
@@ -1359,6 +1407,7 @@ export default function Caisse({ session }: { session: Session }) {
                 <td>{index + 1}</td>
                 <td>{l.reference || ""}</td>
                 <td>
+                  <Vignette src={vignettes.get(l.varianteId) ?? ""} taille={24} />
                   {l.produitNom}{" "}
                   {l.enDestockage && <span className="badge-destockage">Déstockage</span>}
                 </td>

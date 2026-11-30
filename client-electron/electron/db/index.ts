@@ -82,6 +82,14 @@ function migrerColonnesManquantes(base: Database): void {
     { table: "paiements_dette_fournisseur", colonne: "date_annulation", definition: "TEXT" },
     { table: "paiements_dette_fournisseur", colonne: "annule_par_id", definition: "TEXT" },
     { table: "paiements_dette_fournisseur", colonne: "motif_annulation", definition: "TEXT DEFAULT ''" },
+    // Moment réel de la vente (vente saisie après une coupure de courant, voir services/ventes.ts).
+    { table: "ventes", colonne: "date_vente", definition: "TEXT" },
+    { table: "ventes", colonne: "saisie_differee", definition: "INTEGER DEFAULT 0" },
+    // Photos d'articles (image compressée en texte, voir services/produits.ts::definirPhoto).
+    { table: "produits", colonne: "vignette", definition: "TEXT DEFAULT ''" },
+    { table: "produits", colonne: "photo_grande", definition: "TEXT DEFAULT ''" },
+    { table: "variantes", colonne: "vignette", definition: "TEXT DEFAULT ''" },
+    { table: "variantes", colonne: "photo_grande", definition: "TEXT DEFAULT ''" },
   ];
 
   for (const { table, colonne, definition } of colonnesAAjouter) {
@@ -91,6 +99,9 @@ function migrerColonnesManquantes(base: Database): void {
       base.run(`ALTER TABLE ${table} ADD COLUMN ${colonne} ${definition}`);
     }
   }
+  // Ventes enregistrées avant la date réelle (ou reçues d'un serveur pas encore
+  // à jour) : elles ont eu lieu à leur date de création.
+  base.run("UPDATE ventes SET date_vente = date_creation WHERE date_vente IS NULL");
 }
 
 /** Réécrit le fichier .sqlite sur disque — appelé après chaque écriture pour limiter le risque de perte de données. */

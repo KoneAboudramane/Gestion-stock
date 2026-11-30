@@ -2,6 +2,11 @@ import { ouvrirBaseDeDonnees } from "./index";
 import type { GestionStockDB, SuiviSync } from "./schema";
 
 /** Horodatage ISO courant, pour date_creation/date_modification. */
+/** Moment réel d'une vente : date_vente (vente saisie après une coupure), sinon date_creation (ventes antérieures). */
+export function dateVenteDe(vente: { date_vente?: string | null; date_creation: string }): string {
+  return vente.date_vente || vente.date_creation;
+}
+
 export function maintenant(): string {
   return new Date().toISOString();
 }

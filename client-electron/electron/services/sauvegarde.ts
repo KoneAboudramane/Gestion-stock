@@ -5,7 +5,7 @@ import { app, safeStorage } from "electron";
 
 import { URL_BASE_API } from "../config";
 import { cheminBaseDeDonnees, obtenirBaseDeDonnees } from "../db/index";
-import { sessionActuelle } from "./auth";
+import { enteteJetonAdmin, sessionActuelle } from "./auth";
 
 /**
  * Sauvegarde de la boutique (docs/plan_reseau_local.md, lot 7) : chaque jour, à
@@ -602,7 +602,7 @@ export async function restaurerAvecSecours(
   try {
     reponse = await (fetchSecoursTests ?? fetch)(`${URL_BASE_API}/auth/secours-sauvegarde/`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...enteteJetonAdmin() },
       body: JSON.stringify({ username, password, cle_chiffree: cleSecours.toString("base64") }),
       signal: AbortSignal.timeout(15000),
     });

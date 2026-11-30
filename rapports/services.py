@@ -43,7 +43,7 @@ def plage_dates(request):
 
 def _ventes_periode(boutique, debut, fin):
     return Vente.objects.filter(
-        boutique=boutique, date_creation__range=(debut, fin),
+        boutique=boutique, date_vente__range=(debut, fin),
     ).exclude(statut=Vente.Statut.ANNULEE)
 
 
@@ -161,7 +161,7 @@ def ventes_par_categorie(boutique, debut, fin):
 def ventes_par_jour(boutique, debut, fin):
     ventes = _ventes_periode(boutique, debut, fin)
     qs = (
-        ventes.annotate(jour=TruncDate("date_creation"))
+        ventes.annotate(jour=TruncDate("date_vente"))
         .values("jour")
         .annotate(total_net=Coalesce(Sum("total_net"), 0, output_field=DECIMAL))
         .order_by("jour")

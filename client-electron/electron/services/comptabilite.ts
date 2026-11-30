@@ -153,7 +153,7 @@ export function genererEcrituresLocales(boutiqueId: string): EcritureLocale[] {
     venteId: string; numero: string; venteDateCreation: string; venteDateModification: string; statut: string;
   }>(
     `SELECT p.id as id, p.mode as mode, p.operateur as operateur, p.montant as montant,
-            v.id as venteId, v.numero as numero, v.date_creation as venteDateCreation,
+            v.id as venteId, v.numero as numero, COALESCE(v.date_vente, v.date_creation) as venteDateCreation,
             v.date_modification as venteDateModification, v.statut as statut
      FROM paiements p
      JOIN ventes v ON v.id = p.vente_id

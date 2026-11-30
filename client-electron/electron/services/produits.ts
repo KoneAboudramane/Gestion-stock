@@ -140,6 +140,8 @@ export interface ProduitResume {
    * « detail » = article vendu à l'unité, détail de l'article `autreNom`. null = ni l'un ni l'autre.
    */
   venteDetail: { role: "gros" | "detail"; autreNom: string; quantite: number } | null;
+  /** Vignette de l'article, sinon celle de sa première variante qui en a une ; '' = pas de photo. */
+  vignette: string;
 }
 
 export function listerProduits(boutiqueId: string, terme = ""): ProduitResume[] {
@@ -177,6 +179,8 @@ export function listerProduits(boutiqueId: string, terme = ""): ProduitResume[] 
   return tousLesResultats<Omit<ProduitResume, "stocksParDepot" | "venteDetail">>(
     `SELECT p.id as id, p.nom as nom, v.reference as reference, c.nom as categorieNom, p.actif as actif,
             v.prix_vente as prixVente, v.prix_achat as prixAchat, p.date_creation as dateCreation,
+            COALESCE(NULLIF(p.vignette, ''), (SELECT v3.vignette FROM variantes v3
+              WHERE v3.produit_id = p.id AND v3.supprime = 0 AND v3.vignette != '' LIMIT 1), '') as vignette,
             CASE WHEN EXISTS (
               SELECT 1 FROM stocks s
               JOIN variantes v2 ON v2.id = s.variante_id
@@ -214,6 +218,9 @@ export interface VarianteDetail {
   actif: number;
   quantiteStock: number;
   valeurs: string[];
+  /** Photo propre à la variante ('' = celle de l'article s'affiche). */
+  vignette: string;
+  photoGrande: string;
 }
 
 export interface ProduitDetail {
@@ -225,13 +232,16 @@ export interface ProduitDetail {
   uniteNom: string | null;
   description: string;
   actif: number;
+  vignette: string;
+  photoGrande: string;
   variantes: VarianteDetail[];
 }
 
 export function obtenirProduit(id: string): ProduitDetail | undefined {
   const produit = unResultat<Omit<ProduitDetail, "variantes">>(
     `SELECT p.id as id, p.nom as nom, p.categorie_id as categorieId, c.nom as categorieNom,
-            p.unite_id as uniteId, u.nom as uniteNom, p.description as description, p.actif as actif
+            p.unite_id as uniteId, u.nom as uniteNom, p.description as description, p.actif as actif,
+            COALESCE(p.vignette, '') as vignette, COALESCE(p.photo_grande, '') as photoGrande
      FROM produits p
      LEFT JOIN categories c ON c.id = p.categorie_id
      LEFT JOIN unites u ON u.id = p.unite_id
@@ -243,6 +253,7 @@ export function obtenirProduit(id: string): ProduitDetail | undefined {
   const variantesBrutes = tousLesResultats<Omit<VarianteDetail, "valeurs">>(
     `SELECT id, reference, code_barres as codeBarres, prix_achat as prixAchat, prix_vente as prixVente,
             seuil_alerte as seuilAlerte, actif,
+            COALESCE(vignette, '') as vignette, COALESCE(photo_grande, '') as photoGrande,
             (SELECT COALESCE(SUM(quantite), 0) FROM stocks WHERE variante_id = variantes.id) as quantiteStock
      FROM variantes WHERE produit_id = ? AND supprime = 0 ORDER BY date_creation`,
     [id],
@@ -372,6 +383,44 @@ export function supprimerProduit(id: string): void {
     );
   });
   sauvegarder();
+}
+
+// --- Photos (article, ou variante : vide = celle de l'article) ---
+// Image déjà réduite et compressée par l'écran (src/lib/photo.ts) : texte
+// `data:image/jpeg;base64,…`, qui voyage comme les autres colonnes (synchro,
+// réseau local, sauvegarde). Mêmes limites que le serveur (core/images.py).
+
+export interface PhotoArticle {
+  vignette: string;
+  photoGrande: string;
+}
+
+const LIMITES_PHOTO = { vignette: 30_000, photoGrande: 300_000 };
+
+function verifierPhoto(photo: PhotoArticle): void {
+  for (const [champ, valeur] of Object.entries(photo) as [keyof PhotoArticle, string][]) {
+    if (!/^data:image\/(jpeg|png|webp);base64,/.test(valeur) || valeur.length > LIMITES_PHOTO[champ]) {
+      throw new ErreurProduit("Photo refusée : image trop lourde ou dans un format inattendu.");
+    }
+  }
+}
+
+/** `photo` null : retire la photo. */
+function enregistrerPhoto(table: "produits" | "variantes", id: string, photo: PhotoArticle | null): void {
+  if (photo) verifierPhoto(photo);
+  executer(
+    `UPDATE ${table} SET vignette = ?, photo_grande = ?, date_modification = ?, synchronise = 0 WHERE id = ?`,
+    [photo?.vignette ?? "", photo?.photoGrande ?? "", new Date().toISOString(), id],
+  );
+  sauvegarder();
+}
+
+export function definirPhotoProduit(id: string, photo: PhotoArticle | null): void {
+  enregistrerPhoto("produits", id, photo);
+}
+
+export function definirPhotoVariante(id: string, photo: PhotoArticle | null): void {
+  enregistrerPhoto("variantes", id, photo);
 }
 
 // --- Variantes ---

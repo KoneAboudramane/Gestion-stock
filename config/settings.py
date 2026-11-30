@@ -24,6 +24,10 @@ ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "*").split(",")
 # Electron n'est jamais concerné (ce n'est pas une requête d'origine navigateur).
 # Vide par défaut : rien n'est autorisé tant que ce n'est pas explicitement configuré.
 CORS_ALLOWED_ORIGINS = [o for o in os.environ.get("CORS_ALLOWED_ORIGINS", "").split(",") if o]
+# X-Jeton-Admin : double vérification de l'Espace Admin du bureau (administration/services.py::jeton_bureau).
+from corsheaders.defaults import default_headers  # noqa: E402
+
+CORS_ALLOW_HEADERS = (*default_headers, "x-jeton-admin")
 
 if not DEBUG and SECRET_KEY == "dev-a-remplacer-en-production-cle-locale-uniquement":
     raise ImproperlyConfigured(

@@ -562,17 +562,17 @@ export function journeeCaisse(boutiqueId: string, depotId: string | null, debut:
     utilisateurId: string | null;
     totalNet: number;
   }>(
-    `SELECT v.id as id, v.numero as numero, v.date_creation as dateCreation, c.nom as clientNom,
+    `SELECT v.id as id, v.numero as numero, COALESCE(v.date_vente, v.date_creation) as dateCreation, c.nom as clientNom,
             v.utilisateur_id as utilisateurId, v.total_net as totalNet
      FROM ventes v LEFT JOIN clients c ON c.id = v.client_id
-     WHERE v.depot_id IN (${marques}) AND v.supprime = 0 AND v.statut != 'annulee' AND v.date_creation >= ? AND v.date_creation < ?`,
+     WHERE v.depot_id IN (${marques}) AND v.supprime = 0 AND v.statut != 'annulee' AND COALESCE(v.date_vente, v.date_creation) >= ? AND COALESCE(v.date_vente, v.date_creation) < ?`,
     [...depots, debut, fin],
   ).map((v) => ({ ...v, totalNet: Number(v.totalNet) }));
   const paiements = tousLesResultats<{ venteId: string; mode: string; operateur: string; montant: number }>(
     `SELECT p.vente_id as venteId, p.mode as mode, COALESCE(p.operateur, '') as operateur, p.montant as montant
      FROM paiements p JOIN ventes v ON v.id = p.vente_id
      WHERE v.depot_id IN (${marques}) AND v.supprime = 0 AND v.statut != 'annulee' AND p.supprime = 0
-       AND v.date_creation >= ? AND v.date_creation < ?`,
+       AND COALESCE(v.date_vente, v.date_creation) >= ? AND COALESCE(v.date_vente, v.date_creation) < ?`,
     [...depots, debut, fin],
   ).map((p) => ({ ...p, montant: Number(p.montant) }));
   const clotures = tousLesResultats<ClotureCaisseResume & { depotId: string }>(

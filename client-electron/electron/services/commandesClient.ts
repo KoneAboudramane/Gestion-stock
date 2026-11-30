@@ -396,7 +396,7 @@ export function obtenirCommandeClient(id: string): CommandeClientDetail | undefi
     reserveAutres: Number(l.reserveAutres),
   }));
   const livraisons = tousLesResultats<LivraisonCommande>(
-    `SELECT id as venteId, numero, date_creation as dateCreation, total_net as totalNet, statut
+    `SELECT id as venteId, numero, COALESCE(date_vente, date_creation) as dateCreation, total_net as totalNet, statut
      FROM ventes WHERE commande_client_id = ? AND supprime = 0 ORDER BY date_creation`,
     [id],
   ).map((v) => ({ ...v, totalNet: Number(v.totalNet) }));

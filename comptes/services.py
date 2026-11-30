@@ -52,6 +52,8 @@ ROLES_PAR_DEFAUT = {
         "enregistrer_depense": True,
         "gerer_tresorerie": True,
         "consulter_comptabilite": True,
+        # Vente faite pendant une coupure de courant, saisie après coup (date réelle choisie).
+        "saisir_vente_differee": True,
     },
     "Gérant": {
         "vendre": True,
@@ -67,6 +69,7 @@ ROLES_PAR_DEFAUT = {
         "enregistrer_depense": True,
         "gerer_tresorerie": True,
         "consulter_comptabilite": True,
+        "saisir_vente_differee": False,
     },
     "Caissier": {
         "vendre": True,
@@ -87,6 +90,7 @@ ROLES_PAR_DEFAUT = {
         "gerer_tresorerie": False,
         # Comptabilité (journal, bilan...) : réservée Patron/Gérant.
         "consulter_comptabilite": False,
+        "saisir_vente_differee": False,
     },
 }
 

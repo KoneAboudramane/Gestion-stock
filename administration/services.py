@@ -140,6 +140,33 @@ def demarrer_connexion(utilisateur):
     }
 
 
+# --- Double vérification de l'Espace Admin du bureau --------------------------
+# Les actions admin du bureau / web / mobile (comptes/views.py) revérifient le
+# mot de passe à chaque appel. Pour un admin à qui la double vérification est
+# exigée, le code est demandé une fois à l'ouverture de l'Espace Admin ; le
+# serveur rend alors ce jeton, que l'appareil joint ensuite à chaque action
+# (en-tête X-Jeton-Admin), en plus du mot de passe. Il est lié au mot de passe
+# actuel (le changer l'annule) et ne vaut qu'une journée, comme une session du
+# site d'administration.
+SEL_BUREAU = "administration.bureau.double_verification"
+ENTETE_JETON_BUREAU = "HTTP_X_JETON_ADMIN"
+
+
+def jeton_bureau(utilisateur):
+    return signing.dumps({"u": str(utilisateur.pk), "p": utilisateur.password[-16:]}, salt=SEL_BUREAU)
+
+
+def jeton_bureau_valide(request, utilisateur):
+    jeton = request.META.get(ENTETE_JETON_BUREAU) or ""
+    if not jeton:
+        return False
+    try:
+        contenu = signing.loads(jeton, salt=SEL_BUREAU, max_age=DUREE_SESSION_ADMIN.total_seconds())
+    except signing.BadSignature:
+        return False
+    return contenu.get("u") == str(utilisateur.pk) and contenu.get("p") == utilisateur.password[-16:]
+
+
 def _cle_echecs(utilisateur):
     return f"admin_2fa_echecs:{utilisateur.pk}"
 

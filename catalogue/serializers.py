@@ -48,7 +48,24 @@ class ValeurAttributSerializer(serializers.ModelSerializer):
             )
 
 
-class VarianteSerializer(serializers.ModelSerializer):
+class _PhotoArticleMixin:
+    """vignette / photo_grande : petite image déjà compressée par l'appareil (core/images.py)."""
+
+    def _verifier_image(self, champ, valeur):
+        from core.images import image_acceptable
+
+        if not image_acceptable(champ, valeur):
+            raise serializers.ValidationError("Photo refusée : image JPEG, PNG ou WebP réduite attendue.")
+        return valeur
+
+    def validate_vignette(self, valeur):
+        return self._verifier_image("vignette", valeur)
+
+    def validate_photo_grande(self, valeur):
+        return self._verifier_image("photo_grande", valeur)
+
+
+class VarianteSerializer(_PhotoArticleMixin, serializers.ModelSerializer):
     valeur_attribut_ids = serializers.PrimaryKeyRelatedField(
         source="valeurs", many=True, write_only=True, required=False,
         queryset=ValeurAttribut.objects.all(),
@@ -58,7 +75,7 @@ class VarianteSerializer(serializers.ModelSerializer):
         model = Variante
         fields = [
             "id", "produit", "reference", "code_barres", "prix_achat",
-            "prix_vente", "seuil_alerte", "photo", "actif", "valeur_attribut_ids",
+            "prix_vente", "seuil_alerte", "photo", "vignette", "photo_grande", "actif", "valeur_attribut_ids",
             "variante_detail", "quantite_detail",
         ]
         read_only_fields = ["id"]
@@ -129,7 +146,7 @@ class VarianteSerializer(serializers.ModelSerializer):
         return data
 
 
-class ProduitSerializer(serializers.ModelSerializer):
+class ProduitSerializer(_PhotoArticleMixin, serializers.ModelSerializer):
     variantes = VarianteSerializer(many=True, read_only=True)
 
     # Champs write-only pour peupler la variante par défaut à la création
@@ -143,7 +160,7 @@ class ProduitSerializer(serializers.ModelSerializer):
     class Meta:
         model = Produit
         fields = [
-            "id", "nom", "categorie", "unite", "description", "photo", "actif",
+            "id", "nom", "categorie", "unite", "description", "photo", "vignette", "photo_grande", "actif",
             "variantes", "reference", "code_barres", "prix_achat", "prix_vente",
             "seuil_alerte",
         ]

@@ -12,6 +12,7 @@ urlpatterns = [
     path("auth/inscription/", views.InscriptionView.as_view(), name="inscription"),
     path("auth/connexion/", views.ConnexionView.as_view(), name="connexion"),
     path("auth/verifier-acces-admin/", views.VerifierAccesAdminView.as_view(), name="verifier-acces-admin"),
+    path("auth/verifier-acces-admin/code/", views.VerifierCodeAdminView.as_view(), name="verifier-acces-admin-code"),
     path("auth/verifier-session-admin/", views.VerifierSessionAdminView.as_view(), name="verifier-session-admin"),
     path("auth/appliquer-abonnement/", views.AppliquerAbonnementView.as_view(), name="appliquer-abonnement"),
     path("auth/secours-sauvegarde/", views.SecoursSauvegardeView.as_view(), name="secours-sauvegarde"),

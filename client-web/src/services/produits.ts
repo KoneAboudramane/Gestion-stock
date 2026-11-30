@@ -141,6 +141,8 @@ export interface ProduitResume {
    * « detail » = article vendu à l'unité, détail de l'article `autreNom`. null = ni l'un ni l'autre.
    */
   venteDetail: { role: "gros" | "detail"; autreNom: string; quantite: number } | null;
+  /** Vignette de l'article, sinon celle de sa première variante qui en a une ; '' = pas de photo. */
+  vignette: string;
 }
 
 export async function listerProduits(boutiqueId: string, terme = ""): Promise<ProduitResume[]> {
@@ -198,6 +200,7 @@ export async function listerProduits(boutiqueId: string, terme = ""): Promise<Pr
       valeurStock: stocksProduit.reduce((t, s) => t + s.quantite * (prixAchatParVariante.get(s.variante_id) ?? 0), 0),
       stocksParDepot,
       venteDetail: venteDetail.get(produit.id) ?? null,
+      vignette: produit.vignette || variantes.find((v) => v.vignette)?.vignette || "",
     });
   }
   return resultat.sort((a, b) => a.nom.localeCompare(b.nom));
@@ -214,6 +217,9 @@ export interface VarianteResume {
   actif: boolean;
   quantiteStock: number;
   valeurs: string[];
+  /** Photo propre à la variante ('' = celle de l'article s'affiche). */
+  vignette: string;
+  photoGrande: string;
 }
 
 async function valeursDeVariante(varianteId: string): Promise<string[]> {
@@ -237,6 +243,8 @@ export interface ProduitDetail {
   uniteNom: string;
   description: string;
   actif: boolean;
+  vignette: string;
+  photoGrande: string;
   variantes: VarianteResume[];
 }
 
@@ -265,6 +273,8 @@ export async function obtenirProduit(id: string): Promise<ProduitDetail | undefi
       actif: !!v.actif,
       quantiteStock,
       valeurs: await valeursDeVariante(v.id),
+      vignette: v.vignette ?? "",
+      photoGrande: v.photo_grande ?? "",
     });
   }
 
@@ -277,6 +287,8 @@ export async function obtenirProduit(id: string): Promise<ProduitDetail | undefi
     uniteNom: unite?.nom ?? "",
     description: produit.description,
     actif: !!produit.actif,
+    vignette: produit.vignette ?? "",
+    photoGrande: produit.photo_grande ?? "",
     variantes,
   };
 }
@@ -385,6 +397,54 @@ export async function supprimerProduit(id: string): Promise<void> {
     if (v.supprime) continue;
     await ecrireLigne("variantes", { ...v, supprime: 1, synchronise: 0, date_modification: heure });
   }
+}
+
+// --- Photos (article, ou variante : vide = celle de l'article) ---
+// Image déjà réduite et compressée par l'écran (lib/photo.ts) : texte
+// `data:image/jpeg;base64,…`, qui voyage comme les autres champs (synchro,
+// réseau local, sauvegarde). Mêmes limites que le serveur (core/images.py).
+
+export interface PhotoArticle {
+  vignette: string;
+  photoGrande: string;
+}
+
+const LIMITES_PHOTO = { vignette: 30_000, photoGrande: 300_000 };
+
+function verifierPhoto(photo: PhotoArticle): void {
+  for (const [champ, valeur] of Object.entries(photo) as [keyof PhotoArticle, string][]) {
+    if (!/^data:image\/(jpeg|png|webp);base64,/.test(valeur) || valeur.length > LIMITES_PHOTO[champ]) {
+      throw new ErreurProduit("Photo refusée : image trop lourde ou dans un format inattendu.");
+    }
+  }
+}
+
+/** `photo` null : retire la photo. */
+export async function definirPhotoProduit(id: string, photo: PhotoArticle | null): Promise<void> {
+  if (photo) verifierPhoto(photo);
+  const produit = await obtenirLigne("produits", id);
+  if (!produit) throw new ErreurProduit("Produit introuvable.");
+  await ecrireLigne("produits", {
+    ...produit,
+    vignette: photo?.vignette ?? "",
+    photo_grande: photo?.photoGrande ?? "",
+    date_modification: maintenant(),
+    synchronise: 0,
+  });
+}
+
+/** `photo` null : retire la photo propre (celle de l'article s'affiche). */
+export async function definirPhotoVariante(id: string, photo: PhotoArticle | null): Promise<void> {
+  if (photo) verifierPhoto(photo);
+  const variante = await obtenirLigne("variantes", id);
+  if (!variante) throw new ErreurProduit("Variante introuvable.");
+  await ecrireLigne("variantes", {
+    ...variante,
+    vignette: photo?.vignette ?? "",
+    photo_grande: photo?.photoGrande ?? "",
+    date_modification: maintenant(),
+    synchronise: 0,
+  });
 }
 
 // --- Variantes ---

@@ -52,6 +52,12 @@ class Produit(ModeleBase):
     )
     description = models.TextField(blank=True)
     photo = models.ImageField(upload_to="produits/", null=True, blank=True)
+    # Photo de l'article, déjà réduite et compressée par l'appareil (data URL
+    # JPEG) : voyage avec la ligne (synchro, réseau local, sauvegarde), sans
+    # transfert de fichier. `vignette` pour les listes et la caisse (~3 Ko),
+    # `photo_grande` pour la fiche (~30 Ko). `photo` (fichier) reste inutilisé.
+    vignette = models.TextField(blank=True, default="")
+    photo_grande = models.TextField(blank=True, default="")
     actif = models.BooleanField(default=True)
 
     def __str__(self):
@@ -94,6 +100,10 @@ class Variante(ModeleBase):
     prix_vente = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     seuil_alerte = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     photo = models.ImageField(upload_to="variantes/", null=True, blank=True)
+    # Photo propre à la variante (même format que Produit.vignette / photo_grande) ;
+    # vide = on affiche celle de l'article.
+    vignette = models.TextField(blank=True, default="")
+    photo_grande = models.TextField(blank=True, default="")
     actif = models.BooleanField(default=True)
     # Vente au détail : cet article (ex. carton) peut être « détaillé » en
     # `quantite_detail` unités de `variante_detail` (ex. 24 paquets), et

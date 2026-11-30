@@ -1,5 +1,6 @@
 from decimal import Decimal
 
+from django.utils import timezone
 from rest_framework import serializers
 
 from catalogue.models import Variante
@@ -7,7 +8,7 @@ from clients.models import Client
 from stock.models import Depot
 
 from .models import LigneVente, Paiement, Vente
-from .services import creer_vente
+from .services import TOLERANCE_HORLOGE, creer_vente
 from stock.services import destockage_actif
 
 
@@ -68,10 +69,14 @@ class VenteSerializer(serializers.ModelSerializer):
         model = Vente
         fields = [
             "id", "depot", "client", "utilisateur", "numero", "total_brut",
-            "remise", "total_net", "statut", "date_creation",
+            "remise", "total_net", "statut", "date_creation", "date_vente", "saisie_differee",
             "lignes", "paiements", "lignes_saisie", "paiements_saisie",
         ]
-        read_only_fields = ["id", "utilisateur", "numero", "total_brut", "total_net", "date_creation"]
+        read_only_fields = [
+            "id", "utilisateur", "numero", "total_brut", "total_net", "date_creation", "saisie_differee",
+        ]
+        # date_vente : à donner seulement pour une vente faite pendant une coupure (voir validate).
+        extra_kwargs = {"date_vente": {"required": False}}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -92,6 +97,19 @@ class VenteSerializer(serializers.ModelSerializer):
 
         role = getattr(request.user, "role", None) if request else None
         peut_modifier_prix = bool(role and role.permissions.get("modifier_prix", False))
+
+        # Vente faite pendant une coupure, saisie après coup : droit dédié.
+        # Une date à peu près « maintenant » est une vente ordinaire.
+        date_vente = attrs.pop("date_vente", None)
+        if date_vente is not None and date_vente > timezone.now() + TOLERANCE_HORLOGE:
+            raise serializers.ValidationError("La date de la vente ne peut pas être dans le futur.")
+        if date_vente is not None and date_vente < timezone.now() - TOLERANCE_HORLOGE:
+            # Le patron l'a toujours (boutiques créées avant ce droit comprises).
+            if not (role and (role.nom == "Patron" or role.permissions.get("saisir_vente_differee", False))):
+                raise serializers.ValidationError(
+                    "Votre rôle ne permet pas de saisir une vente faite pendant une coupure."
+                )
+            attrs["date_vente"] = date_vente
         for ligne in attrs.get("lignes_saisie", []):
             prix_unitaire = ligne.get("prix_unitaire")
             destockage = destockage_actif(ligne["variante"])
@@ -111,4 +129,5 @@ class VenteSerializer(serializers.ModelSerializer):
             lignes_donnees=validated_data["lignes_saisie"],
             paiements_donnees=validated_data["paiements_saisie"],
             remise_globale=validated_data.get("remise") or 0,
+            date_vente=validated_data.get("date_vente"),
         )

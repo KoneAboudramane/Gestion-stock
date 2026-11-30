@@ -315,10 +315,23 @@ function decoderPayloadJWT(token: string): Record<string, any> {
   return JSON.parse(json);
 }
 
+/**
+ * Double vérification de l'Espace Admin : jeton rendu par le serveur après le
+ * code de l'appli d'authentification (comptes/views.py::VerifierCodeAdminView),
+ * joint à chaque appel (en-tête X-Jeton-Admin) en plus du mot de passe. Gardé
+ * en mémoire seulement : fermer l'appli l'oublie, il faut alors redonner le code.
+ * Seul, il ne sert à rien (le serveur exige toujours le mot de passe avec).
+ */
+let jetonAdminCourant: string | null = null;
+
+export function enteteJetonAdmin(): Record<string, string> {
+  return jetonAdminCourant ? { "X-Jeton-Admin": jetonAdminCourant } : {};
+}
+
 export async function appelerApi(chemin: string, corps: Record<string, unknown>): Promise<any> {
   const reponse = await fetchAvecRepliNavigateur(`${URL_BASE_API}${chemin}`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...enteteJetonAdmin() },
     body: JSON.stringify(corps),
   });
   const donnees = await reponse.json().catch(() => ({}));
@@ -574,13 +587,28 @@ export async function signalerLaissezPasser(): Promise<void> {
   for (const identifiant of await signaler()) supprimerIdentifiantAdminLocal(identifiant);
 }
 
-export async function connexionAdmin(username: string, password: string): Promise<{ source: "serveur" | "poste" }> {
+/**
+ * Résultat de la connexion à l'Espace Admin : entré (`source`), ou code de
+ * l'appli d'authentification à donner d'abord (`etape: "code"`, voir validerCodeAdmin).
+ */
+export type ResultatConnexionAdmin =
+  | { source: "serveur" | "poste"; etape?: undefined }
+  | { etape: "code"; jetonEtape: string };
+
+export async function connexionAdmin(username: string, password: string): Promise<ResultatConnexionAdmin> {
   const attente = attenteRestante("espace-admin");
   if (attente > 0) throw new Error(`Trop d'essais : réessayez dans ${attente} s.`);
   let source: "serveur" | "poste" = "serveur";
   let autorise: boolean;
   try {
     const donnees = await appelerApi("/auth/verifier-acces-admin/", { username, password });
+    // Mot de passe juste, mais double vérification exigée pour ce compte :
+    // pas un échec (rien n'est compté), on passe à l'étape du code.
+    if (donnees?.code_requis && donnees?.jeton_etape) {
+      ecrireEssais("espace-admin", { echecs: 0, bloqueJusqua: 0 });
+      return { etape: "code", jetonEtape: String(donnees.jeton_etape) };
+    }
+    if (donnees?.configuration_requise) throw new Error(String(donnees.detail));
     autorise = Boolean(donnees?.autorise);
   } catch (erreur) {
     if (!estErreurReseau(erreur)) throw erreur;
@@ -610,6 +638,31 @@ export async function connexionAdmin(username: string, password: string): Promis
     }
   }
   return { source };
+}
+
+/**
+ * Espace Admin, 2e étape (double vérification exigée pour ce compte) : code à
+ * 6 chiffres de l'appli d'authentification. Accepté, le jeton rendu est joint
+ * aux actions suivantes, et le compte est mémorisé pour l'accès sans internet
+ * comme après une vérification en ligne ordinaire.
+ */
+export async function validerCodeAdmin(
+  username: string,
+  password: string,
+  jetonEtape: string,
+  code: string,
+): Promise<{ source: "serveur" }> {
+  const donnees = await appelerApi("/auth/verifier-acces-admin/code/", { jeton_etape: jetonEtape, code: code.replace(/\s/g, "") });
+  if (!donnees?.jeton_admin) throw new Error("Code refusé.");
+  jetonAdminCourant = String(donnees.jeton_admin);
+  enregistrerIdentifiantAdminLocal(username, password);
+  try {
+    const jetons = await appelerApi("/auth/connexion/", { username, password });
+    enregistrerJetonsAdmin(username, { accessToken: jetons.access, refreshToken: jetons.refresh });
+  } catch {
+    // Ignoré : ne sert qu'à détecter une révocation plus tard.
+  }
+  return { source: "serveur" };
 }
 
 /**

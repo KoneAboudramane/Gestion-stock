@@ -5,12 +5,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   ECHECS_ADMIN_AVANT_ATTENTE,
+  appelerApi,
   connexion,
   connexionAdmin,
   etatConnexionAdmin,
   ouvrirSessionLocale,
+  validerCodeAdmin,
   type Session,
 } from "../../electron/services/auth";
+
+/** Admins retenus sur ce poste pour entrer sans internet (lu sans appel réseau). */
+function chargerAdminsDuPoste(): string[] {
+  const chemin = path.join(app.getPath("userData"), "identifiants-admin-locaux.json");
+  return fs.existsSync(chemin) ? Object.keys(JSON.parse(fs.readFileSync(chemin, "utf-8"))) : [];
+}
 
 // Connexion à l'Espace Admin : protection anti-essais appliquée par le moteur,
 // messages clairs sans jamais dire si c'est le mot de passe ou le compte.
@@ -57,6 +65,40 @@ describe("connexion à l'Espace Admin", () => {
     expect(etat).toMatchObject({ serveurJoint: false, echecs: 0, adminsDuPoste: ["abou"] });
     expect(await connexionAdmin("abou", "AdminSolide123")).toEqual({ source: "poste" });
     await expect(connexionAdmin("abou", "faux")).rejects.toThrow(/vérifié sans internet/);
+  });
+
+  it("double vérification : étape du code, puis jeton joint aux actions admin et accès sans internet retenu", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(reponse({ autorise: false, code_requis: true, jeton_etape: "etape-1" }))
+      .mockResolvedValueOnce(reponse({ autorise: true, jeton_admin: "jeton-2fa" }))
+      .mockResolvedValue(reponse({ access: "a", refresh: "r" }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    // Mot de passe juste : pas un échec, on passe au code (pas encore retenu pour le hors-ligne).
+    expect(await connexionAdmin("fatou", "AdminSolide123")).toEqual({ etape: "code", jetonEtape: "etape-1" });
+    expect(chargerAdminsDuPoste()).not.toContain("fatou");
+
+    expect(await validerCodeAdmin("fatou", "AdminSolide123", "etape-1", "123 456")).toEqual({ source: "serveur" });
+    const [urlCode, optionsCode] = fetchMock.mock.calls[1];
+    expect(String(urlCode)).toContain("/auth/verifier-acces-admin/code/");
+    expect(JSON.parse(optionsCode.body)).toEqual({ jeton_etape: "etape-1", code: "123456" });
+    expect(chargerAdminsDuPoste()).toContain("fatou");
+
+    // Les appels suivants portent le jeton de double vérification.
+    await appelerApi("/auth/lister-comptes/", { username: "fatou", password: "AdminSolide123" });
+    const optionsSuivantes = fetchMock.mock.calls[fetchMock.mock.calls.length - 1][1];
+    expect(optionsSuivantes.headers["X-Jeton-Admin"]).toBe("jeton-2fa");
+    expect((await etatConnexionAdmin()).echecs).toBe(0);
+  });
+
+  it("double vérification pas encore configurée : message du serveur, aucun échec compté", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(reponse({ autorise: false, configuration_requise: true, detail: "Configurez d'abord votre appli." })),
+    );
+    await expect(connexionAdmin("fatou", "AdminSolide123")).rejects.toThrow(/Configurez d'abord votre appli/);
+    expect((await etatConnexionAdmin()).echecs).toBe(0);
   });
 
   it("sans internet, un compte jamais vérifié ici : message clair", async () => {

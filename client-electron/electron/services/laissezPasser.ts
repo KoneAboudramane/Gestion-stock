@@ -8,6 +8,7 @@ import { URL_BASE_API } from "../config";
 import { unResultat } from "../db/helpers";
 import { rafraichirDatePlafond } from "./abonnement";
 import { CLE_PUBLIQUE_ACTIVATION } from "./activation";
+import { enteteJetonAdmin } from "./auth";
 
 /**
  * Laissez-passer admin (docs/plan_laissez_passer_admin.md, lot C) : ouvrir
@@ -198,7 +199,7 @@ export async function genererLaissezPasser(username: string, password: string, d
   try {
     reponse = await fetch(`${URL_BASE_API}/admin/laissez-passer/depuis-appli/`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...enteteJetonAdmin() },
       body: JSON.stringify({ username, password, duree_jours: dureeJours === null ? "illimite" : dureeJours }),
       signal: AbortSignal.timeout(15000),
     });
@@ -239,7 +240,7 @@ async function actionLaissezPasser(
   try {
     reponse = await fetch(`${URL_BASE_API}/admin/laissez-passer/depuis-appli/`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...enteteJetonAdmin() },
       body: JSON.stringify({ username, password, ...corpsAction }),
       signal: AbortSignal.timeout(15000),
     });

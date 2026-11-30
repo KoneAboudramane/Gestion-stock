@@ -48,6 +48,7 @@ const CLES_PERMISSIONS: { cle: string; label: string }[] = [
   { cle: "enregistrer_depense", label: "Enregistrer une dépense" },
   { cle: "gerer_tresorerie", label: "Gérer la trésorerie (retraits, apports, rendre l'argent)" },
   { cle: "consulter_comptabilite", label: "Consulter la comptabilité" },
+  { cle: "saisir_vente_differee", label: "Saisir une vente faite pendant une coupure (date réelle)" },
 ];
 
 function formaterDateSynchro(iso: string | null): string {

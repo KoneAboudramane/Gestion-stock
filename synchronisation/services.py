@@ -28,6 +28,8 @@ def _date_client(donnees):
 
 
 def _assigner_champs(model, obj, donnees, champs_proteges=frozenset()):
+    from core.images import image_acceptable
+
     for champ in model._meta.get_fields():
         if not getattr(champ, "concrete", False) or champ.name in CHAMPS_IGNORES:
             continue
@@ -36,6 +38,8 @@ def _assigner_champs(model, obj, donnees, champs_proteges=frozenset()):
         if champ.name not in donnees:
             continue
         valeur = donnees[champ.name]
+        if not image_acceptable(champ.name, valeur):
+            valeur = ""
         if champ.is_relation:
             setattr(obj, champ.attname, valeur)
         else:
@@ -133,6 +137,14 @@ def appliquer_changement(
             statut = "synchronise"
         _journaliser(boutique, appareil, table, enregistrement_id, action, statut, donnees)
         return _resultat(table, enregistrement_id, statut)
+
+    # L'appartenance d'un objet existant se vérifie AVANT de recopier les
+    # données reçues : sinon il suffirait d'envoyer `boutique` (ou `produit`,
+    # `depot`…) pointant vers sa propre boutique pour que le contrôle fait
+    # après l'assignation passe, et s'approprier l'enregistrement d'une autre.
+    if objet_existant is not None and not _chemin_valide(model, entree.chemin_boutique, boutique, objet_existant):
+        _journaliser(boutique, appareil, table, enregistrement_id, action, "erreur", donnees)
+        return _resultat(table, enregistrement_id, "erreur", "N'appartient pas à votre boutique.")
 
     if objet_existant is not None and objet_existant.date_modification >= date_client:
         _journaliser(boutique, appareil, table, enregistrement_id, action, "conflit", donnees)

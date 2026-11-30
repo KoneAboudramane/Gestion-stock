@@ -1,5 +1,5 @@
 import { ouvrirBaseDeDonnees } from "../db";
-import { suiviSyncNeuf } from "../db/helpers";
+import { dateVenteDe, suiviSyncNeuf } from "../db/helpers";
 import type { MouvementCompteClientLocal, MouvementCompteFournisseurLocal } from "../db/schema";
 import {
   assemblerReleveClient,
@@ -475,7 +475,7 @@ export async function releveCompletClient(clientId: string): Promise<OperationTi
       numero: v.numero,
       totalNet: v.total_net,
       statut: v.statut,
-      dateCreation: v.date_creation,
+      dateCreation: dateVenteDe(v),
       dateModification: v.date_modification,
       paiements: paiements.map((p) => ({ mode: p.mode, operateur: p.operateur ?? "", montant: p.montant })),
     });

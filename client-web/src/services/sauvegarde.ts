@@ -2,7 +2,7 @@ import { registerPlugin } from "@capacitor/core";
 import { scryptAsync } from "@noble/hashes/scrypt";
 
 import { exporterComptesLocaux, importerComptesDiffuses, type CompteDiffuse } from "../api/authHorsLigne";
-import { BASE_URL, apiFetch } from "../api/transport";
+import { BASE_URL, apiFetch, enteteJetonAdmin } from "../api/transport";
 import { ouvrirBaseDeDonnees } from "../db";
 import { listerTout } from "../db/helpers";
 import { VERSION_BASE } from "../db/schema";
@@ -782,7 +782,7 @@ export async function restaurerAvecSecours(fichier: string, username: string, pa
   try {
     reponse = await fetch(`${BASE_URL}/auth/secours-sauvegarde/`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...enteteJetonAdmin() },
       body: JSON.stringify({ username, password, cle_chiffree: versBase64(cleSecours) }),
       signal: AbortSignal.timeout(15000),
     });

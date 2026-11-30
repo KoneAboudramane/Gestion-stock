@@ -38,6 +38,8 @@ contextBridge.exposeInMainWorld("api", {
     etatConnexionAdmin: () => ipcRenderer.invoke("auth:etatConnexionAdmin"),
     etatPosteConnexion: () => ipcRenderer.invoke("auth:etatPosteConnexion"),
     connexionAdmin: (username: string, password: string) => ipcRenderer.invoke("auth:connexionAdmin", username, password),
+    validerCodeAdmin: (username: string, password: string, jetonEtape: string, code: string) =>
+      ipcRenderer.invoke("auth:validerCodeAdmin", username, password, jetonEtape, code),
     connexionAdminParLaissezPasser: (code: string, username: string, password: string) =>
       ipcRenderer.invoke("auth:connexionAdminParLaissezPasser", code, username, password),
     signalerLaissezPasser: () => ipcRenderer.invoke("auth:signalerLaissezPasser"),
@@ -130,6 +132,7 @@ contextBridge.exposeInMainWorld("api", {
     creer: (params: unknown) => ipcRenderer.invoke("produits:creer", params),
     modifier: (id: string, champs: unknown) => ipcRenderer.invoke("produits:modifier", id, champs),
     supprimer: (id: string) => ipcRenderer.invoke("produits:supprimer", id),
+    definirPhoto: (id: string, photo: unknown) => ipcRenderer.invoke("produits:definirPhoto", id, photo),
     usagesCatalogue: (boutiqueId: string) => ipcRenderer.invoke("produits:usagesCatalogue", boutiqueId),
     attribuerReferencesManquantes: (boutiqueId: string) =>
       ipcRenderer.invoke("produits:attribuerReferencesManquantes", boutiqueId),
@@ -138,6 +141,7 @@ contextBridge.exposeInMainWorld("api", {
   variantes: {
     creer: (params: unknown) => ipcRenderer.invoke("variantes:creer", params),
     modifier: (id: string, champs: unknown) => ipcRenderer.invoke("variantes:modifier", id, champs),
+    definirPhoto: (id: string, photo: unknown) => ipcRenderer.invoke("variantes:definirPhoto", id, photo),
   },
   categories: {
     lister: (boutiqueId: string) => ipcRenderer.invoke("categories:lister", boutiqueId),

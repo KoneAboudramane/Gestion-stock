@@ -1,5 +1,5 @@
 import { ouvrirBaseDeDonnees } from "../db";
-import { ecrireLigne, maintenant, obtenirLigne, suiviSyncNeuf } from "../db/helpers";
+import { dateVenteDe, ecrireLigne, maintenant, obtenirLigne, suiviSyncNeuf } from "../db/helpers";
 import type { ClientLocal, CreditLocal, EcheanceCreditLocale, PaiementCreditLocal } from "../db/schema";
 import { calculerEcheances, erreurTranches, type EcheanceDetail } from "./echeancier";
 import { ajouterMouvementCompteClient, soldeCompteClient } from "./comptesTiers";
@@ -69,7 +69,7 @@ export async function listerClientsDetail(boutiqueId: string, terme = ""): Promi
       soldeCredit: await soldeCreditClient(db, c.id),
       totalAchats: siennes.reduce((t, v) => t + Number(v.total_net), 0),
       nombreAchats: siennes.length,
-      dernierAchat: siennes.reduce<string | null>((d, v) => (!d || v.date_creation > d ? v.date_creation : d), null),
+      dernierAchat: siennes.reduce<string | null>((d, v) => (!d || dateVenteDe(v) > d ? dateVenteDe(v) : d), null),
       dateCreation: c.date_creation,
     });
   }
@@ -98,7 +98,7 @@ export async function obtenirClient(id: string): Promise<ClientDetailResume | un
     soldeCredit: await soldeCreditClient(db, c.id),
     totalAchats: siennes.reduce((t, v) => t + Number(v.total_net), 0),
     nombreAchats: siennes.length,
-    dernierAchat: siennes.reduce<string | null>((d, v) => (!d || v.date_creation > d ? v.date_creation : d), null),
+    dernierAchat: siennes.reduce<string | null>((d, v) => (!d || dateVenteDe(v) > d ? dateVenteDe(v) : d), null),
     dateCreation: c.date_creation,
   };
 }

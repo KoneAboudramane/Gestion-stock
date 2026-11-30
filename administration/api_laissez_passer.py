@@ -14,16 +14,17 @@ API des laissez-passer admin (docs/plan_laissez_passer_admin.md, lot A).
 """
 from datetime import timedelta
 
-from django.contrib.auth import authenticate
 from django.utils import timezone
 from rest_framework import permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from core.anti_essais import authentifier_admin
+
 from .laissez_passer import DUREES_PERMISES, ErreurLaissezPasser, fabriquer_code
 from .models import LaissezPasser
 from .permissions import a_le_droit_admin
-from .services import a_le_droit, journaliser
+from .services import a_le_droit, double_verification_exigee, jeton_bureau_valide, journaliser
 
 LIBELLES_ETAT = {
     "actif": "Actif",
@@ -143,9 +144,22 @@ class LaissezPasserAppliView(APIView):
 
     def post(self, request):
         mot_de_passe = str(request.data.get("password") or "")
-        admin = authenticate(request, username=request.data.get("username", ""), password=mot_de_passe)
-        if not (admin and admin.is_active and (admin.is_staff or admin.is_superuser)):
+        # Essais en série freinés, et code de double vérification exigé comme
+        # pour les autres actions de l'Espace Admin du bureau (comptes/views.py::_admin_bureau).
+        admin = authentifier_admin(request, request.data.get("username"), mot_de_passe)
+        if admin is None:
             return Response({"detail": "Identifiants administrateur refusés."}, status=status.HTTP_403_FORBIDDEN)
+        if double_verification_exigee(admin) and not jeton_bureau_valide(request, admin):
+            return Response(
+                {
+                    "detail": (
+                        "Double vérification requise : fermez l'Espace Admin et rouvrez-le avec le code "
+                        "de votre appli d'authentification, puis recommencez."
+                    ),
+                    "code_requis": True,
+                },
+                status=status.HTTP_403_FORBIDDEN,
+            )
         if not a_le_droit(admin, "laissez_passer"):
             return Response(
                 {"detail": "Votre compte administrateur n'a pas le droit de générer des laissez-passer."},

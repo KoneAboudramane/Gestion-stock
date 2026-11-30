@@ -55,7 +55,7 @@ export function listerClientsDetail(boutiqueId: string, terme = ""): ClientDetai
               WHERE v.client_id = c.id AND v.statut != 'annulee' AND v.supprime = 0), 0) as totalAchats,
             (SELECT COUNT(*) FROM ventes v
               WHERE v.client_id = c.id AND v.statut != 'annulee' AND v.supprime = 0) as nombreAchats,
-            (SELECT MAX(v.date_creation) FROM ventes v
+            (SELECT MAX(COALESCE(v.date_vente, v.date_creation)) FROM ventes v
               WHERE v.client_id = c.id AND v.statut != 'annulee' AND v.supprime = 0) as dernierAchat,
             c.date_creation as dateCreation
      FROM clients c
@@ -86,7 +86,7 @@ export function obtenirClient(id: string): ClientDetailResume | undefined {
               WHERE v.client_id = c.id AND v.statut != 'annulee' AND v.supprime = 0), 0) as totalAchats,
             (SELECT COUNT(*) FROM ventes v
               WHERE v.client_id = c.id AND v.statut != 'annulee' AND v.supprime = 0) as nombreAchats,
-            (SELECT MAX(v.date_creation) FROM ventes v
+            (SELECT MAX(COALESCE(v.date_vente, v.date_creation)) FROM ventes v
               WHERE v.client_id = c.id AND v.statut != 'annulee' AND v.supprime = 0) as dernierAchat,
             c.date_creation as dateCreation
      FROM clients c

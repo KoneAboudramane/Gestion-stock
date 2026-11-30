@@ -1,5 +1,5 @@
 import { ouvrirBaseDeDonnees } from "../db";
-import { suiviSyncNeuf } from "../db/helpers";
+import { dateVenteDe, suiviSyncNeuf } from "../db/helpers";
 import type {
   ClotureCaisseLocale,
   DepenseLocale,
@@ -596,7 +596,7 @@ export async function journeeCaisse(boutiqueId: string, depotId: string | null, 
   }
   const depotsVoulus = new Set(depots);
   const ventesLocales = (await db.getAllFromIndex("ventes", "boutique_id", boutiqueId)).filter(
-    (v) => !v.supprime && v.statut !== "annulee" && depotsVoulus.has(v.depot_id) && v.date_creation >= debut && v.date_creation < fin,
+    (v) => !v.supprime && v.statut !== "annulee" && depotsVoulus.has(v.depot_id) && dateVenteDe(v) >= debut && dateVenteDe(v) < fin,
   );
   const ventes = [];
   for (const v of ventesLocales) {
@@ -604,7 +604,7 @@ export async function journeeCaisse(boutiqueId: string, depotId: string | null, 
     ventes.push({
       id: v.id,
       numero: v.numero,
-      dateCreation: v.date_creation,
+      dateCreation: dateVenteDe(v),
       clientNom: client?.nom ?? null,
       utilisateurId: v.utilisateur_id != null ? String(v.utilisateur_id) : null,
       totalNet: Number(v.total_net),

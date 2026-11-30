@@ -1,12 +1,14 @@
 from django.utils import timezone
 import base64
-from django.contrib.auth import authenticate
+
 from rest_framework import generics, permissions, serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 from rest_framework_simplejwt.views import TokenObtainPairView
 
+from core.anti_essais import authentifier_admin
 from core.permissions import EstMembreBoutique, FiltreBoutiqueMixin, a_la_permission
 
 from .models import Boutique, DemandeReseau, PaiementAbonnement, ReglagesPlateforme, Role, Utilisateur
@@ -61,8 +63,26 @@ class InscriptionView(APIView):
 
 
 class ConnexionView(TokenObtainPairView):
+    """Connexion des comptes de boutique, freinée après des mots de passe faux en série (core/anti_essais.py)."""
+
     serializer_class = ConnexionSerializer
     permission_classes = [permissions.AllowAny]
+
+    def post(self, request, *args, **kwargs):
+        from core.anti_essais import effacer_echecs, noter_echec, verifier_pas_bloque
+
+        from rest_framework.exceptions import AuthenticationFailed
+
+        identifiant = str(request.data.get("username") or "")
+        verifier_pas_bloque("connexion", request, identifiant)
+        try:
+            reponse = super().post(request, *args, **kwargs)
+        except AuthenticationFailed:
+            # simplejwt lève InvalidToken (sous-classe) sur un mauvais mot de passe.
+            noter_echec("connexion", request, identifiant)
+            raise
+        effacer_echecs("connexion", request, identifiant)
+        return reponse
 
 
 def _refus_droit(admin, droit):
@@ -87,24 +107,103 @@ def _journal_bureau(request, admin, action, boutique=None, detail="", donnees=No
     journaliser(request, admin, action, boutique=boutique, detail=detail, donnees=donnees, origine="bureau")
 
 
+def _admin_bureau(request, username, password):
+    """
+    Contrôle commun des actions de l'Espace Admin du bureau : mot de passe
+    (essais en série freinés, core/anti_essais.py), compte administrateur, et
+    double vérification si elle est exigée pour ce compte (jeton rendu par
+    VerifierCodeAdminView, en-tête X-Jeton-Admin). Renvoie (admin, None) ou
+    (None, réponse de refus).
+    """
+    from administration.services import double_verification_exigee, jeton_bureau_valide
+
+    admin = authentifier_admin(request, username, password)
+    if not (admin and admin.is_staff):
+        return None, Response({"detail": "Accès refusé."}, status=status.HTTP_403_FORBIDDEN)
+    if double_verification_exigee(admin) and not jeton_bureau_valide(request, admin):
+        return None, Response(
+            {
+                "detail": (
+                    "Double vérification requise : fermez l'Espace Admin et rouvrez-le avec le code "
+                    "de votre appli d'authentification, puis recommencez."
+                ),
+                "code_requis": True,
+            },
+            status=status.HTTP_403_FORBIDDEN,
+        )
+    return admin, None
+
+
 class VerifierAccesAdminView(APIView):
     """
     Vérifie que des identifiants correspondent à un compte administrateur
     (is_staff), sans ouvrir de session ni renvoyer de jeton — utilisée par le
     point d'accès caché "Créer une boutique" des clients (voir Connexion.tsx),
     réservé à l'exploitant de la plateforme, pas aux commerçants qui se
-    connectent normalement. Réponse toujours {"autorise": bool}, jamais de
-    détail sur la raison d'un refus (mauvais mot de passe vs. compte non-admin).
+    connectent normalement. Réponse {"autorise": bool}, jamais de détail sur
+    la raison d'un refus (mauvais mot de passe vs. compte non-admin).
+
+    Double vérification exigée pour ce compte (administration/ProfilAdmin) et
+    pas encore faite sur cet appareil : `autorise` reste faux, et la réponse dit
+    quoi faire — `code_requis` + `jeton_etape` (saisir le code de l'appli
+    d'authentification, voir VerifierCodeAdminView), ou `configuration_requise`
+    (l'appli n'est pas encore configurée : se connecter d'abord au site
+    d'administration, qui affiche le QR code).
     """
 
     permission_classes = [permissions.AllowAny]
 
     def post(self, request):
-        utilisateur = authenticate(
-            request, username=request.data.get("username", ""), password=request.data.get("password", "")
+        from administration.services import double_verification_exigee, jeton_bureau_valide, jeton_etape, profil_de
+
+        utilisateur = authentifier_admin(request, request.data.get("username"), request.data.get("password"))
+        if not (utilisateur and utilisateur.is_staff):
+            return Response({"autorise": False})
+        if not double_verification_exigee(utilisateur) or jeton_bureau_valide(request, utilisateur):
+            return Response({"autorise": True})
+        profil = profil_de(utilisateur)
+        if not (profil.totp_actif and profil.totp_secret):
+            return Response({
+                "autorise": False,
+                "configuration_requise": True,
+                "detail": (
+                    "La double vérification est exigée pour ce compte : configurez d'abord votre appli "
+                    "d'authentification en vous connectant une fois au site d'administration."
+                ),
+            })
+        return Response({"autorise": False, "code_requis": True, "jeton_etape": jeton_etape(utilisateur)})
+
+
+class VerifierCodeAdminView(APIView):
+    """
+    Espace Admin du bureau, 2e étape : code à 6 chiffres de l'appli
+    d'authentification. Rend le jeton à joindre ensuite à chaque action admin
+    (en-tête X-Jeton-Admin), valable une journée.
+    """
+
+    permission_classes = [permissions.AllowAny]
+    authentication_classes = []
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "admin_connexion"
+
+    def post(self, request):
+        from administration.services import (
+            ErreurConnexionAdmin,
+            jeton_bureau,
+            utilisateur_du_jeton_etape,
+            valider_code,
         )
-        autorise = bool(utilisateur and utilisateur.is_active and utilisateur.is_staff)
-        return Response({"autorise": autorise})
+
+        utilisateur = None
+        try:
+            utilisateur = utilisateur_du_jeton_etape(request.data.get("jeton_etape"))
+            valider_code(utilisateur, request.data.get("code"))
+        except ErreurConnexionAdmin as erreur:
+            if utilisateur is not None:
+                _journal_bureau(request, utilisateur, "code_refuse", detail=str(erreur))
+            return Response({"detail": str(erreur)}, status=status.HTTP_401_UNAUTHORIZED)
+        _journal_bureau(request, utilisateur, "connexion", detail="avec double vérification")
+        return Response({"autorise": True, "jeton_admin": jeton_bureau(utilisateur)})
 
 
 class VerifierSessionAdminView(APIView):
@@ -142,11 +241,9 @@ class AdminAbonnementBoutiqueView(APIView):
         from .models import DemandeRenouvellement
         from .services import rejeter_demande_renouvellement, valider_demande_renouvellement
 
-        utilisateur = authenticate(
-            request, username=request.data.get("username", ""), password=request.data.get("password", "")
-        )
-        if not (utilisateur and utilisateur.is_active and utilisateur.is_staff):
-            return Response({"detail": "Accès refusé."}, status=status.HTTP_403_FORBIDDEN)
+        utilisateur, refus = _admin_bureau(request, request.data.get("username"), request.data.get("password"))
+        if refus:
+            return refus
         if refus := _refus_droit(utilisateur, "paiements"):
             return refus
         boutique = Boutique.objects.filter(id=request.data.get("boutique_id")).first()
@@ -214,11 +311,9 @@ class AdminReseauBoutiqueView(APIView):
     permission_classes = [permissions.AllowAny]
 
     def post(self, request):
-        utilisateur = authenticate(
-            request, username=request.data.get("username", ""), password=request.data.get("password", "")
-        )
-        if not (utilisateur and utilisateur.is_active and utilisateur.is_staff):
-            return Response({"detail": "Accès refusé."}, status=status.HTTP_403_FORBIDDEN)
+        utilisateur, refus = _admin_bureau(request, request.data.get("username"), request.data.get("password"))
+        if refus:
+            return refus
         if refus := _refus_droit(utilisateur, "demandes_reseau"):
             return refus
         boutique = Boutique.objects.filter(id=request.data.get("boutique_id")).first()
@@ -267,11 +362,9 @@ class SecoursSauvegardeView(APIView):
 
         from .secours import ErreurSecours, ouvrir_cle_secours
 
-        utilisateur = authenticate(
-            request, username=request.data.get("username", ""), password=request.data.get("password", "")
-        )
-        if not (utilisateur and utilisateur.is_active and utilisateur.is_staff):
-            return Response({"detail": "Accès refusé."}, status=status.HTTP_403_FORBIDDEN)
+        utilisateur, refus = _admin_bureau(request, request.data.get("username"), request.data.get("password"))
+        if refus:
+            return refus
         if refus := _refus_droit(utilisateur, "comptes"):
             return refus
         try:
@@ -309,9 +402,9 @@ class AppliquerAbonnementView(APIView):
         serializer.is_valid(raise_exception=True)
         donnees = serializer.validated_data
 
-        utilisateur = authenticate(request, username=donnees["username"], password=donnees["password"])
-        if not (utilisateur and utilisateur.is_active and utilisateur.is_staff):
-            return Response({"detail": "Accès refusé."}, status=status.HTTP_403_FORBIDDEN)
+        utilisateur, refus = _admin_bureau(request, donnees["username"], donnees["password"])
+        if refus:
+            return refus
 
         try:
             boutique = Boutique.objects.get(id=donnees["boutique_id"])
@@ -461,9 +554,9 @@ class ListerPatronsView(APIView):
         serializer.is_valid(raise_exception=True)
         donnees = serializer.validated_data
 
-        admin = authenticate(request, username=donnees["username"], password=donnees["password"])
-        if not (admin and admin.is_active and admin.is_staff):
-            return Response({"detail": "Accès refusé."}, status=status.HTTP_403_FORBIDDEN)
+        admin, refus = _admin_bureau(request, donnees["username"], donnees["password"])
+        if refus:
+            return refus
         if refus := _refus_droit(admin, "comptes"):
             return refus
 
@@ -493,9 +586,9 @@ class ReinitialiserMotDePasseAdminView(APIView):
         serializer.is_valid(raise_exception=True)
         donnees = serializer.validated_data
 
-        admin = authenticate(request, username=donnees["username"], password=donnees["password"])
-        if not (admin and admin.is_active and admin.is_staff):
-            return Response({"detail": "Accès refusé."}, status=status.HTTP_403_FORBIDDEN)
+        admin, refus = _admin_bureau(request, donnees["username"], donnees["password"])
+        if refus:
+            return refus
         if refus := _refus_droit(admin, "comptes"):
             return refus
 
@@ -527,9 +620,9 @@ class ListerComptesView(APIView):
     permission_classes = [permissions.AllowAny]
 
     def post(self, request):
-        admin = authenticate(request, username=request.data.get("username", ""), password=request.data.get("password", ""))
-        if not (admin and admin.is_active and admin.is_staff):
-            return Response({"detail": "Accès refusé."}, status=status.HTTP_403_FORBIDDEN)
+        admin, refus = _admin_bureau(request, request.data.get("username"), request.data.get("password"))
+        if refus:
+            return refus
         if refus := _refus_droit(admin, "comptes"):
             return refus
         comptes = (
@@ -601,9 +694,9 @@ class EnregistrerBoutiqueLocaleView(APIView):
         serializer.is_valid(raise_exception=True)
         donnees = serializer.validated_data
 
-        admin = authenticate(request, username=donnees["username"], password=donnees["password"])
-        if not (admin and admin.is_active and admin.is_staff):
-            return Response({"detail": "Accès refusé."}, status=status.HTTP_403_FORBIDDEN)
+        admin, refus = _admin_bureau(request, donnees["username"], donnees["password"])
+        if refus:
+            return refus
         if refus := _refus_droit(admin, "creer_boutique"):
             return refus
 
@@ -662,9 +755,9 @@ class IdentifiantDisponibleView(APIView):
     permission_classes = [permissions.AllowAny]
 
     def post(self, request):
-        admin = authenticate(request, username=request.data.get("username", ""), password=request.data.get("password", ""))
-        if not (admin and admin.is_active and admin.is_staff):
-            return Response({"detail": "Accès refusé."}, status=status.HTTP_403_FORBIDDEN)
+        admin, refus = _admin_bureau(request, request.data.get("username"), request.data.get("password"))
+        if refus:
+            return refus
         if refus := _refus_droit(admin, "creer_boutique"):
             return refus
         identifiant =str(request.data.get("identifiant") or "").strip()

@@ -77,6 +77,9 @@ export interface ProduitLocal extends SuiviSync {
   unite_id: string | null;
   description: string;
   actif: 0 | 1;
+  /** Photo de l'article (image compressée en texte, voir lib/photo.ts) ; absente = pas de photo. */
+  vignette?: string;
+  photo_grande?: string;
 }
 
 export interface AttributLocal extends SuiviSync {
@@ -106,6 +109,9 @@ export interface VarianteLocale extends SuiviSync {
   /** Recette (boutiques qui fabriquent) : lot de la recette et autres frais par unité (voir LigneRecetteLocale). */
   recette_quantite?: number;
   recette_frais?: number;
+  /** Photo propre à la variante (absente ou vide = celle de l'article). */
+  vignette?: string;
+  photo_grande?: string;
 }
 
 /** Ingrédient de la recette d'un article fabriqué, pour un lot de variantes.recette_quantite. */
@@ -166,6 +172,13 @@ export interface VenteLocale extends SuiviSync {
   statut: "payee" | "credit" | "annulee";
   /** Livraison d'une commande client (absent pour une vente directe). */
   commande_client_id?: string | null;
+  /**
+   * Moment réel de la vente : l'heure de saisie d'ordinaire, plus tôt pour
+   * une vente faite pendant une coupure de courant (`saisie_differee` = 1).
+   * Absent sur les ventes antérieures : se rabattre sur date_creation (dateVenteDe).
+   */
+  date_vente?: string | null;
+  saisie_differee?: number;
 }
 
 /** Commande d'un client avant livraison (ventes.CommandeClient). */
