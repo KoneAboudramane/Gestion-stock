@@ -27,9 +27,20 @@ jobs:
       - name: Construire le paquet macOS (.dmg)
         # Pas de certificat de signature Apple : on désactive la recherche
         # automatique d'identité de signature, sinon electron-builder échoue.
+        # L'appli est signée « ad hoc » à la place (scripts/signer-adhoc.cjs) :
+        # plus de message « endommagée » ; macOS demande encore « Ouvrir quand
+        # même » une fois par nouvelle version (pas de compte Apple Developer).
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
         run: npm run package:mac
+
+      - name: Vérifier la signature ad hoc
+        run: |
+          for appli in release/mac*/*.app; do
+            echo "== $appli"
+            codesign --verify --deep --strict --verbose=2 "$appli"
+            codesign -dv "$appli" 2>&1 | grep -E "Signature|Identifier"
+          done
 
       - name: Publier le résultat (téléchargeable depuis l'onglet Actions)
         uses: actions/upload-artifact@v4
