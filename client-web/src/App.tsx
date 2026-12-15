@@ -12,11 +12,12 @@ import { SynchroProvider } from "./contexts/SynchroContext";
 import { useDelaiVerrouillage, VerrouillageProvider } from "./contexts/VerrouillageContext";
 import { useInactivite } from "./hooks/useInactivite";
 import AccesCreationBoutique from "./pages/AccesCreationBoutique";
+import DemandeInscription from "./pages/DemandeInscription";
 import ChoisirMotDePasse from "./pages/ChoisirMotDePasse";
 import Connexion from "./pages/Connexion";
 import Shell from "./pages/Shell";
 
-type Ecran = "chargement" | "connexion" | "accesCreation" | "shell";
+type Ecran = "chargement" | "connexion" | "accesCreation" | "demandeInscription" | "shell";
 
 /** Ne rend rien : arme juste le minuteur d'inactivité pour verrouiller Shell (voir contexts/VerrouillageContext.tsx). */
 function GestionnaireInactivite({ actif, onInactif }: { actif: boolean; onInactif: () => void }) {
@@ -86,7 +87,15 @@ export default function App() {
   if (ecran === "chargement") {
     contenu = <div className="ecran-chargement">Chargement…</div>;
   } else if (ecran === "connexion") {
-    contenu = <Connexion onConnecte={surConnecte} allerAccesCreation={() => setEcran("accesCreation")} />;
+    contenu = (
+      <Connexion
+        onConnecte={surConnecte}
+        allerAccesCreation={() => setEcran("accesCreation")}
+        allerDemandeInscription={() => setEcran("demandeInscription")}
+      />
+    );
+  } else if (ecran === "demandeInscription") {
+    contenu = <DemandeInscription allerConnexion={() => setEcran("connexion")} />;
   } else if (ecran === "accesCreation") {
     contenu = <AccesCreationBoutique allerConnexion={() => setEcran("connexion")} />;
   } else if (session?.doitChangerMotDePasse && !changementReporte) {

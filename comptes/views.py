@@ -11,7 +11,7 @@ from rest_framework_simplejwt.views import TokenObtainPairView
 from core.anti_essais import authentifier_admin
 from core.permissions import EstMembreBoutique, FiltreBoutiqueMixin, a_la_permission
 
-from .models import Boutique, DemandeReseau, PaiementAbonnement, ReglagesPlateforme, Role, Utilisateur
+from .models import Boutique, DemandeInscription, DemandeReseau, PaiementAbonnement, ReglagesPlateforme, Role, Utilisateur
 from .serializers import (
     AppliquerAbonnementSerializer,
     BoutiqueSerializer,
@@ -51,6 +51,9 @@ class InscriptionView(APIView):
     """
 
     permission_classes = [permissions.AllowAny]
+    # Adresse publique : freinée par adresse IP contre les fausses demandes en série.
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "inscription"
 
     def post(self, request):
         serializer = InscriptionSerializer(data=request.data)
@@ -60,6 +63,25 @@ class InscriptionView(APIView):
             {"detail": "Votre demande a été envoyée. Vous serez contacté(e) après validation."},
             status=status.HTTP_202_ACCEPTED,
         )
+
+
+def _demande_en_attente(identifiant, mot_de_passe):
+    """
+    Vrai si une demande d'inscription en attente porte cet identifiant ET ce
+    mot de passe : le patron qui essaie de se connecter avant validation voit
+    un message clair. Le mot de passe est vérifié, pour ne rien révéler à un
+    inconnu qui teste des identifiants.
+    """
+    from django.contrib.auth.hashers import check_password
+
+    if not identifiant or not mot_de_passe:
+        return False
+    demande = (
+        DemandeInscription.objects.filter(username=identifiant, statut=DemandeInscription.Statut.EN_ATTENTE)
+        .order_by("-date_creation")
+        .first()
+    )
+    return bool(demande and check_password(mot_de_passe, demande.mot_de_passe_hash))
 
 
 class ConnexionView(TokenObtainPairView):
@@ -79,6 +101,14 @@ class ConnexionView(TokenObtainPairView):
             reponse = super().post(request, *args, **kwargs)
         except AuthenticationFailed:
             # simplejwt lève InvalidToken (sous-classe) sur un mauvais mot de passe.
+            if _demande_en_attente(identifiant, str(request.data.get("password") or "")):
+                return Response(
+                    {
+                        "detail": "Votre demande de création de boutique est en attente de validation. "
+                        "Vous recevrez un email dès qu'elle sera acceptée."
+                    },
+                    status=status.HTTP_403_FORBIDDEN,
+                )
             noter_echec("connexion", request, identifiant)
             raise
         effacer_echecs("connexion", request, identifiant)

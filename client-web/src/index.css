@@ -11700,6 +11700,14 @@ button.pastille-admin:hover {
   font-weight: 800;
 }
 
+/* Logo Nafa Boutik en tête de la connexion (navigateur). */
+.logo-auth-application {
+  flex-shrink: 0;
+  width: 3.4rem;
+  height: 3.4rem;
+  border-radius: 14px;
+}
+
 .message-avertissement-auth {
   padding: 0.6rem 0.8rem;
   border: 1px solid color-mix(in srgb, var(--avertissement), transparent 55%);
@@ -13819,4 +13827,90 @@ img.ecran-bienvenue-logo {
 .reinit-titre-ok {
   font-size: 1.1rem;
   font-weight: 700;
+}
+
+/* « Créer ma boutique » (navigateur) : lien sous le formulaire de connexion,
+   et formulaire de demande (pages/DemandeInscription.tsx). */
+.lien-demande-inscription {
+  margin: 0.4rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--gris-200);
+  text-align: center;
+  color: var(--gris-600);
+  font-size: 0.95rem;
+}
+
+.carte-demande-inscription {
+  max-width: 600px;
+  min-width: 0;
+  gap: 0.9rem;
+}
+
+.panneau-formulaire:has(.carte-demande-inscription) {
+  align-items: flex-start;
+}
+
+.titre-rubrique-inscription {
+  margin: 0.6rem 0 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--gris-800);
+}
+
+.ligne-champs-inscription {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 0.9rem;
+}
+
+.ligne-champs-inscription input {
+  min-width: 0;
+  width: 100%;
+}
+
+.choix-formule-inscription {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.8rem;
+}
+
+.carte-auth .option-formule-inscription {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.9rem 1rem;
+  border: 1.5px solid var(--gris-300);
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: 400;
+}
+
+.carte-auth .option-formule-inscription input {
+  margin-top: 0.2rem;
+  padding: 0;
+}
+
+.option-formule-inscription > span {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.option-formule-inscription small {
+  color: var(--gris-500);
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+
+.option-formule-inscription--choisie {
+  border-color: var(--couleur-primaire);
+  background: color-mix(in srgb, var(--surface), var(--couleur-primaire) 7%);
+}
+
+@media (max-width: 640px) {
+  .ligne-champs-inscription,
+  .choix-formule-inscription {
+    grid-template-columns: 1fr;
+  }
 }

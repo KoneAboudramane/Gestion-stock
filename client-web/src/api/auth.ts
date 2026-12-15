@@ -251,22 +251,36 @@ export async function rafraichirPermissions(session: Session): Promise<Session |
   };
 }
 
+/** Demande d'inscription publique (navigateur) : rien n'est créé avant validation dans le site d'administration. */
 export function inscription(donnees: {
   boutiqueNom: string;
+  boutiqueTelephone?: string;
+  boutiqueAdresse?: string;
+  prenom?: string;
+  nom?: string;
+  telephone?: string;
   username: string;
   password: string;
   email: string;
+  formule?: "essentiel" | "pro";
 }): Promise<ResultatEcriture<void>> {
   return executerEnSecurite(async () => {
     const reponse = await apiFetch("/auth/inscription/", {
       method: "POST",
       body: JSON.stringify({
         boutique_nom: donnees.boutiqueNom,
+        boutique_telephone: donnees.boutiqueTelephone ?? "",
+        boutique_adresse: donnees.boutiqueAdresse ?? "",
+        first_name: donnees.prenom ?? "",
+        last_name: donnees.nom ?? "",
+        telephone: donnees.telephone ?? "",
         username: donnees.username,
         password: donnees.password,
         email: donnees.email,
+        formule: donnees.formule ?? "essentiel",
       }),
     });
+    if (reponse.status === 429) throw new ErreurApi("Trop de demandes envoyées depuis cette connexion. Réessayez dans une heure.");
     if (!reponse.ok) throw new ErreurApi(await extraireMessageErreur(reponse));
   });
 }

@@ -196,6 +196,7 @@ REST_FRAMEWORK = {
     # Limites appliquées seulement aux vues qui les demandent (ScopedRateThrottle).
     "DEFAULT_THROTTLE_RATES": {
         "admin_connexion": "10/min",  # connexion du site d'administration
+        "inscription": "5/hour",  # demandes d'inscription publiques (navigateur)
     },
 }
 

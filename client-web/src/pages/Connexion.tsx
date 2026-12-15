@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 import { api } from "../api";
 import type { Session } from "../api";
+import logoNafaBoutik from "../assets/logo-nafa-boutik.svg";
 import PanneauMarque from "../components/PanneauMarque";
 import { obtenirBoutiqueInstallee } from "../services/abonnementAdmin";
 import RejoindreReseauAvantConnexion from "../components/RejoindreReseauAvantConnexion";
@@ -37,9 +38,11 @@ interface EtatPoste {
 export default function Connexion({
   onConnecte,
   allerAccesCreation,
+  allerDemandeInscription,
 }: {
   onConnecte: (session: Session) => void;
   allerAccesCreation: () => void;
+  allerDemandeInscription: () => void;
 }) {
   const [username, setUsername] = useState(identifiantRetenu);
   const [password, setPassword] = useState("");
@@ -116,7 +119,16 @@ export default function Connexion({
       <PanneauMarque />
       <div className="panneau-formulaire">
         <form onSubmit={soumettre} className="carte-auth">
-          {poste?.boutique ? (
+          {/* Navigateur : la marque de l'application, pas celle de la boutique installée. */}
+          {!estAppliMobile ? (
+            <div className="entete-auth-boutique">
+              <img className="logo-auth-application" src={logoNafaBoutik} alt="" aria-hidden="true" />
+              <div>
+                <h1>Nafa Boutik</h1>
+                <p className="sous-titre">Connectez-vous pour accéder à votre boutique.</p>
+              </div>
+            </div>
+          ) : poste?.boutique ? (
             <div className="entete-auth-boutique">
               <span className="initiale-boutique" aria-hidden="true">
                 {poste.boutique.nom.trim().charAt(0).toUpperCase() || "🏪"}
@@ -220,19 +232,32 @@ export default function Connexion({
               📶 Rejoindre le réseau de la boutique
             </button>
           )}
+          {/* Navigateur seulement : demande validée ensuite dans le site d'administration. */}
+          {!estAppliMobile && (
+            <p className="lien-demande-inscription">
+              Pas encore de compte ?{" "}
+              <button type="button" className="lien" onClick={allerDemandeInscription}>
+                Créer ma boutique
+              </button>
+            </p>
+          )}
         </form>
         {/* Volontairement discret : pas destiné aux commerçants qui se connectent
             ici, juste un accès de secours pour toi (voir mémoire projet). Mène
-            à un verrou d'identifiants admin avant de révéler "Créer une boutique". */}
-        <button
-          type="button"
-          className="icone-discrete-acces-admin"
-          onClick={allerAccesCreation}
-          aria-label="Espace Admin"
-          title="Espace Admin"
-        >
-          ⚙
-        </button>
+            à un verrou d'identifiants admin avant de révéler "Créer une boutique".
+            Seulement dans l'appli Android (accès sans internet) : dans le navigateur,
+            le site d'administration séparé fait ce travail. */}
+        {estAppliMobile && (
+          <button
+            type="button"
+            className="icone-discrete-acces-admin"
+            onClick={allerAccesCreation}
+            aria-label="Espace Admin"
+            title="Espace Admin"
+          >
+            ⚙
+          </button>
+        )}
       </div>
       {motDePasseOublieOuvert && <MotDePasseOublie onFermer={() => setMotDePasseOublieOuvert(false)} />}
       {rejoindreOuvert && (
