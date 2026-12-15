@@ -13,7 +13,7 @@ from django.views.decorators.http import require_GET
 PAGE_INDISPONIBLE = """<!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gestion Stock — appli Android</title></head>
+<title>Nafa Boutik — appli Android</title></head>
 <body style="font-family: sans-serif; text-align: center; padding: 3em 1em; color: #1e293b">
 <h1 style="font-size: 1.4em">📱 Appli Android bientôt disponible</h1>
 <p>Le fichier d'installation n'est pas encore en ligne. Réessayez plus tard

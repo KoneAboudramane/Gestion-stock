@@ -4,6 +4,12 @@ import { ouvrirBaseDeDonnees } from "../db";
 import { recalculerStock } from "../db/helpers";
 import { REGISTRE_CLIENT, type EntreeRegistreClient } from "../db/registre";
 import { ecritureDeSuivi, INDEX_SEQ_RESEAU, INDEX_SYNCHRO_RESEAU } from "../db/suiviReseau";
+import {
+  etatReinitialisation,
+  generationLocale,
+  marquerReinitialisationTransmise,
+  suivreReinitialisation,
+} from "../services/reinitialisation";
 
 /**
  * Moteur de synchronisation, port navigateur de
@@ -55,6 +61,22 @@ export const CIBLE_EN_LIGNE: CibleSynchro = {
   canal: "en_ligne",
   appeler: (chemin, options) => apiFetch(chemin, options),
 };
+
+/**
+ * Le serveur refuse cet appareil (409 « boutique_reinitialisee ») : la boutique a
+ * été réinitialisée par le Patron ailleurs. Voir services/reinitialisation.ts.
+ */
+export class BoutiqueReinitialiseeError extends Error {
+  constructor(public generation: number) {
+    super("La boutique a été réinitialisée par le Patron.");
+  }
+}
+
+async function verifierGeneration(reponse: Response): Promise<void> {
+  if (reponse.status !== 409) return;
+  const corps = (await reponse.clone().json().catch(() => ({}))) as { code?: string; generation?: number };
+  if (corps.code === "boutique_reinitialisee") throw new BoutiqueReinitialiseeError(Number(corps.generation ?? 0));
+}
 
 export interface Changement {
   table: string;
@@ -143,22 +165,27 @@ async function marquerEnvoyes(canal: CanalSynchro, resultats: ResultatPush[]): P
   }
 }
 
-export async function pousserVers(cible: CibleSynchro, appareil: string): Promise<ResultatPush[]> {
+export async function pousserVers(
+  cible: CibleSynchro,
+  appareil: string,
+  generation?: number,
+): Promise<ResultatPush[]> {
   const changements = await construireChangements(cible.canal);
   if (changements.length === 0) return [];
 
   const reponse = await cible.appeler("/sync/push/", {
     method: "POST",
-    body: JSON.stringify({ appareil, changements }),
+    body: JSON.stringify({ appareil, changements, generation }),
   });
+  await verifierGeneration(reponse);
   if (!reponse.ok) throw new Error(`Échec du push (HTTP ${reponse.status}).`);
   const { resultats } = (await reponse.json()) as { resultats: ResultatPush[] };
   await marquerEnvoyes(cible.canal, resultats);
   return resultats;
 }
 
-export async function pousser(): Promise<ResultatPush[]> {
-  return pousserVers(CIBLE_EN_LIGNE, await idAppareil());
+export async function pousser(boutiqueId: string): Promise<ResultatPush[]> {
+  return pousserVers(CIBLE_EN_LIGNE, await idAppareil(), await generationLocale(boutiqueId));
 }
 
 /** Réponse du contrat /sync/pull/ : `maintenant` est le curseur à renvoyer au prochain pull. */
@@ -200,17 +227,21 @@ export async function appliquerPull(corps: ReponsePull, canal: CanalSynchro = "e
   }
 }
 
-export async function tirerDe(cible: CibleSynchro, depuis: string | null): Promise<string> {
-  const chemin = depuis ? `/sync/pull/?depuis=${encodeURIComponent(depuis)}` : "/sync/pull/";
-  const reponse = await cible.appeler(chemin);
+export async function tirerDe(cible: CibleSynchro, depuis: string | null, generation?: number): Promise<string> {
+  const parametres = new URLSearchParams();
+  if (depuis) parametres.set("depuis", depuis);
+  if (generation !== undefined) parametres.set("generation", String(generation));
+  const requete = parametres.toString();
+  const reponse = await cible.appeler(requete ? `/sync/pull/?${requete}` : "/sync/pull/");
+  await verifierGeneration(reponse);
   if (!reponse.ok) throw new Error(`Échec du pull (HTTP ${reponse.status}).`);
   const corps = (await reponse.json()) as ReponsePull;
   await appliquerPull(corps, cible.canal);
   return corps.maintenant;
 }
 
-export async function tirer(depuis: string | null): Promise<string> {
-  return tirerDe(CIBLE_EN_LIGNE, depuis);
+export async function tirer(boutiqueId: string, depuis: string | null): Promise<string> {
+  return tirerDe(CIBLE_EN_LIGNE, depuis, await generationLocale(boutiqueId));
 }
 
 /** Un échange complet (envoyer puis recevoir) avec une cible ; renvoie le nouveau curseur. */
@@ -218,9 +249,12 @@ export async function synchroniserVers(
   cible: CibleSynchro,
   appareil: string,
   curseur: string | null,
+  boutiqueId: string,
 ): Promise<{ push: ResultatPush[]; curseur: string }> {
-  const push = await pousserVers(cible, appareil);
-  return { push, curseur: await tirerDe(cible, curseur) };
+  // Génération des données : le poste principal refuse une caisse en retard (réinitialisation).
+  const generation = await generationLocale(boutiqueId);
+  const push = await pousserVers(cible, appareil, generation);
+  return { push, curseur: await tirerDe(cible, curseur, generation) };
 }
 
 // --- État de synchro persisté (appareil, curseur, dernière synchro) ---
@@ -256,6 +290,12 @@ export async function idAppareil(): Promise<string> {
 export interface ResumeSynchro {
   push: ResultatPush[];
   derniereSynchro: string;
+  /**
+   * « transmise » : la réinitialisation faite sur cet appareil vient d'être appliquée au serveur ;
+   * « suivie » : la boutique avait été réinitialisée ailleurs, cet appareil s'est effacé et a tout rechargé.
+   */
+  reinitialisation?: "transmise" | "suivie";
+  copieAvantReinitialisation?: string | null;
 }
 
 // Verrou au niveau du module (pas juste du composant) : React StrictMode
@@ -286,16 +326,63 @@ export function synchroniser(session: Session): Promise<ResumeSynchro> {
   synchronisationEnCours = (async () => {
     try {
       const etat = lireEtat();
-      const resultatsPush = await pousser();
-      const curseur = await tirer(etat.dernierCurseur);
+      const boutiqueId = session.boutiqueId;
+      let reinitialisation: ResumeSynchro["reinitialisation"];
+      let copieAvantReinitialisation: string | null | undefined;
+      let curseurDepart = etat.dernierCurseur;
+      let resultatsPush: ResultatPush[];
+      let curseur: string;
+      try {
+        if (await transmettreReinitialisation(boutiqueId, etat.appareilId)) {
+          reinitialisation = "transmise";
+          curseurDepart = null; // le serveur vient d'être vidé comme cet appareil : on relit tout
+        }
+        resultatsPush = await pousser(boutiqueId);
+        const conflit = resultatsPush.some((r) => r.statut === "conflit");
+        curseur = await tirer(boutiqueId, conflit ? null : curseurDepart);
+      } catch (erreur) {
+        if (!(erreur instanceof BoutiqueReinitialiseeError)) throw erreur;
+        // Réinitialisée ailleurs : cet appareil s'efface et recharge tout.
+        copieAvantReinitialisation = await suivreReinitialisation(boutiqueId, session.boutiqueNom, erreur.generation);
+        ecrireEtat({ ...etat, dernierCurseur: null });
+        reinitialisation = "suivie";
+        resultatsPush = await pousser(boutiqueId);
+        curseur = await tirer(boutiqueId, null);
+      }
       const derniereSynchro = new Date().toISOString();
       ecrireEtat({ ...etat, dernierCurseur: curseur, derniereSynchro });
-      return { push: resultatsPush, derniereSynchro };
+      return { push: resultatsPush, derniereSynchro, reinitialisation, copieAvantReinitialisation };
     } finally {
       synchronisationEnCours = null;
     }
   })();
   return synchronisationEnCours;
+}
+
+/**
+ * Réinitialisation faite sur cet appareil (peut-être hors ligne) pas encore connue du
+ * serveur : envoyée avant tout le reste. Renvoie true si elle vient d'être appliquée.
+ */
+export async function transmettreReinitialisation(boutiqueId: string, appareil: string): Promise<boolean> {
+  const { attente } = await etatReinitialisation(boutiqueId);
+  if (!attente) return false;
+  const reponse = await CIBLE_EN_LIGNE.appeler("/sync/reinitialiser/", {
+    method: "POST",
+    body: JSON.stringify({
+      niveau: attente.niveau,
+      generation: attente.generation,
+      date: attente.date,
+      appareil,
+      depot_conserve: attente.depotConserve,
+    }),
+  });
+  await verifierGeneration(reponse);
+  if (!reponse.ok) {
+    const corps = (await reponse.json().catch(() => ({}))) as { detail?: string };
+    throw new Error(corps.detail ?? `Échec de l'envoi de la réinitialisation (HTTP ${reponse.status}).`);
+  }
+  await marquerReinitialisationTransmise(boutiqueId);
+  return true;
 }
 
 /** Changements locaux pas encore envoyés à cette cible, par type (ex. « ventes.Vente » → 3). */

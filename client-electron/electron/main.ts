@@ -26,7 +26,7 @@ async function creerFenetre(): Promise<void> {
   fenetrePrincipale = new BrowserWindow({
     width: 1280,
     height: 800,
-    title: "gestion_stock — Caisse",
+    title: "Nafa Boutik",
     icon: path.join(__dirname, "../build/icon.png"),
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),

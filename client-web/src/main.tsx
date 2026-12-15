@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 
 import App from "./App";
 import BoutonAgrandirModales from "./components/BoutonAgrandirModales";
+import EcranBienvenue from "./components/EcranBienvenue";
 import { SessionProvider } from "./contexts/SessionContext";
 import { activerBoutonRetourAndroid } from "./lib/appliAndroid";
 import { initialiserTheme } from "./lib/theme";
@@ -26,6 +27,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
     <SessionProvider>
       <App />
       <BoutonAgrandirModales />
+      <EcranBienvenue />
     </SessionProvider>
   </React.StrictMode>,
 );

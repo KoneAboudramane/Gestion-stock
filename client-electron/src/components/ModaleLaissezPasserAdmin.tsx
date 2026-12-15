@@ -153,7 +153,7 @@ export default function ModaleLaissezPasserAdmin({
 
   function envoyerWhatsapp() {
     if (!genere) return;
-    const texte = `Laissez-passer Gestion Stock (Espace Admin sans internet)${genere.illimite ? "" : ` — valable jusqu'au ${dateCourte(genere.date_fin)}`} :\n${genere.code}`;
+    const texte = `Laissez-passer Nafa Boutik (Espace Admin sans internet)${genere.illimite ? "" : ` — valable jusqu'au ${dateCourte(genere.date_fin)}`} :\n${genere.code}`;
     appels.ouvrir(`https://wa.me/?text=${encodeURIComponent(texte)}`);
   }
 
@@ -373,7 +373,7 @@ export default function ModaleLaissezPasserAdmin({
       {genere &&
         createPortal(
           <div className="zone-impression-laissez-passer">
-            <h1>Laissez-passer Gestion Stock</h1>
+            <h1>Laissez-passer Nafa Boutik</h1>
             <p>
               Espace Admin sans internet · n° {genere.numero} ·{" "}
               {genere.illimite ? "sans date de fin" : `valable jusqu'au ${dateCourte(genere.date_fin)}`}

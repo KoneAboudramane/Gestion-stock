@@ -39,6 +39,9 @@ const SynchroContext = createContext<ContexteSynchro>({
   verifierActivation: () => {},
 });
 
+/** Posé avant de recharger l'appli quand cet appareil a suivi une réinitialisation de la boutique. */
+export const CLE_REINITIALISATION_SUIVIE = "gs_reinitialisation_suivie";
+
 export function SynchroProvider({ session, children }: { session: Session; children: ReactNode }) {
   const { definirSession } = useSession();
   const [etat, setEtat] = useState<EtatSynchro | null>(null);
@@ -63,6 +66,13 @@ export function SynchroProvider({ session, children }: { session: Session; child
       }
       const resultat = await synchroniserSession(sessionRef.current);
       setEtat({ derniereSynchro: resultat.derniereSynchro, enLigne: true });
+      if (resultat.reinitialisation === "suivie") {
+        // Boutique réinitialisée par le Patron sur un autre appareil : cet appareil vient de
+        // s'effacer et de tout recharger. On rouvre l'appli pour que plus aucun écran ne
+        // montre les anciennes données ; le message s'affiche au redémarrage.
+        sessionStorage.setItem(CLE_REINITIALISATION_SUIVIE, "1");
+        window.location.reload();
+      }
     } catch (e) {
       setEtat((etatActuel) => ({ derniereSynchro: etatActuel?.derniereSynchro ?? null, enLigne: false }));
       if (!silencieux) setErreur(e instanceof Error ? e.message : "Échec de la synchronisation.");

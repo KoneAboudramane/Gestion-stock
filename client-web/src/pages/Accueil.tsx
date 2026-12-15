@@ -30,6 +30,29 @@ const CERCLES_FOND = [
   { taille: 55, couleur: "var(--cercle-6)", duree: 23, delai: -10, depart: ["-10vw", "35vh"], arrivee: ["105vw", "90vh"] },
 ] as const;
 
+/**
+ * Tuiles de l'accueil (refaites le 2026-12-13) : une phrase courte dit à quoi
+ * sert chaque espace, et une couleur par famille (vente, stock, argent,
+ * suivi) rend la grille plus facile à parcourir des yeux.
+ */
+const DETAILS_TUILES: Record<string, { description: string; couleur: string }> = {
+  tableauDeBord: { description: "Les chiffres du jour en un coup d'œil", couleur: "bleu" },
+  caisse: { description: "Vendre et encaisser", couleur: "vert" },
+  produits: { description: "Créer et modifier les articles, les prix", couleur: "ambre" },
+  stock: { description: "Quantités, entrées, pertes, inventaire", couleur: "ambre" },
+  ventes: { description: "Ventes et opérations passées", couleur: "indigo" },
+  achats: { description: "Commandes et réceptions fournisseurs", couleur: "ambre" },
+  clients: { description: "Clients, crédits et commandes", couleur: "vert" },
+  comptes: { description: "Avances des clients et des fournisseurs", couleur: "vert" },
+  tresorerie: { description: "Caisse, Mobile Money, clôture du jour", couleur: "sarcelle" },
+  depense: { description: "Noter une dépense de la boutique", couleur: "sarcelle" },
+  rapports: { description: "Ventes, bénéfices, meilleurs articles", couleur: "violet" },
+  comptabilite: { description: "Journal et états comptables", couleur: "violet" },
+  notifications: { description: "Ruptures, échéances, alertes", couleur: "indigo" },
+  messages: { description: "Échanger avec l'équipe", couleur: "indigo" },
+  reglages: { description: "Boutique, utilisateurs, réglages", couleur: "bleu" },
+};
+
 export default function Accueil({
   session,
   raccourcis,
@@ -61,9 +84,16 @@ export default function Accueil({
           }
         />
       ))}
-      <div className="entete-tableau-bord">
-        <h2>Bonjour, {session.username}</h2>
-        <span className="date-tableau-bord">{FORMATEUR_DATE_LONGUE.format(new Date())}</span>
+      <div className="entete-tableau-bord entete-accueil">
+        <div>
+          <h2>Bonjour, {session.username}</h2>
+          <span className="date-tableau-bord">{FORMATEUR_DATE_LONGUE.format(new Date())}</span>
+        </div>
+        {raccourcis.some((z) => z.cle === "caisse") && (
+          <button type="button" className="bouton-valider bouton-nouvelle-vente-accueil" onClick={() => onNaviguer("caisse")}>
+            🧾 Nouvelle vente
+          </button>
+        )}
       </div>
 
       <div className="grille-documents-comptables grille-accueil">
@@ -71,12 +101,17 @@ export default function Accueil({
           <button
             key={z.cle}
             type="button"
-            className="carte-document-comptable"
+            className={`carte-document-comptable tuile-accueil tuile-accueil--${DETAILS_TUILES[z.cle]?.couleur ?? "bleu"}`}
             style={{ animationDelay: `${i * 40}ms` }}
             onClick={() => onNaviguer(z.cle)}
           >
             <span className="icone-document-comptable">{z.icone}</span>
-            {z.label}
+            <span className="tuile-accueil-textes">
+              <span className="tuile-accueil-titre">{z.label}</span>
+              {DETAILS_TUILES[z.cle] && (
+                <span className="tuile-accueil-description">{DETAILS_TUILES[z.cle].description}</span>
+              )}
+            </span>
           </button>
         ))}
       </div>

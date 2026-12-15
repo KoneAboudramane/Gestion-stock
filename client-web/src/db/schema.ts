@@ -794,7 +794,20 @@ export interface GestionStockDB extends DBSchema {
     indexes: { boutique_id: string; synchronise: number };
   };
   stocks: { key: string; value: StockLocal; indexes: { variante_depot: [string, string] } };
+  reinitialisation_boutique: { key: string; value: ReinitialisationLocale };
+}
+
+/**
+ * Réinitialisation de la boutique (docs/plan_reinitialisation_boutique.md), hors
+ * registre de synchro : génération des données de cet appareil et réinitialisation
+ * faite hors ligne, pas encore transmise. Dans la base (donc dans les sauvegardes)
+ * pour que génération et données restent ensemble.
+ */
+export interface ReinitialisationLocale {
+  boutique_id: string;
+  generation: number;
+  attente: { generation: number; niveau: "activite" | "tout"; date: string; depotConserve: string | null } | null;
 }
 
 export const NOM_BASE = "gestion-stock";
-export const VERSION_BASE = 16;
+export const VERSION_BASE = 17;

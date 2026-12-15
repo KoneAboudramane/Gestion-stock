@@ -1,3 +1,5 @@
+import { useRef } from "react";
+
 /**
  * Caisse → vente faite pendant une coupure de courant (notée sur papier), saisie
  * après coup avec sa date et son heure réelles. Droit « saisir_vente_differee »
@@ -31,45 +33,99 @@ export function erreurDateVente(valeurChamp: string, maintenant = new Date()): s
   return null;
 }
 
-export default function VenteApresCoupure({
-  active,
+/**
+ * Écart (ms) sous lequel une date choisie est considérée comme « maintenant » :
+ * le champ s'ouvre prérempli à l'heure actuelle (à la minute près) ; si le
+ * vendeur confirme sans la changer, c'est une vente normale, pas une saisie
+ * différée.
+ */
+const MARGE_MAINTENANT_MS = 2 * 60_000;
+
+/** Vrai si la valeur du champ est une vraie date passée (vente saisie après coup). */
+export function estDateDifferee(valeurChamp: string, maintenant = new Date()): boolean {
+  const iso = dateVenteIso(valeurChamp);
+  if (!iso) return valeurChamp !== "";
+  return maintenant.getTime() - Date.parse(iso) > MARGE_MAINTENANT_MS;
+}
+
+/** « 10/12 à 14:30 », pour le bouton Confirmer. */
+export function libelleDateVente(valeurChamp: string): string {
+  const iso = dateVenteIso(valeurChamp);
+  if (!iso) return "";
+  const d = new Date(iso);
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${p(d.getDate())}/${p(d.getMonth() + 1)} à ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+/**
+ * Caisse → « Date de la vente », à la place du bouton « Vente d'une coupure »
+ * (à côté de « Passer commande »). UNE case de taille fixe (demande du
+ * 2026-12-13 : elle ne doit pas changer de forme) : « 📅 Aujourd'hui », puis
+ * « 📅 12/12 à 14:30 » + ✕ une fois la date choisie — seule la couleur change.
+ * Un clic ouvre directement le calendrier : le vrai champ date+heure est
+ * caché sous la case (showPicker). Valeur vide = vente du moment ; la caisse
+ * remet le champ à vide après chaque vente.
+ */
+export function ChampDateVente({
   valeur,
-  onActive,
   onValeur,
+  disabled,
 }: {
-  active: boolean;
   valeur: string;
-  onActive: (active: boolean) => void;
   onValeur: (valeur: string) => void;
+  disabled?: boolean;
 }) {
+  const champRef = useRef<HTMLInputElement>(null);
   const maintenant = new Date();
   const min = versChampLocal(new Date(maintenant.getTime() - JOURS_SAISIE_DIFFEREE * 24 * 3600_000));
   const max = versChampLocal(maintenant);
+  const choisie = estDateDifferee(valeur);
+
+  function ouvrirCalendrier() {
+    const champ = champRef.current;
+    if (!champ) return;
+    try {
+      champ.showPicker();
+    } catch {
+      // Navigateur sans showPicker : on donne au moins le curseur au champ.
+      champ.focus();
+    }
+  }
+
   return (
-    <div className={`bloc-vente-apres-coupure${active ? " bloc-vente-apres-coupure--active" : ""}`}>
-      <label className="case-vente-apres-coupure">
-        <input
-          type="checkbox"
-          checked={active}
-          onChange={(e) => onActive(e.target.checked)}
-        />
-        ⚡ Vente faite plus tôt (coupure)
-      </label>
-      {active && (
-        <>
-          <input
-            type="datetime-local"
-            className="champ-date-vente-apres-coupure"
-            value={valeur}
-            min={min}
-            max={max}
-            onChange={(e) => onValeur(e.target.value)}
-            aria-label="Date et heure réelles de la vente"
-          />
-          <span className="sous-info">
-            Comptée ce jour-là dans les rapports. Le numéro suit la date de saisie. {JOURS_SAISIE_DIFFEREE} jours au plus.
-          </span>
-        </>
+    <div className={`champ-date-vente${choisie ? " champ-date-vente--choisie" : ""}`}>
+      <button
+        type="button"
+        className="bouton-mettre-en-commande champ-date-vente-bouton"
+        disabled={disabled}
+        title={`Date de la vente : choisir une date passée (coupure, oubli…), ${JOURS_SAISIE_DIFFEREE} jours au plus. Comptée ce jour-là dans les rapports ; le numéro suit la date de saisie.`}
+        onClick={ouvrirCalendrier}
+      >
+        📅 {choisie ? libelleDateVente(valeur).replace(" à ", " ") : "Aujourd'hui"}
+      </button>
+      <input
+        ref={champRef}
+        type="datetime-local"
+        className="champ-date-vente-cache"
+        tabIndex={-1}
+        aria-label="Date et heure réelles de la vente"
+        value={valeur || max}
+        min={min}
+        max={max}
+        disabled={disabled}
+        onChange={(e) => onValeur(e.target.value)}
+      />
+      {choisie && (
+        <button
+          type="button"
+          className="lien champ-date-vente-retour"
+          disabled={disabled}
+          title="Revenir à aujourd'hui"
+          aria-label="Revenir à aujourd'hui"
+          onClick={() => onValeur("")}
+        >
+          ✕
+        </button>
       )}
     </div>
   );

@@ -1390,3 +1390,14 @@ a.tuile:hover {
     display: none;
   }
 }
+
+/* Tous les champs de saisie du projet : rectangles à angles droits, comme les
+   boutons (demande du 2026-12-13, d'abord la caisse puis tout le projet) —
+   textes, nombres, dates, recherches, listes déroulantes, zones de texte, et
+   les listes de suggestions qui s'ouvrent sous un champ. Cases à cocher et
+   boutons radio non concernés. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+select,
+textarea {
+  border-radius: 0 !important;
+}

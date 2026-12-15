@@ -418,7 +418,7 @@ export default function ModaleReseauBoutique({ session, onFermer }: { session: S
         etape = {
           ton: "attention",
           texte:
-            "Pour que les caisses restent reliées écran éteint, retirez Gestion Stock de l'économie de batterie (« Sans restriction » ou « Ne pas optimiser »).",
+            "Pour que les caisses restent reliées écran éteint, retirez Nafa Boutik de l'économie de batterie (« Sans restriction » ou « Ne pas optimiser »).",
           action: { libelle: "🔋 Régler la batterie", onClick: ouvrirReglagesBatterie },
         };
       } else if (etat.appareils.length === 0) {
@@ -1313,7 +1313,7 @@ export default function ModaleReseauBoutique({ session, onFermer }: { session: S
                         <li className="verif-info">Téléphone ou tablette sur chargeur ; acceptez l'autorisation des notifications.</li>
                         <li className={batterieLibre ? "verif-ok" : "verif-ko"}>
                           {batterieLibre ? (
-                            "Économie de batterie : sans restriction pour Gestion Stock."
+                            "Économie de batterie : sans restriction pour Nafa Boutik."
                           ) : (
                             <>
                               Économie de batterie active : Android peut couper le serveur écran éteint.{" "}

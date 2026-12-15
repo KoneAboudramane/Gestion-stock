@@ -168,6 +168,22 @@ export function desactiverCompteLocal(username: string): void {
 }
 
 /**
+ * « Tout effacer » (réinitialisation de la boutique) : les employés sont supprimés,
+ * seuls les comptes Patron de la boutique restent utilisables sur ce poste (et
+ * les caisses branchées les retirent à leur prochain échange).
+ */
+export function desactiverComptesNonPatron(boutiqueId: string): void {
+  const identifiants = chargerIdentifiantsLocaux();
+  let change = false;
+  for (const [username, entree] of Object.entries(identifiants)) {
+    if (entree.session?.boutiqueId !== boutiqueId || entree.session.role === "Patron" || entree.desactive) continue;
+    identifiants[username] = { ...entree, desactive: true };
+    change = true;
+  }
+  if (change) fs.writeFileSync(cheminIdentifiantsLocaux(), JSON.stringify(identifiants, null, 2));
+}
+
+/**
  * Caisse : ajoute ou met à jour les comptes reçus du poste principal, pour
  * qu'un vendeur puisse se connecter ici sans internet. Un compte déjà connu
  * avec un jeton de session (connexion en ligne sur cette caisse) garde son jeton.

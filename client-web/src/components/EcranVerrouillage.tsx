@@ -1,5 +1,10 @@
 import { useEffect, useState } from "react";
 
+import logoNafaBoutik from "../assets/logo-nafa-boutik.svg";
+import { useLogoBoutique } from "../contexts/LogoContext";
+import { useNomBoutique } from "../contexts/NomBoutiqueContext";
+import { ecranVeilleActif } from "../lib/ecranVeille";
+
 import { api } from "../api";
 import type { Session } from "../api";
 
@@ -20,6 +25,21 @@ function calculerPauseSecondes(echecs: number): number {
   return 0;
 }
 
+// Sans saisie pendant ce délai, le formulaire repasse en écran de veille.
+const RETOUR_VEILLE_MS = 30_000;
+
+// Épaisseur du nom en 3D : copies empilées en profondeur (voir .veille-nom-couche).
+const COUCHES_NOM_3D = 12;
+
+function deuxChiffres(n: number): string {
+  return String(n).padStart(2, "0");
+}
+
+function formaterDate(d: Date): string {
+  const texte = d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  return texte.charAt(0).toUpperCase() + texte.slice(1);
+}
+
 export default function EcranVerrouillage({
   session,
   onDeverrouille,
@@ -35,6 +55,43 @@ export default function EcranVerrouillage({
   const [enCours, setEnCours] = useState(false);
   const [echecs, setEchecs] = useState(0);
   const [pauseRestante, setPauseRestante] = useState(0);
+  const veilleActivee = ecranVeilleActif();
+  const [enVeille, setEnVeille] = useState(veilleActivee);
+  const [maintenant, setMaintenant] = useState(() => new Date());
+  const logoBoutique = useLogoBoutique();
+  const nomBoutique = useNomBoutique() || session.boutiqueNom;
+
+  // Horloge : rafraîchie toutes les 10 s (seules les minutes sont affichées).
+  useEffect(() => {
+    if (!enVeille) return;
+    setMaintenant(new Date());
+    const minuteur = setInterval(() => setMaintenant(new Date()), 10_000);
+    return () => clearInterval(minuteur);
+  }, [enVeille]);
+
+  // Un clic ou une touche réveille l'écran ; une lettre tapée commence le mot de passe.
+  useEffect(() => {
+    if (!enVeille) return;
+    function reveiller(e: KeyboardEvent) {
+      if (e.key.length === 1 && !e.ctrlKey && !e.altKey && !e.metaKey) {
+        e.preventDefault();
+        setPassword(e.key);
+      }
+      setEnVeille(false);
+    }
+    window.addEventListener("keydown", reveiller);
+    return () => window.removeEventListener("keydown", reveiller);
+  }, [enVeille]);
+
+  // Retour en veille si personne ne tape (le compteur repart à chaque saisie).
+  useEffect(() => {
+    if (!veilleActivee || enVeille || enCours || pauseRestante > 0 || erreur) return;
+    const minuteur = setTimeout(() => {
+      setPassword("");
+      setEnVeille(true);
+    }, RETOUR_VEILLE_MS);
+    return () => clearTimeout(minuteur);
+  }, [veilleActivee, enVeille, password, enCours, pauseRestante, erreur]);
 
   useEffect(() => {
     if (pauseRestante <= 0) return;
@@ -61,6 +118,47 @@ export default function EcranVerrouillage({
     } finally {
       setEnCours(false);
     }
+  }
+
+  if (enVeille) {
+    return (
+      <div
+        className="ecran-verrouillage ecran-veille"
+        role="button"
+        tabIndex={0}
+        aria-label="Écran de veille : touchez ou appuyez sur une touche pour déverrouiller"
+        onClick={() => setEnVeille(false)}
+      >
+        <div className="veille-contenu">
+          <img
+            className={`veille-logo${logoBoutique ? "" : " veille-logo-defaut"}`}
+            src={logoBoutique || logoNafaBoutik}
+            alt=""
+          />
+          <div className="veille-nom-3d" role="heading" aria-level={1} aria-label={nomBoutique}>
+            <div className="veille-nom-rotation">
+              {Array.from({ length: COUCHES_NOM_3D }, (_, i) => (
+                <span
+                  key={i}
+                  className={`veille-nom-couche${i === 0 ? " veille-nom-face" : ""}`}
+                  style={{ "--couche": i } as React.CSSProperties}
+                  aria-hidden="true"
+                >
+                  {nomBoutique}
+                </span>
+              ))}
+            </div>
+          </div>
+          <div className="veille-heure">
+            {deuxChiffres(maintenant.getHours())}
+            <span className="veille-deux-points">:</span>
+            {deuxChiffres(maintenant.getMinutes())}
+          </div>
+          <div className="veille-date">{formaterDate(maintenant)}</div>
+        </div>
+        <div className="veille-indication">🔒 Touchez l'écran ou appuyez sur une touche pour déverrouiller</div>
+      </div>
+    );
   }
 
   return (

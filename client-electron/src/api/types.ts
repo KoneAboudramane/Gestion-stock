@@ -331,8 +331,23 @@ export interface ResultatPush {
 }
 
 export type ResultatSynchro =
-  | { succes: true; push: ResultatPush[]; derniereSynchro: string }
+  | {
+      succes: true;
+      push: ResultatPush[];
+      derniereSynchro: string;
+      /** « transmise » : réinitialisation de ce poste appliquée au serveur ; « suivie » : boutique réinitialisée ailleurs, ce poste s'est effacé et a tout rechargé. */
+      reinitialisation?: "transmise" | "suivie";
+      copieAvantReinitialisation?: string | null;
+    }
   | { succes: false; message: string };
+
+export type NiveauReinitialisation = "activite" | "tout";
+
+export interface EtatReinitialisation {
+  generation: number;
+  /** Réinitialisation faite sur ce poste, pas encore transmise au serveur. */
+  attente: { generation: number; niveau: NiveauReinitialisation; date: string; depotConserve: string | null } | null;
+}
 
 export interface EtatSynchro {
   derniereSynchro: string | null;
@@ -737,6 +752,8 @@ export interface EtatCaisse {
   enAttente: number;
   /** Internet vu du poste principal (dernier échange réussi). */
   internetPrincipal: { derniereSynchro: string | null; enAttente: number } | null;
+  /** Dernière fois que cette caisse a suivi une réinitialisation de la boutique. */
+  reinitialiseeLe: string | null;
 }
 
 export interface EtatReseau {
@@ -2595,6 +2612,15 @@ export interface WindowApi {
     executer(session: Session): Promise<ResultatSynchro>;
     etat(): Promise<EtatSynchro>;
     enAttente(boutiqueId: string): Promise<EnAttenteSynchro[]>;
+  };
+  reinitialisation: {
+    etat(boutiqueId: string): Promise<EtatReinitialisation>;
+    /** Réservé au Patron, mot de passe vérifié (même sans internet). */
+    reinitialiser(
+      session: Session,
+      niveau: NiveauReinitialisation,
+      motDePasse: string,
+    ): Promise<ResultatEcriture<EtatReinitialisation & { copie: string | null }>>;
   };
   systeme: {
     /** Retourne une fonction de désabonnement. */

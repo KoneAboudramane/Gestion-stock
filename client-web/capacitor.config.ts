@@ -10,7 +10,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
 const config: CapacitorConfig = {
   // Identifiant définitif une fois l'appli publiée sur le Play Store : à valider avant.
   appId: "com.gestionstock.commercant",
-  appName: "Gestion Stock",
+  appName: "Nafa Boutik",
   // Pas « dist » : celui-là est le build web versionné servi en production.
   webDir: "dist-android",
   android: {

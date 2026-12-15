@@ -174,7 +174,7 @@ export default function ReinitialiserMotDePasseAdmin({
 
   function contenu() {
     if (resultat) {
-      const texte = `Vos accès Gestion Stock${resultat.compte.boutiqueNom ? ` (${resultat.compte.boutiqueNom})` : ""} :\nIdentifiant : ${resultat.compte.username}\nMot de passe${resultat.provisoire ? " provisoire" : ""} : ${resultat.motDePasse}${resultat.provisoire ? "\nVous choisirez votre propre mot de passe à la connexion." : ""}`;
+      const texte = `Vos accès Nafa Boutik${resultat.compte.boutiqueNom ? ` (${resultat.compte.boutiqueNom})` : ""} :\nIdentifiant : ${resultat.compte.username}\nMot de passe${resultat.provisoire ? " provisoire" : ""} : ${resultat.motDePasse}${resultat.provisoire ? "\nVous choisirez votre propre mot de passe à la connexion." : ""}`;
       return (
         <>
           <div className="carte-etat-serveur carte-etat-serveur--marche">

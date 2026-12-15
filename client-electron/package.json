@@ -1,7 +1,7 @@
 {
   "name": "client-electron",
   "private": true,
-  "version": "2.1.0",
+  "version": "3.0.0",
   "description": "Client de bureau (Electron + React + SQLite locale) de gestion_stock",
   "main": "dist-electron/main.js",
   "scripts": {
@@ -16,6 +16,7 @@
   "build": {
     "appId": "com.gestionstock.client",
     "productName": "Gestion Stock",
+    "afterSign": "scripts/signer-adhoc.cjs",
     "directories": {
       "output": "release"
     },

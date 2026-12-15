@@ -29,6 +29,11 @@ export function NomBoutiqueProvider({
 
   useEffect(rafraichir, [boutiqueId]);
 
+  // Gardé sur l'appareil pour l'écran de bienvenue, affiché avant la connexion.
+  useEffect(() => {
+    if (nomBoutique) localStorage.setItem("gs_nom_boutique", nomBoutique);
+  }, [nomBoutique]);
+
   return (
     <NomBoutiqueContext.Provider value={{ nomBoutique, rafraichirNomBoutique: rafraichir }}>
       {children}

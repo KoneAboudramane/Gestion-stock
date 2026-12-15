@@ -103,7 +103,7 @@ export default function Coquille({ moi, surDeconnexion, surProfilChange }: Props
         <div className="barre-marque">
           <span className="barre-pastille">GS</span>
           <span>
-            <strong>Gestion Stock</strong>
+            <strong>Nafa Boutik</strong>
             <small>Administration</small>
           </span>
         </div>

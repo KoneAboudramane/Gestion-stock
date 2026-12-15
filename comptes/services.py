@@ -226,7 +226,7 @@ def approuver_inscription(demande, date_expiration_abonnement, formule=None):
     demande.save(update_fields=["statut"])
 
     send_mail(
-        subject="Votre compte Gestion Stock est prêt",
+        subject="Votre compte Nafa Boutik est prêt",
         message=(
             f"Bonjour {demande.username},\n\n"
             f"Votre boutique « {demande.boutique_nom} » a été validée.\n"
@@ -323,7 +323,7 @@ def rejeter_inscription(demande):
     demande.save(update_fields=["statut"])
 
     send_mail(
-        subject="Votre demande d'inscription — Gestion Stock",
+        subject="Votre demande d'inscription — Nafa Boutik",
         message=(
             f"Bonjour {demande.username},\n\n"
             f"Votre demande pour « {demande.boutique_nom} » n'a pas été retenue. "
@@ -354,7 +354,7 @@ def demander_reinitialisation_mot_de_passe(email):
     utilisateur.save(update_fields=["code_reinitialisation", "code_reinitialisation_expire_le"])
 
     send_mail(
-        subject="Réinitialisation de votre mot de passe — Gestion Stock",
+        subject="Réinitialisation de votre mot de passe — Nafa Boutik",
         message=(
             f"Bonjour {utilisateur.username},\n\n"
             f"Voici votre code de réinitialisation : {code}\n\n"

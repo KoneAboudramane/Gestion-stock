@@ -12,6 +12,7 @@ import * as stockFns from "./stock";
 import * as boutiqueFns from "./boutique";
 import * as ventesFns from "./ventes";
 import * as syncFns from "../sync";
+import * as reinitialisationFns from "../services/reinitialisation";
 
 /** Point d'entrée unique des appels API, dans le même esprit que `window.api` côté Electron. */
 export const api = {
@@ -33,6 +34,10 @@ export const api = {
     supprimerParametre: configurationFns.supprimerParametre,
   },
   sync: { executer: syncFns.synchroniser, etat: syncFns.etatSynchro },
+  reinitialisation: {
+    etat: reinitialisationFns.etatReinitialisation,
+    reinitialiser: reinitialisationFns.reinitialiserBoutique,
+  },
   categories: {
     lister: catalogueFns.listerCategories,
     creer: catalogueFns.creerCategorie,

@@ -1,6 +1,8 @@
 import type { CSSProperties } from "react";
 import { useEffect, useState } from "react";
 
+import logoNafaBoutik from "../assets/logo-nafa-boutik.svg";
+
 const ATOUTS = [
   { icone: "📦", texte: "Stock à jour en temps réel, dépôt par dépôt" },
   { icone: "🧾", texte: "Caisse rapide, même sans connexion internet" },
@@ -91,8 +93,8 @@ export default function PanneauMarque() {
         ))}
       </div>
       <div className="marque-logo">
-        <span className="marque-logo-pastille">GS</span>
-        Gestion Stock
+        <img className="marque-logo-pastille marque-logo-image" src={logoNafaBoutik} alt="" />
+        Nafa Boutik
       </div>
     </div>
   );

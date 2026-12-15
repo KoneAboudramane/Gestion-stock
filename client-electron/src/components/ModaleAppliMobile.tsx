@@ -28,7 +28,7 @@ export default function ModaleAppliMobile({ nomBoutique: nomSession, onFermer }:
     QRCode.toDataURL(url, { width: 480, margin: 2, color: { dark: "#000000", light: "#ffffff" } }).then(setQr);
   }, [url]);
 
-  const texteWhatsapp = `Installe l'appli « ${nomBoutique || "Gestion Stock"} » sur ton téléphone Android : ${url}`;
+  const texteWhatsapp = `Installe l'appli « ${nomBoutique || "Nafa Boutik"} » sur ton téléphone Android : ${url}`;
 
   async function copierLien() {
     await navigator.clipboard.writeText(url);

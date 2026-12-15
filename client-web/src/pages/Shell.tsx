@@ -32,9 +32,11 @@ import Ventes from "./Ventes";
 import { fabricationPropreActive } from "../services/stock";
 import { zoneAccessible } from "../lib/acces";
 import BandeauAbonnement from "../components/BandeauAbonnement";
+import { BandeauReinitialisation } from "../components/Reinitialisation";
 import { BandeauSauvegarde, ModaleEtatSauvegarde } from "../components/EtatSauvegarde";
 import IndicateurSynchro from "../components/IndicateurSynchro";
 import ModaleAbonnement from "../components/ModaleAbonnement";
+import logoNafaBoutik from "../assets/logo-nafa-boutik.svg";
 
 const ZONES = [
   { cle: "tableauDeBord", label: "Tableau de bord", icone: "📊" },
@@ -238,9 +240,9 @@ export default function Shell({
             {logo ? (
               <img src={logo} alt="" className="logo-boutique-entete" />
             ) : (
-              <span className="logo-boutique-entete logo-boutique-nav-vide">{nomBoutique.charAt(0).toUpperCase()}</span>
+              <img src={logoNafaBoutik} alt="Nafa Boutik" className="logo-boutique-entete logo-nafa-defaut" />
             )}
-            <span className="texte-logo">Gestion Stock</span>
+            <span className="texte-logo">Nafa Boutik</span>
           </button>
           <button
             type="button"
@@ -286,7 +288,10 @@ export default function Shell({
         <header className="entete">
           <div>
             <strong>{nomBoutique}</strong>
-            <span className="sous-info"> · {session.username} ({session.role})</span>
+            <span className="sous-info">
+              {" "}
+              · {session.username} <span className="badge-role-entete">{session.role}</span>
+            </span>
           </div>
           <div className="entete-droite">
             <IndicateurSynchro session={session} />
@@ -299,7 +304,12 @@ export default function Shell({
               <span className="icone-deconnexion">🔒</span>
               <span className="texte-deconnexion">Verrouiller</span>
             </button>
-            <button className="lien-deconnexion lien-deconnexion-entete" onClick={onDeconnexion}>
+            <button
+              className="lien-deconnexion lien-deconnexion-entete"
+              onClick={onDeconnexion}
+              title="Déconnexion"
+              aria-label="Déconnexion"
+            >
               <span className="icone-deconnexion">🚪</span>
               <span className="texte-deconnexion">Déconnexion</span>
             </button>
@@ -308,6 +318,7 @@ export default function Shell({
         <main className="zone-contenu">
           <BandeauAbonnement session={session} onVoirAbonnement={() => setAbonnementOuvert(true)} />
           <BandeauSauvegarde session={session} onVoir={() => setSauvegardeOuverte(true)} />
+          <BandeauReinitialisation session={session} />
           {sauvegardeOuverte && <ModaleEtatSauvegarde onFermer={() => setSauvegardeOuverte(false)} />}
           {abonnementOuvert && <ModaleAbonnement session={session} onFermer={() => setAbonnementOuvert(false)} />}
           {zoneAffichee === "interdite" && (

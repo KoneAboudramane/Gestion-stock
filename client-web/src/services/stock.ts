@@ -1619,7 +1619,10 @@ export async function listerInventaires(boutiqueId: string): Promise<InventaireR
     let ecartValeur = 0;
     for (const l of lignes) {
       const prixAchat =
-        inv.statut === "valide" ? l.prix_achat_fige : ((await obtenirLigne("variantes", l.variante_id))?.prix_achat ?? 0);
+        inv.statut === "valide"
+          ? // Absent des lignes venues du serveur (champ local seulement) : 0, comme le bureau, plutôt que NaN.
+            Number(l.prix_achat_fige ?? 0)
+          : ((await obtenirLigne("variantes", l.variante_id))?.prix_achat ?? 0);
       ecartValeur += Math.round(l.ecart * prixAchat);
     }
     resultat.push({
@@ -1769,7 +1772,7 @@ export async function obtenirInventaire(id: string): Promise<InventaireDetail | 
     const variante = await obtenirLigne("variantes", l.variante_id);
     if (!variante) continue;
     const produit = await obtenirLigne("produits", variante.produit_id);
-    const prixAchat = inventaire.statut === "valide" ? l.prix_achat_fige : variante.prix_achat;
+    const prixAchat = inventaire.statut === "valide" ? Number(l.prix_achat_fige ?? 0) : variante.prix_achat;
     lignes.push({
       id: l.id,
       varianteId: l.variante_id,

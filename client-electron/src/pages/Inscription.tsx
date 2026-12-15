@@ -235,7 +235,7 @@ export default function Inscription({
     }
   }
 
-  const texteFiche = `Votre boutique « ${boutiqueNom.trim()} » est prête sur Gestion Stock.\nIdentifiant : ${identifiant.trim()}\nMot de passe${doitChanger ? " provisoire" : ""} : ${motDePasse}${doitChanger ? "\nVous choisirez votre propre mot de passe à la première connexion." : ""}\nAbonnement : ${libelleAbonnement}`;
+  const texteFiche = `Votre boutique « ${boutiqueNom.trim()} » est prête sur Nafa Boutik.\nIdentifiant : ${identifiant.trim()}\nMot de passe${doitChanger ? " provisoire" : ""} : ${motDePasse}${doitChanger ? "\nVous choisirez votre propre mot de passe à la première connexion." : ""}\nAbonnement : ${libelleAbonnement}`;
 
   // --- Rendu ---
 

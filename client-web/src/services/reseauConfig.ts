@@ -187,6 +187,8 @@ export interface EtatCaisse {
   enAttente: number;
   /** Internet vu du poste principal (dernier échange réussi). */
   internetPrincipal: { derniereSynchro: string | null; enAttente: number } | null;
+  /** Dernière fois que cette caisse a suivi une réinitialisation de la boutique (l'écran se recharge). */
+  reinitialiseeLe: string | null;
 }
 
 export interface EtatReseau {

@@ -1,8 +1,14 @@
+import { readFileSync } from "node:fs";
+
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 
+// Version affichée sur l'écran de bienvenue : celle de package.json.
+const VERSION_APP = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf-8")).version as string;
+
 export default defineConfig(({ mode }) => ({
+  define: { __VERSION_APP__: JSON.stringify(VERSION_APP) },
   plugins: [
     react(),
     // PWA installable + démarrage hors-ligne (Caisse). L'icône pwa-icon.png est
@@ -18,8 +24,8 @@ export default defineConfig(({ mode }) => ({
       registerType: "autoUpdate",
       includeAssets: ["pwa-icon.png"],
       manifest: {
-        name: "Gestion Stock",
-        short_name: "Gestion Stock",
+        name: "Nafa Boutik",
+        short_name: "Nafa Boutik",
         description: "Caisse et gestion de stock — utilisable hors-ligne",
         start_url: "/",
         scope: "/",

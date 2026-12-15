@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { startup } from "vite-plugin-electron";
@@ -16,7 +18,11 @@ startup.exit = async () => {
   }
 };
 
+// Version affichée sur l'écran de bienvenue : celle de package.json.
+const VERSION_APP = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf-8")).version as string;
+
 export default defineConfig({
+  define: { __VERSION_APP__: JSON.stringify(VERSION_APP) },
   server: {
     // Sur ce poste, la surveillance native rate des fichiers modifiés par des
     // scripts : la scrutation garantit le rechargement automatique de l'écran.

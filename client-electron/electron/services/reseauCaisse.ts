@@ -14,7 +14,8 @@ import {
   type ConfigCaisse,
   type EtatReseau,
 } from "./reseauPrincipal";
-import { compterEnAttente, synchroniserVers, type CibleSynchro } from "./sync";
+import { suivreReinitialisation } from "./reinitialisation";
+import { BoutiqueReinitialiseeError, compterEnAttente, synchroniserVers, type CibleSynchro } from "./sync";
 
 /**
  * Caisse branchée au poste principal (docs/plan_reseau_local.md, lot 3) :
@@ -43,6 +44,7 @@ let derniereSynchro: string | null = null;
 let derniereErreur: string | null = null;
 let internetPrincipal: { derniereSynchro: string | null; enAttente: number } | null = null;
 let echecsConsecutifs = 0;
+let reinitialiseeLe: string | null = null;
 let derniereRecherche = 0;
 let rechercheAuto: (dureeMs: number) => Promise<PostePrincipalTrouve[]> = (dureeMs) => rechercherPostesPrincipaux(dureeMs);
 
@@ -264,7 +266,19 @@ async function cycle(peutRechercher = true): Promise<void> {
   if (config.role !== "caisse") return;
   const c = cible(config);
   try {
-    const { curseur } = await synchroniserVers(c, config.boutiqueId, config.appareilId, config.curseur);
+    let curseurDepart = config.curseur;
+    let curseur: string;
+    try {
+      ({ curseur } = await synchroniserVers(c, config.boutiqueId, config.appareilId, curseurDepart));
+    } catch (erreur) {
+      if (!(erreur instanceof BoutiqueReinitialiseeError)) throw erreur;
+      // Boutique réinitialisée sur le poste principal : copie de secours, effacement,
+      // puis tout est rechargé depuis lui (l'écran de la caisse se recharge, voir SynchroContext).
+      suivreReinitialisation(config.boutiqueId, erreur.generation);
+      curseurDepart = null;
+      ({ curseur } = await synchroniserVers(c, config.boutiqueId, config.appareilId, curseurDepart));
+      reinitialiseeLe = new Date().toISOString();
+    }
     // Relu : un débranchement a pu avoir lieu pendant l'échange.
     const apres = lireConfigReseau();
     if (apres.role === "caisse") ecrireConfigReseau({ ...apres, curseur });
@@ -411,6 +425,7 @@ export function etatReseauComplet(): EtatReseau {
       erreur: derniereErreur,
       enAttente: compterEnAttente(config.boutiqueId, "reseau").reduce((t, e) => t + e.nombre, 0),
       internetPrincipal,
+      reinitialiseeLe,
     },
   };
 }

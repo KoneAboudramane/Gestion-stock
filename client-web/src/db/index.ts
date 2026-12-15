@@ -264,6 +264,11 @@ export function ouvrirBaseDeDonnees(): Promise<IDBPDatabase<GestionStockDB>> {
             if (!magasin.indexNames.contains(INDEX_SEQ_RESEAU)) magasin.createIndex(INDEX_SEQ_RESEAU, INDEX_SEQ_RESEAU);
           }
         }
+
+        // v17 : génération des données et réinitialisation à transmettre (services/reinitialisation.ts).
+        if (oldVersion < 17) {
+          db.createObjectStore("reinitialisation_boutique", { keyPath: "boutique_id" });
+        }
       },
     });
   }

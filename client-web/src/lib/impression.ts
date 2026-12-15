@@ -92,7 +92,7 @@ export async function batterieSansRestriction(): Promise<boolean | null> {
   }
 }
 
-/** Ouvre le réglage d'Android « Optimisation de la batterie » (choisir « Sans restriction » pour Gestion Stock). */
+/** Ouvre le réglage d'Android « Optimisation de la batterie » (choisir « Sans restriction » pour Nafa Boutik). */
 export function ouvrirReglagesBatterie(): void {
   if (estAppliMobile) void OutilsAppli.ouvrirReglagesBatterie().catch(() => {});
 }

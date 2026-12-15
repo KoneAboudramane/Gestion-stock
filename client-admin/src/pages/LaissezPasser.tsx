@@ -123,7 +123,7 @@ export default function LaissezPasser() {
 
   function partagerWhatsapp() {
     if (!nouveau) return;
-    const texte = `Laissez-passer Gestion Stock (Espace Admin sans internet)${nouveau.illimite ? "" : ` — valable jusqu'au ${date(nouveau.date_fin)}`} :\n${nouveau.code}`;
+    const texte = `Laissez-passer Nafa Boutik (Espace Admin sans internet)${nouveau.illimite ? "" : ` — valable jusqu'au ${date(nouveau.date_fin)}`} :\n${nouveau.code}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(texte)}`, "_blank", "noopener");
   }
 
@@ -323,7 +323,7 @@ export default function LaissezPasser() {
       {nouveau &&
         createPortal(
           <div className="zone-impression-laissez-passer">
-            <h1>Laissez-passer Gestion Stock</h1>
+            <h1>Laissez-passer Nafa Boutik</h1>
             <p>
               Espace Admin sans internet · n° {nouveau.numero} ·{" "}
               {nouveau.illimite ? "sans date de fin" : `valable jusqu'au ${date(nouveau.date_fin)}`}

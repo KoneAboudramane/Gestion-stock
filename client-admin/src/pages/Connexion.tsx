@@ -72,7 +72,7 @@ export default function Connexion({ message, surConnecte }: Props) {
   return (
     <div className="page-auth">
       <aside className="panneau-marque">
-        <p className="marque-surtitre">Gestion Stock</p>
+        <p className="marque-surtitre">Nafa Boutik</p>
         <h2 className="marque-titre">Administration de la plateforme</h2>
         <p className="marque-sous-titre">
           Boutiques, inscriptions, abonnements et demandes, au même endroit. Les ventes, le stock et les clients des

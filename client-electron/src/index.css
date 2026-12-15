@@ -1076,6 +1076,157 @@ input[type="number"]::-webkit-outer-spin-button {
   align-self: center;
 }
 
+/* Écran de veille de la session verrouillée (Réglages > Apparence) : opaque,
+   toujours sombre quel que soit le thème, teinté par la couleur du thème. */
+.ecran-veille {
+  flex-direction: column;
+  cursor: pointer;
+  background: radial-gradient(
+    circle at 50% 38%,
+    color-mix(in srgb, var(--couleur-primaire) 22%, #0b1120),
+    #04060b 75%
+  );
+  backdrop-filter: none;
+  color: #f1f5f9;
+  user-select: none;
+  animation: veille-apparition 0.6s ease-out;
+}
+
+.ecran-veille:focus {
+  outline: none;
+}
+
+.veille-contenu {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  text-align: center;
+  /* Le bloc entier dérive lentement d'un coin à l'autre de l'écran. */
+  animation: veille-derive 150s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes veille-derive {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-14vw, -9vh); }
+  40% { transform: translate(12vw, 8vh); }
+  60% { transform: translate(-10vw, 9vh); }
+  80% { transform: translate(13vw, -8vh); }
+}
+
+.veille-logo {
+  width: 112px;
+  height: 112px;
+  object-fit: contain;
+  margin-bottom: 0.8rem;
+  border-radius: 18px;
+  background: #ffffff;
+  padding: 8px;
+}
+
+.veille-logo-defaut {
+  background: none;
+  padding: 0;
+}
+
+/* Nom de la boutique en 3D : 12 copies empilées en profondeur (translateZ)
+   donnent l'épaisseur, la rotation les fait tourner ensemble dans tous les sens. */
+.veille-nom-3d {
+  perspective: 1000px;
+  margin: 1rem 0;
+}
+
+.veille-nom-rotation {
+  display: grid;
+  transform-style: preserve-3d;
+  animation: veille-nom-tourne 16s ease-in-out infinite;
+  will-change: transform;
+}
+
+.veille-nom-couche {
+  grid-area: 1 / 1;
+  font-size: clamp(3.5rem, 9vw, 8rem);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  transform: translateZ(calc(var(--couche) * -3px));
+  color: color-mix(
+    in srgb,
+    var(--couleur-primaire) calc(100% - var(--couche) * 5%),
+    #000000
+  );
+}
+
+.veille-nom-face {
+  color: #ffffff;
+  text-shadow: 0 0 18px color-mix(in srgb, var(--couleur-primaire) 60%, transparent);
+}
+
+@keyframes veille-nom-tourne {
+  0% { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+  20% { transform: rotateX(18deg) rotateY(180deg) rotateZ(-6deg); }
+  40% { transform: rotateX(-12deg) rotateY(360deg) rotateZ(5deg); }
+  55% { transform: rotateX(180deg) rotateY(360deg) rotateZ(0deg); }
+  70% { transform: rotateX(360deg) rotateY(360deg) rotateZ(0deg); }
+  85%, 100% { transform: rotateX(360deg) rotateY(360deg) rotateZ(360deg); }
+}
+
+.veille-heure {
+  margin-top: 1.2rem;
+  font-size: clamp(3.5rem, 8vw, 6rem);
+  font-weight: 200;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.veille-deux-points {
+  display: inline-block;
+  margin: 0 0.05em;
+  animation: veille-clignote 1s steps(1) infinite;
+}
+
+@keyframes veille-clignote {
+  0% { opacity: 1; }
+  50% { opacity: 0.15; }
+}
+
+.veille-date {
+  font-size: 1.15rem;
+  color: #cbd5e1;
+}
+
+.veille-indication {
+  position: absolute;
+  bottom: 2.2rem;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 0.95rem;
+  color: #94a3b8;
+  animation: veille-respiration 3s ease-in-out infinite;
+}
+
+@keyframes veille-apparition {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes veille-respiration {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ecran-veille,
+  .veille-indication,
+  .veille-contenu,
+  .veille-nom-rotation,
+  .veille-deux-points {
+    animation: none;
+  }
+}
+
 .bouton-verrouiller-entete {
   margin-right: 0.5rem;
 }
@@ -8157,9 +8308,57 @@ tr.ligne-total-tableau td {
 /* Bas de la colonne Article : « Annuler la vente » et « Passer commande » côte à côte. */
 .actions-bas-article {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 0.5rem;
   margin-top: auto;
+}
+
+/* « Annuler la vente » sur toute la largeur au-dessus ; « Passer commande » et
+   « Vente d'une coupure » toujours sur une même ligne en dessous (demande du
+   2026-12-12) : nowrap, la cale de décalage a été retirée car elle faisait
+   passer le second bouton à la ligne. */
+.actions-bas-article-ligne {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.actions-bas-article-ligne > button {
+  white-space: nowrap;
+}
+
+/* Téléphone : les deux boutons se partagent la largeur (toujours sur la même
+   ligne) ; leur texte peut passer sur deux lignes à l'intérieur du bouton. */
+@media (max-width: 720px) {
+  .actions-bas-article-ligne {
+    width: 100%;
+    align-items: stretch;
+  }
+
+  .actions-bas-article-ligne > button {
+    flex: 1 1 0;
+    min-width: 0;
+    white-space: normal;
+  }
+}
+
+.actions-bas-article > .bouton-annuler-vente {
+  align-self: stretch;
+  width: 100%;
+}
+
+/* Les trois boutons sous la recherche : rectangles à angles droits, même
+   hauteur et même taille de texte (demande du 2026-12-12). */
+.actions-bas-article .bouton-annuler-vente,
+.actions-bas-article .bouton-mettre-en-commande {
+  border-radius: 0;
+  padding: 0.4rem 0.8rem;
+  font-size: 0.8rem;
+  border-width: 1px;
+  border-style: solid;
+  line-height: 1.2;
 }
 
 .actions-bas-article .bouton-annuler-vente {
@@ -10957,37 +11156,7 @@ button.pastille-admin:hover {
 /* Écrans d'administration (interrupteurs, cartes d'option, fiche d'accès, laissez-passer…) :
    partage/styles/admin.css, importé dans main.tsx. */
 
-/* Caisse → vente faite pendant une coupure de courant, saisie après coup (VenteApresCoupure.tsx). */
-.bloc-vente-apres-coupure {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  margin-top: 0.5rem;
-  padding: 0.45rem 0.65rem;
-  border-radius: var(--rayon-sm);
-  border: 1px dashed var(--bordure-tableau);
-}
-.bloc-vente-apres-coupure--active {
-  border-style: solid;
-  border-color: var(--avertissement);
-  background: var(--avertissement-clair);
-  color: var(--avertissement-fonce);
-}
-.case-vente-apres-coupure {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  font-size: 0.88rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-.champ-date-vente-apres-coupure {
-  width: 100%;
-}
-.bloc-vente-apres-coupure .sous-info {
-  color: inherit;
-  font-size: 0.78rem;
-}
+/* Caisse → ventes saisies après une coupure : badge dans les historiques. */
 .badge-saisie-apres-coupure {
   display: inline-block;
   margin-left: 0.35rem;
@@ -11191,4 +11360,1429 @@ td.colonne-photo {
   max-height: 65vh;
   border-radius: var(--rayon-sm);
   background: #ffffff;
+}
+
+/* Thèmes sombres : le total en bas des tableaux (« Valeur du stock », « Total »)
+   utilisait --couleur-accent, qui reste foncé dans Sombre/Nuit (contraste 2,7
+   sur le fond de carte, relevé à l'audit du 2026-12-12) : on prend la teinte
+   claire de l'accent du thème. Même chose, en plus léger, pour les messages
+   « Aucun … » des tableaux vides. */
+:root[data-theme="sombre"] .total-net,
+:root[data-theme="nuit"] .total-net {
+  color: var(--couleur-primaire-fonce);
+}
+
+:root[data-theme="sombre"] .liste-vide,
+:root[data-theme="nuit"] .liste-vide {
+  color: var(--gris-500);
+}
+
+/* Caisse → « 📅 Date de la vente » (VenteApresCoupure.tsx) : à la place du
+   bouton « Vente d'une coupure », à côté de « Passer commande ». Une case de
+   taille FIXE (2026-12-13) : seul le texte et la couleur changent quand une
+   autre date est choisie ; le vrai champ date est caché dessous. */
+.champ-date-vente {
+  position: relative;
+  display: inline-flex;
+  width: 11.5rem;
+  flex-shrink: 0;
+}
+
+.champ-date-vente-bouton {
+  width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.champ-date-vente--choisie .champ-date-vente-bouton {
+  padding-right: 1.8rem !important;
+  background: var(--avertissement-clair);
+  border-color: var(--avertissement);
+  color: var(--avertissement-fonce);
+}
+
+/* Le vrai champ, invisible, posé sous la case : le calendrier s'ouvre à cet
+   endroit, mais les clics vont à la case. */
+.champ-date-vente-cache {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+  padding: 0;
+  border: 0;
+}
+
+.champ-date-vente-retour {
+  position: absolute;
+  top: 50%;
+  right: 0.35rem;
+  transform: translateY(-50%);
+  padding: 0 0.25rem;
+  color: var(--avertissement-fonce);
+  font-weight: 700;
+  box-shadow: none;
+  background: none;
+  border: none;
+}
+
+.champ-date-vente-retour:hover:not(:disabled) {
+  transform: translateY(-50%);
+}
+
+.colonne-totaux .bouton-valider.bouton-valider--date-choisie {
+  background: var(--avertissement);
+  color: #ffffff;
+}
+
+/* Téléphone : les deux boutons se partagent la ligne à parts égales. */
+@media (max-width: 720px) {
+  .actions-bas-article-ligne > .champ-date-vente {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+}
+
+/* Tous les boutons de l'appli : rectangles à angles droits (demande du
+   2026-12-12). Placé en dernier avec !important pour l'emporter sur les
+   arrondis propres à chaque bouton (pilules, cartes, onglets, menu…).
+   Exceptions : les boutons ronds par nature (icône seule dans un rond,
+   interrupteur ON/OFF), qui n'ont pas de « coins ». */
+button:not(.interrupteur-option):not(.lien-icone):not(.bouton-retirer-ligne-groupe):not(.bouton-modifier-ligne-groupe):not(.retirer-photo-petite) {
+  border-radius: 0 !important;
+}
+
+/* Les cadres qui regroupent des boutons (choix du thème, bascules type
+   « Solde / Aujourd'hui », délai de verrouillage, barres d'onglets) suivent
+   les boutons : angles droits aussi. */
+.groupe-theme,
+.bascule-vue,
+.barre-onglets {
+  border-radius: 0 !important;
+}
+
+/* Tous les champs de saisie du projet : rectangles à angles droits, comme les
+   boutons (demande du 2026-12-13, d'abord la caisse puis tout le projet) —
+   textes, nombres, dates, recherches, listes déroulantes, zones de texte, et
+   les listes de suggestions qui s'ouvrent sous un champ. Cases à cocher et
+   boutons radio non concernés. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+select,
+textarea,
+.suggestions-produit-recherche,
+.client-suggestions,
+.suggestions-nom-poste,
+.resultats-recherche {
+  border-radius: 0 !important;
+}
+
+/* ===== Tableau de bord : cartes refaites (2026-12-13) =====
+   Problème : la carte s'adaptait à son texte — icône à gauche, montant en
+   gros sur ~110 px, donc « 107 500 FCFA » passait à la ligne et la carte
+   grandissait. Désormais : taille fixe, icône à côté du titre, montant sur
+   UNE ligne dont la taille suit la largeur de la carte (container query),
+   deux lignes de cartes (« Aujourd'hui », « À surveiller »), angles droits,
+   fond uni et barre de couleur à gauche. */
+.titre-groupe-stats {
+  margin: 0.4rem 0 0.55rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--gris-500);
+}
+
+.grille-tableau-bord.grille-tableau-bord--jour,
+.grille-tableau-bord.grille-tableau-bord--surveiller {
+  /* Même grille de 4 colonnes pour les deux groupes : toutes les cartes ont
+     exactement la même largeur (et la même hauteur, fixée plus bas), même
+     si « Aujourd'hui » n'en a que 3. */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 1.1rem;
+}
+
+.grille-tableau-bord .carte-stat,
+.grille-tableau-bord .carte-stat:has(.carte-stat-icone) {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  align-items: center;
+  column-gap: 0.55rem;
+  row-gap: 0.45rem;
+  height: 7.4rem;
+  padding: 0.85rem 1rem 0.85rem 1.1rem;
+  border-radius: 0;
+  border: 1px solid var(--gris-200);
+  border-left: 4px solid var(--accent-carte);
+  background: var(--surface);
+  box-shadow: var(--ombre-sm);
+  text-align: left;
+}
+
+.grille-tableau-bord .carte-stat:hover {
+  transform: none;
+  box-shadow: var(--ombre-md);
+}
+
+.grille-tableau-bord .carte-stat-corps {
+  display: contents;
+}
+
+.grille-tableau-bord .carte-stat-icone {
+  grid-column: 1;
+  grid-row: 1;
+  width: 1.8rem;
+  height: 1.8rem;
+  font-size: 0.95rem;
+  border-radius: 0;
+  background: var(--accent-carte-clair);
+  box-shadow: none;
+}
+
+.grille-tableau-bord .carte-stat:hover .carte-stat-icone {
+  transform: none;
+  box-shadow: none;
+}
+
+.grille-tableau-bord .carte-stat-label {
+  grid-column: 2;
+  grid-row: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.grille-tableau-bord .carte-stat-corps > .carte-stat-valeur,
+.grille-tableau-bord .carte-stat-valeur-ligne {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  min-width: 0;
+}
+
+.grille-tableau-bord .carte-stat-valeur-ligne {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-wrap: nowrap;
+}
+
+/* Le montant ne passe jamais à la ligne : sa taille suit la largeur de la
+   carte (9,5 % de la largeur), entre 0,95 et 1,6 rem. */
+.grille-tableau-bord .carte-stat-valeur {
+  font-size: clamp(0.95rem, 9.5cqi, 1.6rem);
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.grille-tableau-bord .carte-stat-valeur-ligne .badge-variation {
+  flex-shrink: 0;
+}
+
+.grille-tableau-bord .carte-stat-detail {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  align-self: start;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.75rem;
+}
+
+/* Téléphone : deux cartes par ligne, mêmes règles (taille fixe, montant sur
+   une ligne qui rapetisse). */
+@media (max-width: 720px) {
+  .grille-tableau-bord.grille-tableau-bord--jour,
+  .grille-tableau-bord.grille-tableau-bord--surveiller {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+
+  .grille-tableau-bord .carte-stat,
+  .grille-tableau-bord .carte-stat:has(.carte-stat-icone) {
+    height: 6.6rem;
+    padding: 0.7rem 0.7rem 0.7rem 0.8rem;
+  }
+
+  .grille-tableau-bord .carte-stat-valeur {
+    font-size: clamp(0.9rem, 11cqi, 1.4rem);
+  }
+
+  /* Titre sur deux lignes au plus plutôt que coupé par « … ». */
+  .grille-tableau-bord .carte-stat-label {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    font-size: 0.68rem;
+    line-height: 1.2;
+  }
+}
+
+/* Carte « Espèces encaissées » du tableau de bord : couleur sarcelle, libre
+   (bleu, vert, violet sont déjà pris par les autres cartes du jour). */
+.carte-stat--sarcelle {
+  --accent-carte: #0d9488;
+  --accent-carte-clair: color-mix(in srgb, #0d9488, var(--surface) 82%);
+  --accent-carte-fonce: #0f766e;
+}
+
+/* Tableau de bord : cartes plus attirantes (2026-12-13) — grande icône bien
+   visible en haut à droite sur une pastille de la couleur de la carte, fond
+   uni. Le montant garde toute la largeur (ligne 2). */
+.grille-tableau-bord .carte-stat,
+.grille-tableau-bord .carte-stat:has(.carte-stat-icone) {
+  grid-template-columns: minmax(0, 1fr) auto;
+  /* Fond uni, sans dégradé (demande du 2026-12-13). */
+  background: var(--surface);
+}
+
+.grille-tableau-bord .carte-stat-icone {
+  grid-column: 2;
+  grid-row: 1;
+  width: 2.6rem;
+  height: 2.6rem;
+  font-size: 1.45rem;
+  background: color-mix(in srgb, var(--accent-carte), var(--surface) 72%);
+  border: 1px solid color-mix(in srgb, var(--accent-carte), transparent 45%);
+  box-shadow: 0 6px 14px -8px var(--accent-carte);
+  transition: transform 0.2s ease;
+}
+
+.grille-tableau-bord .carte-stat:hover .carte-stat-icone {
+  transform: scale(1.08);
+  box-shadow: 0 6px 14px -8px var(--accent-carte);
+}
+
+.grille-tableau-bord .carte-stat-label {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: center;
+}
+
+@media (max-width: 720px) {
+  .grille-tableau-bord .carte-stat-icone {
+    width: 2.2rem;
+    height: 2.2rem;
+    font-size: 1.2rem;
+  }
+}
+
+/* ===== Tableau de bord : tableaux retouchés (2026-12-13) =====
+   Cadres à angles droits comme les cartes, en-tête sobre, lignes alternées,
+   nombres alignés à droite en chiffres de même largeur, quantité en
+   rupture sur une pastille, montants dus en gras. Les lignes vides de
+   remplissage restent (tableaux de hauteur fixe) mais sans traits
+   verticaux, pour ne plus ressembler à une grille vide. */
+.page-tableau-bord .detail-produit {
+  border-radius: 0;
+}
+
+.page-tableau-bord .zone-tableau-scroll,
+.tableau-bord-liste {
+  border-radius: 0 !important;
+}
+
+.tableau-bord-liste thead th {
+  background: var(--gris-50);
+  color: var(--gris-500);
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+}
+
+.tableau-bord-liste tbody tr:not(.ligne-groupe-vide):nth-child(even) td {
+  background: color-mix(in srgb, var(--gris-50), transparent 40%);
+}
+
+.tableau-bord-liste tbody tr:not(.ligne-groupe-vide) {
+  cursor: pointer;
+}
+
+.tableau-bord-liste tbody tr:not(.ligne-groupe-vide):hover td {
+  background: color-mix(in srgb, var(--couleur-primaire), var(--surface) 90%);
+}
+
+.tableau-bord-liste tr.ligne-groupe-vide td {
+  border-left-color: transparent !important;
+  border-right-color: transparent !important;
+}
+
+.tableau-bord-liste .col-numero {
+  width: 2.8rem;
+  color: var(--gris-400);
+  text-align: center;
+}
+
+.tableau-bord-liste .col-nombre {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tableau-bord-liste .col-discrete {
+  color: var(--gris-500);
+}
+
+.tableau-bord-liste .col-montant {
+  font-weight: 600;
+}
+
+.tableau-bord-liste .col-montant--du {
+  color: var(--danger-fonce);
+}
+
+.pastille-quantite {
+  display: inline-block;
+  min-width: 2rem;
+  padding: 0.1rem 0.45rem;
+  text-align: center;
+  font-weight: 700;
+  color: var(--avertissement-fonce);
+  background: var(--avertissement-clair);
+  border: 1px solid color-mix(in srgb, var(--avertissement), transparent 50%);
+}
+
+.pastille-quantite--zero {
+  color: var(--danger-fonce);
+  background: var(--danger-clair);
+  border-color: color-mix(in srgb, var(--danger), transparent 50%);
+}
+
+:root[data-theme="sombre"] .tableau-bord-liste .col-montant--du,
+:root[data-theme="nuit"] .tableau-bord-liste .col-montant--du {
+  color: var(--danger);
+}
+
+@media (max-width: 720px) {
+  .tableau-bord-liste .col-numero {
+    width: auto;
+    text-align: left;
+  }
+  .tableau-bord-liste .col-nombre {
+    text-align: left;
+  }
+}
+
+/* Tableaux du tableau de bord : angles droits partout, y compris les lignes
+   devenues cartes sur téléphone. */
+.tableau-bord-liste,
+.tableau-bord-liste * {
+  border-radius: 0 !important;
+}
+
+/* Tableau de bord : 5 lignes au plus par tableau — pas de zone qui défile à
+   l'intérieur de la page (sur téléphone, seules 2 cartes sur 5 étaient
+   visibles sans faire défiler le tableau lui-même). */
+.page-tableau-bord .zone-tableau-scroll {
+  max-height: none;
+}
+
+/* Tableau de bord : tableaux de taille fixe (2026-12-13) — toujours 5 lignes
+   de même hauteur, un texte trop long est coupé par « … » au lieu d'agrandir
+   la ligne, et un bouton « Voir plus » toujours au même endroit en bas qui
+   ouvre la liste complète. Les deux cadres côte à côte ont la même hauteur. */
+.page-tableau-bord .deux-colonnes {
+  align-items: stretch;
+}
+
+.page-tableau-bord .detail-produit:has(.tableau-bord-liste) {
+  display: flex;
+  flex-direction: column;
+}
+
+.tableau-bord-liste {
+  table-layout: fixed;
+  width: 100%;
+}
+
+.tableau-bord-liste tbody td {
+  height: 2.75rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tableau-bord-liste .col-nombre {
+  width: 5.6rem;
+}
+
+.tableau-bord-liste .col-large {
+  width: 8.5rem;
+}
+
+.tableau-bord-liste .col-depot {
+  width: 8rem;
+}
+
+.bouton-voir-plus {
+  margin-top: auto;
+  align-self: flex-end;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--couleur-primaire-fonce);
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--couleur-primaire), transparent 55%);
+  box-shadow: none;
+}
+
+.page-tableau-bord .detail-produit:has(.tableau-bord-liste) .zone-tableau-scroll {
+  margin-bottom: 0.75rem;
+}
+
+.bouton-voir-plus:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--couleur-primaire), var(--surface) 88%);
+  transform: none;
+}
+
+:root[data-theme="sombre"] .bouton-voir-plus,
+:root[data-theme="nuit"] .bouton-voir-plus {
+  color: var(--couleur-primaire);
+}
+
+@media (max-width: 720px) {
+  .tableau-bord-liste {
+    table-layout: auto;
+  }
+  .tableau-bord-liste tbody td {
+    height: auto;
+    white-space: normal;
+  }
+  .tableau-bord-liste .col-nombre,
+  .tableau-bord-liste .col-large,
+  .tableau-bord-liste .col-depot {
+    width: auto;
+  }
+  .bouton-voir-plus {
+    align-self: stretch;
+  }
+}
+
+/* ===== Tableau de bord : courbe du chiffre d'affaires refaite (2026-12-13) ===== */
+.resume-graphique-ventes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-bottom: 0.9rem;
+}
+
+.resume-graphique-ventes > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--gris-200);
+  border-left: 3px solid var(--couleur-primaire);
+  background: var(--surface);
+  min-width: 0;
+}
+
+.resume-graphique-ventes span {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--gris-500);
+}
+
+.resume-graphique-ventes strong {
+  font-size: 1rem;
+  color: var(--gris-900);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.resume-graphique-ventes em {
+  font-style: normal;
+  font-weight: 500;
+  font-size: 0.8rem;
+  color: var(--gris-500);
+}
+
+.zone-graphique-ventes {
+  position: relative;
+}
+
+.conteneur-graphique-ventes .graphique-ventes {
+  width: 100%;
+  height: auto;
+}
+
+.conteneur-graphique-ventes .etiquette-axe-graphique,
+.conteneur-graphique-ventes .etiquette-jour-graphique {
+  font-size: 11px;
+  fill: var(--gris-500);
+  font-variant-numeric: tabular-nums;
+}
+
+.conteneur-graphique-ventes .grille-graphique-ventes {
+  stroke: var(--gris-200);
+  stroke-dasharray: 2 4;
+}
+
+.conteneur-graphique-ventes .ligne-vente-jour {
+  stroke-width: 2.5;
+}
+
+.conteneur-graphique-ventes .point-vente-jour {
+  stroke-width: 2;
+}
+
+.conteneur-graphique-ventes .point-vente-jour--actif {
+  fill: var(--couleur-primaire);
+  stroke: var(--surface);
+  opacity: 1;
+  animation: none;
+}
+
+/* Infobulle : fond de carte + bordure, lisible en clair comme en sombre
+   (avant : fond « gris-900 » qui devenait clair en thème sombre, texte blanc
+   illisible). */
+.conteneur-graphique-ventes .infobulle-graphique-ventes {
+  background: var(--surface);
+  color: var(--gris-900);
+  border: 1px solid var(--couleur-primaire);
+  border-radius: 0;
+  box-shadow: var(--ombre-md);
+  padding: 0.4rem 0.7rem;
+}
+
+.conteneur-graphique-ventes .infobulle-graphique-ventes strong {
+  font-size: 0.9rem;
+  color: var(--couleur-primaire-fonce);
+}
+
+:root[data-theme="sombre"] .conteneur-graphique-ventes .infobulle-graphique-ventes strong,
+:root[data-theme="nuit"] .conteneur-graphique-ventes .infobulle-graphique-ventes strong {
+  color: var(--couleur-primaire);
+}
+
+.conteneur-graphique-ventes .infobulle-graphique-ventes span {
+  color: var(--gris-500);
+  opacity: 1;
+  font-size: 0.7rem;
+}
+
+@media (max-width: 720px) {
+  .resume-graphique-ventes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .resume-graphique-ventes strong {
+    font-size: 0.9rem;
+  }
+}
+
+/* Courbe / Diagramme du chiffre d'affaires (2026-12-13). */
+.bascule-graphique-ventes {
+  display: inline-flex;
+  margin-bottom: 0.5rem;
+}
+
+.barre-vente-jour {
+  fill: var(--couleur-primaire);
+  opacity: 0.85;
+  transition: opacity 0.15s ease;
+}
+
+.barre-vente-jour--active {
+  opacity: 1;
+  fill: var(--couleur-primaire-fonce);
+}
+
+:root[data-theme="sombre"] .barre-vente-jour--active,
+:root[data-theme="nuit"] .barre-vente-jour--active {
+  fill: color-mix(in srgb, var(--couleur-primaire), white 35%);
+}
+
+/* ===== Barre latérale refaite (2026-12-13) — PC seulement =====
+   Fond uni (plus de dégradé ni de halo bleu), icônes plus grandes sur une
+   pastille bien visible, élément actif uni avec un repère à gauche, plus
+   d'ombres entre les lignes (elles dessinaient des traits), survol sobre,
+   en-tête du logo plus compact. Sur téléphone (barre du bas), rien ne change. */
+@media (min-width: 721px) {
+  .barre-laterale {
+    padding: 1.1rem 0.7rem;
+    border-right: 1px solid color-mix(in srgb, var(--barre-texte-fort), transparent 90%);
+  }
+  :root:not([data-theme]) .barre-laterale,
+  :root[data-theme="clair"] .barre-laterale {
+    background: #eaeff8;
+  }
+  :root[data-theme="sombre"] .barre-laterale {
+    background: #111a2e;
+  }
+  :root[data-theme="nuit"] .barre-laterale {
+    background: #070503;
+  }
+
+  .barre-laterale::before {
+    display: none;
+  }
+
+  .barre-laterale .logo {
+    padding: 0.1rem 0.25rem 1rem;
+    margin-bottom: 0.9rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--barre-texte-fort), transparent 88%);
+    gap: 0.5rem;
+  }
+
+  .barre-laterale .bouton-logo-accueil,
+  .barre-laterale .bouton-logo-accueil:hover:not(:disabled) {
+    background: none;
+    border: none;
+    box-shadow: none;
+  }
+
+  .barre-laterale .texte-logo {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 1.02rem;
+  }
+
+  .barre-laterale .logo-boutique-entete {
+    width: 38px;
+    height: 38px;
+    border-radius: 0;
+    box-shadow: none;
+    border: 1px solid color-mix(in srgb, var(--barre-texte-fort), transparent 82%);
+  }
+
+  .barre-laterale .bouton-reduire-barre {
+    width: 26px;
+    height: 26px;
+    box-shadow: none;
+  }
+
+  .barre-laterale nav {
+    gap: 0.15rem;
+  }
+
+  .barre-laterale .item-nav {
+    padding: 0.42rem 0.6rem;
+    font-size: 0.88rem;
+    box-shadow: none;
+    position: relative;
+  }
+
+  .barre-laterale .item-nav-libelle {
+    gap: 0.7rem;
+  }
+
+  .barre-laterale .item-nav:hover:not(:disabled):not(.actif) {
+    background: color-mix(in srgb, var(--barre-texte-fort), transparent 91%);
+    transform: none;
+    box-shadow: none;
+  }
+
+  .barre-laterale .item-nav.actif,
+  .barre-laterale .item-nav.actif:hover:not(:disabled) {
+    background: var(--couleur-primaire);
+    color: #ffffff;
+    box-shadow: inset 4px 0 0 color-mix(in srgb, #ffffff, transparent 25%);
+  }
+
+  /* Pastille d'icône : plus grande, fond net et bordure, pour que l'icône se
+     voie bien (avant : 24 px sur un fond presque transparent). */
+  .barre-laterale .icone-nav,
+  .barre-laterale .cloche {
+    width: 32px;
+    height: 32px;
+    font-size: 1.1rem;
+    border-radius: 0;
+    background: var(--surface);
+    border: 1px solid color-mix(in srgb, var(--barre-texte-fort), transparent 86%);
+  }
+
+  :root[data-theme="sombre"] .barre-laterale .icone-nav,
+  :root[data-theme="sombre"] .barre-laterale .cloche,
+  :root[data-theme="nuit"] .barre-laterale .icone-nav,
+  :root[data-theme="nuit"] .barre-laterale .cloche {
+    background: color-mix(in srgb, #ffffff, transparent 92%);
+  }
+
+  :root[data-theme="orange"] .barre-laterale .icone-nav,
+  :root[data-theme="orange"] .barre-laterale .cloche,
+  :root[data-theme="vert"] .barre-laterale .icone-nav,
+  :root[data-theme="vert"] .barre-laterale .cloche,
+  :root[data-theme="bleu"] .barre-laterale .icone-nav,
+  :root[data-theme="bleu"] .barre-laterale .cloche {
+    background: color-mix(in srgb, #ffffff, transparent 82%);
+  }
+
+  .barre-laterale .item-nav.actif .icone-nav,
+  .barre-laterale .item-nav.actif .cloche {
+    background: color-mix(in srgb, #ffffff, transparent 78%);
+    border-color: color-mix(in srgb, #ffffff, transparent 55%);
+  }
+
+  .barre-laterale .badge-cloche {
+    border-radius: 0;
+  }
+
+  /* Barre réduite : icônes centrées, même pastille. */
+  .barre-laterale.reduite .logo {
+    padding-bottom: 0.8rem;
+  }
+  .barre-laterale.reduite .item-nav {
+    padding: 0.35rem;
+  }
+}
+
+/* ===== Page d'accueil refaite (2026-12-13) =====
+   Tuiles toutes de la même taille : icône sur une pastille de couleur à
+   gauche, titre + courte description, barre de couleur à gauche (couleur par
+   famille : vente vert, stock ambre, argent sarcelle, suivi violet/indigo).
+   Grille de 3 colonnes sur PC (15 espaces = 5 lignes pleines, plus de tuile
+   seule en bas), bouton « Nouvelle vente » à côté du bonjour. Fond uni, angles
+   droits, les bulles du fond restent. */
+.tuile-accueil--bleu { --accent-tuile: var(--couleur-primaire); }
+.tuile-accueil--vert { --accent-tuile: var(--succes); }
+.tuile-accueil--ambre { --accent-tuile: var(--avertissement); }
+.tuile-accueil--violet { --accent-tuile: var(--violet); }
+.tuile-accueil--indigo { --accent-tuile: var(--indigo); }
+.tuile-accueil--sarcelle { --accent-tuile: #0d9488; }
+
+.entete-accueil {
+  align-items: center;
+}
+
+.entete-accueil > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.bouton-nouvelle-vente-accueil,
+.bouton-nouvelle-vente-accueil:hover:not(:disabled) {
+  width: auto !important;
+  padding: 0.7rem 1.4rem !important;
+  font-size: 0.95rem;
+  /* Couleur unie, sans dégradé. */
+  background: var(--succes) !important;
+  color: #ffffff;
+  box-shadow: var(--ombre-sm);
+  white-space: nowrap;
+}
+
+.bouton-nouvelle-vente-accueil:hover:not(:disabled) {
+  background: var(--succes-fonce) !important;
+  transform: none;
+}
+
+.grille-documents-comptables.grille-accueil {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.grille-accueil .carte-document-comptable.tuile-accueil {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 1rem;
+  height: 5.6rem;
+  min-height: 0;
+  padding: 0.9rem 1.1rem;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--gris-200);
+  border-left: 4px solid var(--accent-tuile);
+  box-shadow: var(--ombre-sm);
+}
+
+.grille-accueil .carte-document-comptable.tuile-accueil:hover:not(:disabled) {
+  transform: none;
+  border-color: color-mix(in srgb, var(--accent-tuile), transparent 40%);
+  border-left-color: var(--accent-tuile);
+  box-shadow: var(--ombre-md);
+  background: var(--surface);
+}
+
+.tuile-accueil .icone-document-comptable {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  margin: 0;
+  font-size: 1.6rem;
+  background: color-mix(in srgb, var(--accent-tuile), var(--surface) 82%);
+  border: 1px solid color-mix(in srgb, var(--accent-tuile), transparent 55%);
+  transition: transform 0.2s ease;
+}
+
+.tuile-accueil:hover .icone-document-comptable {
+  transform: scale(1.08);
+}
+
+.tuile-accueil-textes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.tuile-accueil-titre {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--gris-900);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tuile-accueil-description {
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--gris-500);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 1100px) and (min-width: 721px) {
+  .grille-documents-comptables.grille-accueil {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Téléphone : deux tuiles par ligne, icône au-dessus, description masquée
+   (trop peu de place), toutes de la même hauteur. */
+@media (max-width: 720px) {
+  .grille-documents-comptables.grille-accueil {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+  .grille-accueil .carte-document-comptable.tuile-accueil {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 6.4rem;
+    padding: 0.7rem 0.5rem;
+    text-align: center;
+    border-left-width: 1px;
+    border-top: 3px solid var(--accent-tuile);
+  }
+  .tuile-accueil .icone-document-comptable {
+    width: 2.6rem;
+    height: 2.6rem;
+    font-size: 1.4rem;
+  }
+  .tuile-accueil-textes {
+    align-items: center;
+    max-width: 100%;
+  }
+  .tuile-accueil-titre {
+    font-size: 0.85rem;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    line-height: 1.2;
+  }
+  .tuile-accueil-description {
+    display: none;
+  }
+  .bouton-nouvelle-vente-accueil {
+    padding: 0.55rem 0.9rem !important;
+    font-size: 0.85rem;
+  }
+}
+
+/* Accueil sur téléphone : « Nouvelle vente » en pleine largeur sous le bonjour. */
+@media (max-width: 720px) {
+  .entete-accueil {
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  .entete-accueil .bouton-nouvelle-vente-accueil {
+    width: 100% !important;
+  }
+}
+
+/* Accueil — retour au modèle d'origine, amélioré (2026-12-13, préféré par
+   l'utilisateur au modèle en lignes) : tuiles verticales (icône au-dessus,
+   nom en dessous), mais toutes de la même taille, 5 colonnes sur PC (15
+   espaces = 3 lignes pleines, plus de tuile seule en bas), grande icône sur
+   une pastille de couleur, petite description grise sous le nom. Pas de barre
+   de couleur sur le côté. */
+@media (min-width: 721px) {
+  .grille-documents-comptables.grille-accueil {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .grille-accueil .carte-document-comptable.tuile-accueil {
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 0.7rem;
+    height: 11rem;
+    padding: 1rem 0.9rem;
+    text-align: center;
+    border: 1px solid var(--gris-200);
+    border-left: 1px solid var(--gris-200);
+  }
+  .grille-accueil .carte-document-comptable.tuile-accueil:hover:not(:disabled) {
+    border-color: var(--accent-tuile);
+    border-left-color: var(--accent-tuile);
+  }
+  .tuile-accueil .icone-document-comptable {
+    width: 3.6rem;
+    height: 3.6rem;
+    font-size: 1.9rem;
+  }
+  .tuile-accueil-textes {
+    align-items: center;
+    max-width: 100%;
+  }
+  .tuile-accueil-titre {
+    font-size: 1rem;
+  }
+  .tuile-accueil-description {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    line-height: 1.3;
+    font-size: 0.76rem;
+  }
+}
+
+@media (max-width: 1100px) and (min-width: 721px) {
+  .grille-documents-comptables.grille-accueil {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Téléphone : même modèle, sans barre de couleur en haut. */
+@media (max-width: 720px) {
+  .grille-accueil .carte-document-comptable.tuile-accueil {
+    border: 1px solid var(--gris-200);
+  }
+}
+
+/* ===== Barre du haut refaite (2026-12-13) =====
+   Plus compacte, fine ombre au lieu d'un trait, rôle sur une petite étiquette,
+   et les trois commandes de droite (En ligne, Verrouiller, Déconnexion) à la
+   même hauteur, angles droits, alignées. */
+.entete {
+  padding: 0.65rem 1.6rem;
+  border-bottom: 1px solid var(--gris-200);
+  box-shadow: 0 1px 3px -1px rgba(15, 23, 42, 0.08);
+}
+
+.badge-role-entete {
+  display: inline-block;
+  margin-left: 0.3rem;
+  padding: 0.05rem 0.45rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--couleur-primaire-fonce);
+  background: color-mix(in srgb, var(--couleur-primaire), var(--surface) 88%);
+  border: 1px solid color-mix(in srgb, var(--couleur-primaire), transparent 65%);
+  vertical-align: 1px;
+}
+
+:root[data-theme="sombre"] .badge-role-entete,
+:root[data-theme="nuit"] .badge-role-entete {
+  color: var(--couleur-primaire);
+}
+
+.entete-droite {
+  gap: 0.5rem;
+}
+
+.entete .indicateur-synchro,
+.entete .lien-deconnexion-entete {
+  height: 2.4rem;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.entete .indicateur-synchro {
+  padding: 0 0.75rem;
+}
+
+.entete .lien-deconnexion-entete {
+  padding: 0 0.85rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  background: var(--surface);
+}
+
+.entete .lien-deconnexion-entete:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--gris-500), transparent 90%);
+  color: var(--gris-900);
+  border-color: color-mix(in srgb, var(--gris-700), transparent 60%);
+}
+
+/* Déconnexion : rouge au survol seulement. */
+.entete .lien-deconnexion-entete:not(.bouton-verrouiller-entete):hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger), transparent 90%);
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger), transparent 55%);
+}
+
+.entete .panneau-synchro {
+  border-radius: 0;
+}
+
+/* ===== Barre du bas du téléphone refaite (2026-12-13) =====
+   Fond uni (sans dégradé), onglets plus compacts et réguliers, libellé sur
+   une ligne, icône sans cadre, onglet actif repéré par une barre de couleur
+   en haut et un fond léger (au lieu d'un gros bloc bleu en dégradé). */
+@media (max-width: 720px) {
+  .entete {
+    padding: 0.6rem 0.9rem;
+  }
+  .entete .indicateur-synchro,
+  .entete .lien-deconnexion-entete {
+    width: 2.4rem;
+    padding: 0;
+    justify-content: center;
+  }
+  .badge-role-entete {
+    font-size: 0.65rem;
+  }
+
+  .barre-laterale {
+    padding: 0.3rem 0.3rem calc(0.3rem + env(safe-area-inset-bottom));
+    border-top: 1px solid color-mix(in srgb, var(--barre-texte-fort), transparent 85%);
+    box-shadow: 0 -2px 10px -4px rgba(0, 0, 0, 0.25);
+  }
+  :root:not([data-theme]) .barre-laterale,
+  :root[data-theme="clair"] .barre-laterale {
+    background: #ffffff;
+  }
+  :root[data-theme="sombre"] .barre-laterale {
+    background: #111a2e;
+  }
+  :root[data-theme="nuit"] .barre-laterale {
+    background: #070503;
+  }
+
+  .barre-laterale nav {
+    gap: 0.1rem;
+  }
+
+  .barre-laterale .item-nav,
+  .barre-laterale.reduite .item-nav {
+    min-width: 5.7rem;
+    max-width: 5.7rem;
+    min-height: 3.7rem;
+    padding: 0.35rem 0.2rem 0.3rem;
+    border-radius: 0;
+    box-shadow: none;
+    background: none;
+    color: var(--barre-texte);
+    position: relative;
+  }
+
+  .barre-laterale .item-nav-libelle,
+  .barre-laterale.reduite .item-nav-libelle {
+    gap: 0.2rem;
+    font-size: 0.68rem;
+    max-width: 100%;
+  }
+
+  .barre-laterale .texte-nav {
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .barre-laterale .icone-nav,
+  .barre-laterale .cloche {
+    width: 1.9rem;
+    height: 1.9rem;
+    font-size: 1.3rem;
+    background: none;
+    border: none;
+    border-radius: 0;
+  }
+
+  .barre-laterale .item-nav.actif,
+  .barre-laterale .item-nav.actif:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--couleur-primaire), transparent 88%);
+    color: var(--couleur-primaire);
+    box-shadow: inset 0 3px 0 var(--couleur-primaire);
+    font-weight: 700;
+  }
+
+  :root[data-theme="orange"] .barre-laterale .item-nav.actif,
+  :root[data-theme="vert"] .barre-laterale .item-nav.actif,
+  :root[data-theme="bleu"] .barre-laterale .item-nav.actif {
+    background: color-mix(in srgb, #ffffff, transparent 82%);
+    color: #ffffff;
+    box-shadow: inset 0 3px 0 #ffffff;
+  }
+
+  .barre-laterale .item-nav.actif .icone-nav,
+  .barre-laterale .item-nav.actif .cloche {
+    background: none;
+    border: none;
+  }
+}
+
+/* ===== Cartes à angles droits partout (2026-12-13) =====
+   Après les boutons et les champs : toutes les cartes, tuiles, résumés,
+   totaux, récapitulatifs, blocs et soldes qui affichent des chiffres
+   (Tableau de bord, Trésorerie, Rapports, Stock, Caisse « Total net »,
+   fiches…) passent à angles droits. Règle par famille de classes pour
+   couvrir tous les écrans d'un coup ; les petites pastilles de comptage
+   (badges, compteurs, états) restent rondes. */
+[class*="carte-"]:not([class*="badge"]):not([class*="compteur"]):not([class*="etat-carte"]),
+[class*="tuile"]:not([class*="badge"]),
+[class*="resume-"]:not([class*="badge"]),
+[class*="total-"]:not([class*="badge"]),
+[class*="recap-"]:not([class*="badge"]),
+[class*="bloc-"]:not([class*="badge"]),
+[class*="solde"]:not([class*="badge"]),
+.carte-stat-icone,
+.total-net,
+.colonne-totaux,
+.colonne-panier {
+  border-radius: 0 !important;
+}
+
+/* ===== Écran de bienvenue à l'ouverture (2026-12-13) =====
+   Fond uni de la barre latérale du thème, angles droits, sans dégradé ;
+   petite barre de chargement ; fondu à la sortie. */
+.ecran-bienvenue {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface);
+  color: var(--gris-900);
+  cursor: pointer;
+  opacity: 1;
+  transition: opacity 0.35s ease;
+}
+
+.ecran-bienvenue--fondu {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ecran-bienvenue-contenu {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 2rem;
+  text-align: center;
+  animation: entree-bienvenue 0.5s ease-out both;
+}
+
+@keyframes entree-bienvenue {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.ecran-bienvenue-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  margin-bottom: 0.6rem;
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: #ffffff;
+  background: var(--couleur-primaire);
+}
+
+.ecran-bienvenue-salut {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--gris-500);
+}
+
+.ecran-bienvenue-boutique {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--gris-900);
+}
+
+.ecran-bienvenue-appli {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--gris-500);
+}
+
+.ecran-bienvenue-chargement {
+  position: relative;
+  width: 12rem;
+  height: 4px;
+  margin-top: 1.2rem;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--couleur-primaire), transparent 85%);
+}
+
+.ecran-bienvenue-chargement span {
+  position: absolute;
+  inset: 0;
+  background: var(--couleur-primaire);
+  transform-origin: left center;
+  animation: chargement-bienvenue 1.5s ease-in-out both;
+}
+
+@keyframes chargement-bienvenue {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ecran-bienvenue-contenu,
+  .ecran-bienvenue-chargement span {
+    animation: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .ecran-bienvenue-boutique {
+    font-size: 1.5rem;
+  }
+}
+
+/* Logo Nafa Boutik (2026-12-13) : image carrée, sans fond ni ombre ajoutés. */
+img.ecran-bienvenue-logo {
+  display: block;
+  width: 5.5rem;
+  height: 5.5rem;
+  background: none;
+}
+
+.marque-logo-image {
+  padding: 0;
+  background: none !important;
+  border-radius: 0 !important;
+  object-fit: contain;
+}
+
+.barre-laterale .logo-nafa-defaut {
+  border: none;
+  object-fit: contain;
+}
+
+/* Réinitialisation de la boutique (components/Reinitialisation.tsx). */
+.modale-reinitialisation {
+  overflow-y: auto;
+}
+
+.reinit-formulaire,
+.reinit-termine {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 0.25rem 0.25rem 1rem;
+}
+
+.reinit-formulaire label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-weight: 600;
+}
+
+.reinit-niveaux {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.9rem;
+}
+
+.reinit-niveau {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1rem;
+  text-align: left;
+  background: var(--surface);
+  color: inherit;
+  border: 2px solid var(--gris-300);
+  font-weight: 400;
+}
+
+.reinit-niveau:hover:not(:disabled) {
+  border-color: var(--avertissement);
+  background: var(--surface);
+}
+
+.reinit-niveau.actif {
+  border-color: var(--avertissement);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--avertissement) 30%, transparent);
+}
+
+.reinit-niveau-tout.actif {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 30%, transparent);
+}
+
+.reinit-niveau-titre {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.reinit-liste {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.88rem;
+}
+
+.reinit-liste-efface {
+  color: var(--danger-fonce);
+}
+
+.reinit-liste-garde {
+  color: var(--succes-fonce);
+}
+
+.reinit-alerte,
+.reinit-avertissements {
+  margin: 0;
+  padding: 0.7rem 1rem 0.7rem 1.6rem;
+  border-left: 5px solid var(--avertissement);
+  background: var(--avertissement-clair);
+  color: var(--avertissement-fonce);
+  font-size: 0.92rem;
+}
+
+.reinit-alerte {
+  padding-left: 1rem;
+}
+
+.reinit-avertissements:empty {
+  display: none;
+}
+
+.reinit-formulaire .reinit-compris {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.reinit-titre-ok {
+  font-size: 1.1rem;
+  font-weight: 700;
 }

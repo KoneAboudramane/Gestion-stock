@@ -4,7 +4,8 @@ import { listerTout } from "../db/helpers";
 import { REGISTRE_CLIENT } from "../db/registre";
 import { ecritureDeSuivi } from "../db/suiviReseau";
 import { estAppliMobile } from "../lib/appliAndroid";
-import { compterEnAttente, synchroniserVers, type CibleSynchro } from "../sync";
+import { BoutiqueReinitialiseeError, compterEnAttente, synchroniserVers, type CibleSynchro } from "../sync";
+import { suivreReinitialisation } from "./reinitialisation";
 import { etatPrincipal } from "./reseauPrincipal";
 import {
   MESSAGE_RESEAU_NON_ACTIVE,
@@ -279,6 +280,7 @@ let relie = false;
 let derniereSynchro: string | null = null;
 let derniereErreur: string | null = null;
 let internetPrincipal: { derniereSynchro: string | null; enAttente: number } | null = null;
+let reinitialiseeLe: string | null = null;
 let echecsConsecutifs = 0;
 let derniereRecherche = 0;
 /** Écrans à prévenir après un échange (nouvelles ventes, stock…) : indicateur, modale. */
@@ -298,7 +300,22 @@ async function cycle(peutRechercher = true): Promise<void> {
   if (config.role !== "caisse") return;
   const c = cible(config);
   try {
-    const { curseur } = await synchroniserVers(c, config.appareilId, config.curseur);
+    let curseur: string;
+    try {
+      ({ curseur } = await synchroniserVers(c, config.appareilId, config.curseur, config.boutiqueId));
+    } catch (erreur) {
+      if (!(erreur instanceof BoutiqueReinitialiseeError)) throw erreur;
+      // Boutique réinitialisée sur le poste principal : effacement, puis tout est rechargé depuis lui.
+      await suivreReinitialisation(config.boutiqueId, config.boutiqueNom ?? "", erreur.generation);
+      ({ curseur } = await synchroniserVers(c, config.appareilId, null, config.boutiqueId));
+      reinitialiseeLe = new Date().toISOString();
+      const apresReinit = lireConfigReseau();
+      if (apresReinit.role === "caisse") ecrireConfigReseau({ ...apresReinit, curseur });
+      // Plus aucun écran ne doit montrer les anciennes données : l'appli se rouvre, avec le message.
+      sessionStorage.setItem("gs_reinitialisation_suivie", "1");
+      window.location.reload();
+      return;
+    }
     // Relu : un débranchement a pu avoir lieu pendant l'échange.
     const apres = lireConfigReseau();
     if (apres.role === "caisse") ecrireConfigReseau({ ...apres, curseur });
@@ -460,6 +477,7 @@ export async function etatReseauComplet(): Promise<EtatReseau> {
       erreur: derniereErreur,
       enAttente: (await compterEnAttente("reseau")).reduce((t, e) => t + e.nombre, 0),
       internetPrincipal,
+      reinitialiseeLe,
     },
   };
 }

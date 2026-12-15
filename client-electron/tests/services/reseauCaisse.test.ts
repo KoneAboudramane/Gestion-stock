@@ -29,6 +29,7 @@ import {
   nouveauCodeAppairage,
   traiterRequete,
 } from "../../electron/services/reseauPrincipal";
+import { reinitialiserLocalement } from "../../electron/services/reinitialisation";
 import { appliquerMouvement } from "../../electron/services/stock";
 
 // Lot 3 du plan réseau local : une caisse et un poste principal, chacun avec sa
@@ -246,6 +247,32 @@ describe("caisse : échanges", () => {
     } finally {
       await new Promise<void>((resoudre) => imposteur.close(() => resoudre()));
     }
+  });
+
+  it("boutique réinitialisée sur le poste principal : la caisse refusée s'efface et recharge tout, sa vente en retard n'arrive pas", async () => {
+    await brancherCaisse();
+    await synchroniserAvecPrincipal();
+    expect(stock()).toBe(10);
+
+    // Vente faite sur la caisse pendant que le Patron réinitialise (activité) sur le poste principal.
+    appliquerMouvement({ varianteId, depotId, type: "sortie", quantite: 3, referenceType: "ventes.Vente" });
+    surPrincipal(() => reinitialiserLocalement({ boutiqueId, role: "Patron", niveau: "activite", estCaisse: false }));
+    expect(surPrincipal(stock)).toBe(0);
+
+    await synchroniserAvecPrincipal();
+
+    expect(surPrincipal(stock)).toBe(0); // la vente en retard n'a pas été acceptée
+    expect(stock()).toBe(0);
+    expect(unResultat<{ n: number }>("SELECT COUNT(*) AS n FROM mouvements_stock")?.n).toBe(0);
+    expect(unResultat<{ n: number }>("SELECT COUNT(*) AS n FROM produits")?.n).toBe(1); // rechargé du principal
+    expect(etatReseauComplet().caisse?.reinitialiseeLe).toBeTruthy();
+    expect(etatReseauComplet().caisse?.relie).toBe(true);
+  });
+
+  it("une caisse ne peut pas réinitialiser la boutique", () => {
+    expect(() => reinitialiserLocalement({ boutiqueId, role: "Patron", niveau: "tout", estCaisse: true })).toThrow(
+      /poste principal/,
+    );
   });
 
   it("débranchée depuis le poste principal : la caisse le signale ; se débrancher la remet seule", async () => {

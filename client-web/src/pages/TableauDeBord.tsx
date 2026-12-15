@@ -4,8 +4,10 @@ import type { CSSProperties } from "react";
 import { api } from "../api";
 import type { LigneTopClient, LigneVentesParJour, Session, SyntheseVentes } from "../api";
 import { useDevise } from "../contexts/DeviseContext";
+import { useSynchro } from "../contexts/SynchroContext";
 import { produitsDormants, syntheseVentes, topClients, ventesParJour, type LigneProduitDormant } from "../services/rapports";
-import { listerDestockages, listerStock, type DestockageResume, type LigneStock } from "../services/stock";
+import { listerDepotsDetail, listerDestockages, listerStock, type DestockageResume, type LigneStock } from "../services/stock";
+import { journeeCaisse } from "../services/tresorerie";
 import { listerCredits, type CreditResume } from "../services/clients";
 import { formaterMontant } from "../lib/formatage";
 
@@ -194,107 +196,236 @@ function ligneLissee(points: { x: number; y: number }[]): string {
   return d;
 }
 
+/** Pas « rond » pour l'axe des montants (1, 2, 2,5 ou 5 × 10ⁿ). */
+function pasArrondi(maximum: number, nombreNiveaux: number): number {
+  const brut = maximum / nombreNiveaux;
+  const puissance = Math.pow(10, Math.floor(Math.log10(brut)));
+  const relatif = brut / puissance;
+  const facteur = relatif <= 1 ? 1 : relatif <= 2 ? 2 : relatif <= 2.5 ? 2.5 : relatif <= 5 ? 5 : 10;
+  return facteur * puissance;
+}
+
+/** Montant court pour l'axe : 850, 12 k, 1,5 M. */
+function montantCourt(valeur: number): string {
+  if (valeur >= 1_000_000) return `${(valeur / 1_000_000).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} M`;
+  if (valeur >= 1_000) return `${(valeur / 1_000).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} k`;
+  return String(Math.round(valeur));
+}
+
+/**
+ * Courbe du chiffre d'affaires par jour (refaite le 2026-12-13) : dessinée à la
+ * vraie largeur de son cadre (avant, le dessin était étiré — textes déformés),
+ * axe des montants en valeurs rondes et courtes, dates avec le mois, points
+ * seulement les jours de vente, infobulle lisible dans tous les thèmes, et un
+ * résumé de la période au-dessus (total, meilleur jour, moyenne par jour).
+ */
 function GraphiqueVentesJournalieres({ serie, devise }: { serie: LigneVentesParJour[]; devise: string }) {
-  const largeur = 700;
-  const hauteur = 200;
-  const margeBasse = 22;
-  const margeHaute = 12;
-  const margeGauche = 48;
-  const margeDroite = 16;
+  const conteneurRef = useRef<HTMLDivElement>(null);
+  const [largeur, setLargeur] = useState(700);
+  const [indexSurvole, setIndexSurvole] = useState<number | null>(null);
+  // Courbe ou diagramme en barres (2026-12-13), choix gardé sur l'appareil.
+  const [mode, setMode] = useState<"courbe" | "barres">(() =>
+    localStorage.getItem("gs_graphique_ca") === "barres" ? "barres" : "courbe",
+  );
+  function changerMode(nouveau: "courbe" | "barres") {
+    setMode(nouveau);
+    localStorage.setItem("gs_graphique_ca", nouveau);
+  }
+  const enBarres = mode === "barres";
+
+  useEffect(() => {
+    const element = conteneurRef.current;
+    if (!element) return;
+    const mesurer = () => setLargeur(Math.max(280, Math.round(element.clientWidth)));
+    mesurer();
+    const observateur = new ResizeObserver(mesurer);
+    observateur.observe(element);
+    return () => observateur.disconnect();
+  }, []);
+
+  const hauteur = 230;
+  const margeBasse = 28;
+  const margeHaute = 14;
+  const margeGauche = 52;
+  const margeDroite = 18;
   const largeurUtile = largeur - margeGauche - margeDroite;
   const hauteurDisponible = hauteur - margeBasse - margeHaute;
-  const maximum = Math.max(1, ...serie.map((j) => j.totalNet));
-  const pas = serie.length > 1 ? largeurUtile / (serie.length - 1) : 0;
-  const [indexSurvole, setIndexSurvole] = useState<number | null>(null);
+  const nombreNiveaux = 4;
+  const pasY = pasArrondi(Math.max(1, ...serie.map((j) => j.totalNet)), nombreNiveaux);
+  const maximum = pasY * nombreNiveaux;
+  // En barres, chaque jour a sa case (barre centrée dedans) ; en courbe, les
+  // points vont d'un bord à l'autre.
+  const pas = enBarres ? largeurUtile / Math.max(1, serie.length) : serie.length > 1 ? largeurUtile / (serie.length - 1) : 0;
+  const largeurBarre = Math.max(2, Math.min(36, pas * 0.7));
+  const bas = hauteur - margeBasse;
 
   const points = serie.map((j, i) => ({
-    x: serie.length > 1 ? margeGauche + i * pas : margeGauche + largeurUtile / 2,
+    x: enBarres ? margeGauche + (i + 0.5) * pas : serie.length > 1 ? margeGauche + i * pas : margeGauche + largeurUtile / 2,
     y: margeHaute + hauteurDisponible - (j.totalNet / maximum) * hauteurDisponible,
     jour: j.jour,
     totalNet: j.totalNet,
   }));
 
   const chemin = ligneLissee(points);
-  const bas = hauteur - margeBasse;
   const cheminAire =
     points.length > 0 ? `${chemin} L ${points[points.length - 1].x} ${bas} L ${points[0].x} ${bas} Z` : "";
 
-  const pasEtiquette = Math.max(1, Math.ceil(serie.length / 15));
-  const nombreNiveauxY = 4;
-  const niveauxY = Array.from({ length: nombreNiveauxY + 1 }, (_, i) => i);
+  // Une date tous les ~64 px au plus ; le mois s'écrit au 1er libellé et à
+  // chaque changement de mois.
+  const pasEtiquette = Math.max(1, Math.ceil(serie.length / Math.max(2, Math.floor(largeurUtile / 64))));
+  let moisPrecedent = "";
+  const etiquettes = points
+    .map((p, i) => ({ p, i }))
+    .filter(({ i }) => i % pasEtiquette === 0)
+    .map(({ p, i }) => {
+      const date = new Date(`${p.jour}T00:00:00`);
+      const mois = date.toLocaleDateString("fr-FR", { month: "short" }).replace(".", "");
+      const texte = mois !== moisPrecedent ? `${date.getDate()} ${mois}` : String(date.getDate());
+      moisPrecedent = mois;
+      return { x: p.x, texte, i };
+    });
+
+  const total = serie.reduce((t, j) => t + j.totalNet, 0);
+  const meilleur = serie.reduce<LigneVentesParJour | null>((m, j) => (!m || j.totalNet > m.totalNet ? j : m), null);
+  const joursAvecVente = serie.filter((j) => j.totalNet > 0).length;
+  const dateCourte = (jour: string) =>
+    new Date(`${jour}T00:00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
 
   function gererSurvol(evenement: React.MouseEvent<SVGSVGElement>) {
-    if (points.length === 0 || pas <= 0) return;
-    const svg = evenement.currentTarget;
-    const point = svg.createSVGPoint();
-    point.x = evenement.clientX;
-    point.y = evenement.clientY;
-    const ctm = svg.getScreenCTM();
-    if (!ctm) return;
-    const position = point.matrixTransform(ctm.inverse());
-    const indexApprox = Math.round((position.x - margeGauche) / pas);
+    if (points.length === 0) return;
+    const rect = evenement.currentTarget.getBoundingClientRect();
+    const x = evenement.clientX - rect.left;
+    const indexApprox = pas > 0 ? (enBarres ? Math.floor((x - margeGauche) / pas) : Math.round((x - margeGauche) / pas)) : 0;
     setIndexSurvole(Math.min(points.length - 1, Math.max(0, indexApprox)));
   }
 
   const pointActif = indexSurvole !== null ? points[indexSurvole] : null;
+  const afficherPointsVente = joursAvecVente <= 45;
 
   return (
-    <div className="conteneur-graphique-ventes">
-      <svg
-        viewBox={`0 0 ${largeur} ${hauteur}`}
-        className="graphique-ventes"
-        role="img"
-        aria-label="Chiffre d'affaires par jour"
-        preserveAspectRatio="none"
-        onMouseMove={gererSurvol}
-        onMouseLeave={() => setIndexSurvole(null)}
-      >
-        {niveauxY.map((n, index) => {
-          const valeur = Math.round((maximum * n) / nombreNiveauxY);
-          const valeurPrecedente =
-            index > 0 ? Math.round((maximum * niveauxY[index - 1]) / nombreNiveauxY) : null;
-          const y = margeHaute + hauteurDisponible - (n / nombreNiveauxY) * hauteurDisponible;
-          return (
-            <g key={n}>
-              <line x1={margeGauche} y1={y} x2={largeur - margeDroite} y2={y} className="grille-graphique-ventes" />
-              {valeur !== valeurPrecedente && (
-                <text x={margeGauche - 6} y={y + 3} textAnchor="end" className="etiquette-axe-graphique">
-                  {valeur}
-                </text>
-              )}
-            </g>
-          );
-        })}
-
-        {cheminAire && <path d={cheminAire} className="aire-vente-jour" />}
-        {/* pathLength=1 : normalise la longueur du tracé à 1 quelle que soit sa
-            géométrie réelle, pour piloter l'animation de "dessin" en CSS
-            (stroke-dasharray/-dashoffset) sans avoir à mesurer le chemin en JS. */}
-        <path d={chemin} className="ligne-vente-jour" fill="none" pathLength={1} />
-
-        {pointActif && (
-          <line x1={pointActif.x} y1={margeHaute} x2={pointActif.x} y2={bas} className="ligne-survol-graphique" />
-        )}
-
-        {points.map((p, i) => (
-          <g key={p.jour}>
-            <circle cx={p.x} cy={p.y} r={i === indexSurvole ? 4 : 2.5} className="point-vente-jour" />
-            {i % pasEtiquette === 0 && (
-              <text x={p.x} y={hauteur - 6} textAnchor="middle" className="etiquette-jour-graphique">
-                {new Date(`${p.jour}T00:00:00`).getDate()}
-              </text>
-            )}
-          </g>
-        ))}
-      </svg>
-      {pointActif && (
-        <div className="infobulle-graphique-ventes" style={{ left: `${(pointActif.x / largeur) * 100}%` }}>
+    <div className="conteneur-graphique-ventes" ref={conteneurRef}>
+      <div className="resume-graphique-ventes">
+        <div>
+          <span>Total de la période</span>
           <strong>
-            {pointActif.totalNet} {devise}
+            {formaterMontant(total)} {devise}
           </strong>
-          <span>{new Date(`${pointActif.jour}T00:00:00`).toLocaleDateString("fr-FR")}</span>
         </div>
-      )}
+        <div>
+          <span>Meilleur jour</span>
+          <strong>
+            {meilleur ? `${formaterMontant(meilleur.totalNet)} ${devise}` : "—"}
+            {meilleur && <em> · {dateCourte(meilleur.jour)}</em>}
+          </strong>
+        </div>
+        <div>
+          <span>Moyenne par jour</span>
+          <strong>
+            {formaterMontant(Math.round(total / Math.max(1, serie.length)))} {devise}
+          </strong>
+        </div>
+        <div>
+          <span>Jours avec vente</span>
+          <strong>
+            {joursAvecVente} / {serie.length}
+          </strong>
+        </div>
+      </div>
+      <div className="bascule-vue bascule-graphique-ventes" role="group" aria-label="Type de graphique">
+        <button type="button" className={!enBarres ? "actif" : ""} onClick={() => changerMode("courbe")}>
+          📈 Courbe
+        </button>
+        <button type="button" className={enBarres ? "actif" : ""} onClick={() => changerMode("barres")}>
+          📊 Diagramme
+        </button>
+      </div>
+      <div className="zone-graphique-ventes">
+        <svg
+          width={largeur}
+          height={hauteur}
+          viewBox={`0 0 ${largeur} ${hauteur}`}
+          className="graphique-ventes"
+          role="img"
+          aria-label="Chiffre d'affaires par jour"
+          onMouseMove={gererSurvol}
+          onMouseLeave={() => setIndexSurvole(null)}
+        >
+          {Array.from({ length: nombreNiveaux + 1 }, (_, n) => {
+            const y = margeHaute + hauteurDisponible - (n / nombreNiveaux) * hauteurDisponible;
+            return (
+              <g key={n}>
+                <line x1={margeGauche} y1={y} x2={largeur - margeDroite} y2={y} className="grille-graphique-ventes" />
+                <text x={margeGauche - 8} y={y + 4} textAnchor="end" className="etiquette-axe-graphique">
+                  {montantCourt(pasY * n)}
+                </text>
+              </g>
+            );
+          })}
+
+          {enBarres &&
+            points.map((p, i) =>
+              p.totalNet > 0 ? (
+                <rect
+                  key={p.jour}
+                  x={p.x - largeurBarre / 2}
+                  y={p.y}
+                  width={largeurBarre}
+                  height={Math.max(1, bas - p.y)}
+                  className={`barre-vente-jour${i === indexSurvole ? " barre-vente-jour--active" : ""}`}
+                />
+              ) : null,
+            )}
+
+          {!enBarres && cheminAire && <path d={cheminAire} className="aire-vente-jour" />}
+          {!enBarres && <path d={chemin} className="ligne-vente-jour" fill="none" pathLength={1} />}
+
+          {pointActif && !enBarres && (
+            <line x1={pointActif.x} y1={margeHaute} x2={pointActif.x} y2={bas} className="ligne-survol-graphique" />
+          )}
+
+          {!enBarres && points.map((p, i) =>
+            i === indexSurvole || (afficherPointsVente && p.totalNet > 0) ? (
+              <circle
+                key={p.jour}
+                cx={p.x}
+                cy={p.y}
+                r={i === indexSurvole ? 5 : 3}
+                className={`point-vente-jour${i === indexSurvole ? " point-vente-jour--actif" : ""}`}
+              />
+            ) : null,
+          )}
+
+          {etiquettes.map((e) => (
+            <text
+              key={e.i}
+              x={e.x}
+              y={hauteur - 8}
+              textAnchor={enBarres ? "middle" : e.i === 0 ? "start" : e.i === points.length - 1 ? "end" : "middle"}
+              className="etiquette-jour-graphique"
+            >
+              {e.texte}
+            </text>
+          ))}
+        </svg>
+        {pointActif && (
+          <div
+            className="infobulle-graphique-ventes"
+            style={{ left: `${Math.min(largeur - 80, Math.max(80, pointActif.x))}px`, top: `${Math.max(0, pointActif.y - 58)}px` }}
+          >
+            <strong>
+              {formaterMontant(pointActif.totalNet)} {devise}
+            </strong>
+            <span>
+              {new Date(`${pointActif.jour}T00:00:00`).toLocaleDateString("fr-FR", {
+                weekday: "short",
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+              })}
+            </span>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -308,9 +439,48 @@ export default function TableauDeBord({
 }) {
   const peutVoirBenefices = !!session.permissions.voir_benefices_achat;
   const devise = useDevise();
+  // Les chiffres se relisent à la fin de chaque synchronisation : sur un
+  // appareil neuf (ou juste après la connexion), la base locale se remplit
+  // pendant que le tableau de bord est déjà affiché — sans ça il restait figé
+  // à « 0 FCFA » alors que les ventes arrivaient.
+  const { etat: etatSynchro, enCours: synchroEnCours } = useSynchro();
+  const derniereSynchro = etatSynchro?.derniereSynchro ?? null;
+  const premiereSynchroEnCours = synchroEnCours && !derniereSynchro;
   // Tuiles de déstockage : elles montrent des coûts d'achat.
   const peutVoirStockValeur =
     !!session.permissions.gerer_produits_stock_achats || !!session.permissions.voir_rapports_complets;
+  // 4e carte « Aujourd'hui » (2026-12-13) : espèces encaissées dans la
+  // journée, même calcul que la Trésorerie (ventes en espèces + crédits
+  // remboursés en espèces). Dépôt du compte s'il en a un, sinon tous les dépôts.
+  const peutVoirTresorerie = !!session.permissions.consulter_tresorerie;
+  const [especesJour, setEspecesJour] = useState<number | null>(null);
+  const [especesTousDepots, setEspecesTousDepots] = useState(false);
+  useEffect(() => {
+    if (!peutVoirTresorerie) return;
+    let annule = false;
+    (async () => {
+      const debut = new Date();
+      debut.setHours(0, 0, 0, 0);
+      const fin = new Date(debut);
+      fin.setDate(fin.getDate() + 1);
+      const depotIds = session.depotId ? [session.depotId] : (await listerDepotsDetail(session.boutiqueId)).map((d) => d.id);
+      let total = 0;
+      for (const depotId of depotIds) {
+        const journee = await journeeCaisse(session.boutiqueId, depotId, debut.toISOString(), fin.toISOString());
+        total += journee.entrees
+          .filter((l) => l.categorie === "vente_especes" || l.categorie === "remboursement_credit")
+          .reduce((t, l) => t + l.montant, 0);
+      }
+      if (!annule) {
+        setEspecesJour(total);
+        setEspecesTousDepots(depotIds.length > 1);
+      }
+    })().catch(() => {});
+    return () => {
+      annule = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session.boutiqueId, session.depotId, peutVoirTresorerie, derniereSynchro]);
   const [dormants, setDormants] = useState<LigneProduitDormant[]>([]);
   const [destockagesEnCours, setDestockagesEnCours] = useState<DestockageResume[]>([]);
   const [synthese, setSynthese] = useState<SyntheseVentes | null>(null);
@@ -343,7 +513,7 @@ export default function TableauDeBord({
     syntheseVentes(session.boutiqueId, `${jourHier}T00:00:00.000Z`, `${jourHier}T23:59:59.999Z`).then((s) =>
       setTotalNetVeille(s.totalNet),
     );
-  }, []);
+  }, [derniereSynchro]);
 
   useEffect(() => {
     const plage =
@@ -353,7 +523,7 @@ export default function TableauDeBord({
     ventesParJour(session.boutiqueId, plage.debut, plage.fin).then((donnees) =>
       setSerieVentes(construireSerieJours(plage.debut, plage.fin, donnees)),
     );
-  }, [periodeGraphique, debutPerso, finPerso]);
+  }, [periodeGraphique, debutPerso, finPerso, derniereSynchro]);
 
   useEffect(() => {
     const plage =
@@ -361,7 +531,7 @@ export default function TableauDeBord({
         ? { debut: `${debutClientsPerso}T00:00:00.000Z`, fin: `${finClientsPerso}T23:59:59.999Z` }
         : plageDerniersJours(Number(periodeClients));
     topClients(session.boutiqueId, plage.debut, plage.fin, 5).then(setMeilleursClients);
-  }, [periodeClients, debutClientsPerso, finClientsPerso]);
+  }, [periodeClients, debutClientsPerso, finClientsPerso, derniereSynchro]);
 
   const nombreVentesAnime = useCompteurAnime(synthese?.nombreVentes ?? null);
   const totalNetAnime = useCompteurAnime(synthese?.totalNet ?? null);
@@ -397,8 +567,16 @@ export default function TableauDeBord({
         <h2>Bonjour, {session.username}</h2>
         <span className="date-tableau-bord">{FORMATEUR_DATE_LONGUE.format(new Date())}</span>
       </div>
+      {premiereSynchroEnCours && (
+        <div className="message-avertissement bandeau-premiere-synchro" role="status">
+          ⟳ Synchronisation en cours : les chiffres de la boutique arrivent, ils vont se mettre à jour tout seuls.
+        </div>
+      )}
 
-      <div className="grille-tableau-bord">
+      {/* Deux groupes de cartes, chacun sur une ligne pleine (2026-12-13) :
+          avant, 7 cartes dans une grille de 5 laissaient 2 cartes seules en bas. */}
+      <h3 className="titre-groupe-stats">Aujourd'hui</h3>
+      <div className="grille-tableau-bord grille-tableau-bord--jour">
         <div className="carte-stat carte-stat--bleu">
           <span className="carte-stat-icone" aria-hidden="true">🧾</span>
           <span className="carte-stat-corps">
@@ -434,6 +612,26 @@ export default function TableauDeBord({
             </span>
           </div>
         )}
+        {peutVoirTresorerie && (
+          <button
+            type="button"
+            className="carte-stat carte-stat--sarcelle carte-stat--cliquable"
+            onClick={() => onNaviguer("tresorerie")}
+            title="Ventes et crédits payés en espèces aujourd'hui — voir la trésorerie"
+          >
+            <span className="carte-stat-icone" aria-hidden="true">💰</span>
+            <span className="carte-stat-corps">
+              <span className="carte-stat-label">Espèces encaissées</span>
+              <span className="carte-stat-valeur">{especesJour === null ? "" : `${formaterMontant(especesJour)} ${devise}`}</span>
+              <span className="carte-stat-detail">
+                {especesTousDepots ? "Tous les dépôts" : "Ventes + crédits"}
+              </span>
+            </span>
+          </button>
+        )}
+      </div>
+      <h3 className="titre-groupe-stats">À surveiller</h3>
+      <div className="grille-tableau-bord grille-tableau-bord--surveiller">
         <div className={`carte-stat carte-stat--ambre ${ruptures.length > 0 ? "carte-stat--alerte" : ""}`}>
           <span className="carte-stat-icone" aria-hidden="true">📦</span>
           <span className="carte-stat-corps">
@@ -560,24 +758,28 @@ export default function TableauDeBord({
             </button>
           </h3>
           <div className="zone-tableau-scroll">
-            <table className="tableau-catalogue carte-mobile">
+            <table className="tableau-catalogue carte-mobile tableau-bord-liste">
               <thead>
                 <tr>
-                  <th>N°</th>
+                  <th className="col-numero">N°</th>
                   <th>Désignation</th>
-                  <th>Dépôt</th>
-                  <th>Quantité</th>
-                  <th>Seuil</th>
+                  <th className="col-depot">Dépôt</th>
+                  <th className="col-nombre">Quantité</th>
+                  <th className="col-nombre">Seuil</th>
                 </tr>
               </thead>
               <tbody>
                 {ruptures.slice(0, 5).map((l, index) => (
                   <tr key={l.id} onClick={() => onNaviguer("stock:rupture")}>
-                    <td data-label="N°">{index + 1}</td>
-                    <td data-label="Désignation">{l.produitNom}</td>
-                    <td data-label="Dépôt">{l.depotNom}</td>
-                    <td data-label="Quantité">{l.quantite}</td>
-                    <td data-label="Seuil">{l.seuilAlerte}</td>
+                    <td data-label="N°" className="col-numero">{index + 1}</td>
+                    <td data-label="Désignation" title={l.produitNom}>{l.produitNom}</td>
+                    <td data-label="Dépôt" className="col-discrete" title={l.depotNom}>{l.depotNom}</td>
+                    <td data-label="Quantité" className="col-nombre">
+                      <span className={`pastille-quantite${Number(l.quantite) <= 0 ? " pastille-quantite--zero" : ""}`}>
+                        {l.quantite}
+                      </span>
+                    </td>
+                    <td data-label="Seuil" className="col-nombre col-discrete">{l.seuilAlerte}</td>
                   </tr>
                 ))}
                 {ruptures.length === 0 && (
@@ -599,9 +801,9 @@ export default function TableauDeBord({
               </tbody>
             </table>
           </div>
-          {ruptures.length > 5 && (
-            <p className="note-aide">{ruptures.length - 5} autre(s). Voir l'écran Stock pour la liste complète.</p>
-          )}
+          <button type="button" className="bouton-voir-plus" onClick={() => onNaviguer("stock:rupture")}>
+            Voir plus{ruptures.length > 5 ? ` (${ruptures.length - 5} autres)` : ""} →
+          </button>
         </div>
 
         <div className="detail-produit">
@@ -632,22 +834,22 @@ export default function TableauDeBord({
             </div>
           </div>
           <div className="zone-tableau-scroll">
-            <table className="tableau-catalogue carte-mobile">
+            <table className="tableau-catalogue carte-mobile tableau-bord-liste">
               <thead>
                 <tr>
-                  <th>N°</th>
+                  <th className="col-numero">N°</th>
                   <th>Client</th>
-                  <th>Ventes</th>
-                  <th>CA généré</th>
+                  <th className="col-nombre">Ventes</th>
+                  <th className="col-nombre col-large">CA généré</th>
                 </tr>
               </thead>
               <tbody>
                 {meilleursClients.map((c, index) => (
                   <tr key={c.clientId} onClick={() => onNaviguer("clients")}>
-                    <td data-label="N°">{index + 1}</td>
+                    <td data-label="N°" className="col-numero">{index + 1}</td>
                     <td data-label="Client">{c.clientNom}</td>
-                    <td data-label="Ventes">{c.nombreVentes}</td>
-                    <td data-label="CA généré">
+                    <td data-label="Ventes" className="col-nombre">{c.nombreVentes}</td>
+                    <td data-label="CA généré" className="col-nombre col-montant">
                       {formaterMontant(c.totalNet)} {devise}
                     </td>
                   </tr>
@@ -670,6 +872,9 @@ export default function TableauDeBord({
               </tbody>
             </table>
           </div>
+          <button type="button" className="bouton-voir-plus" onClick={() => onNaviguer("rapports:topClients")}>
+            Voir plus →
+          </button>
         </div>
       </div>
 
@@ -680,22 +885,22 @@ export default function TableauDeBord({
           </button>
         </h3>
         <div className="zone-tableau-scroll">
-          <table className="tableau-catalogue carte-mobile">
+          <table className="tableau-catalogue carte-mobile tableau-bord-liste">
             <thead>
               <tr>
-                <th>N°</th>
+                <th className="col-numero">N°</th>
                 <th>Client</th>
                 <th>Vente</th>
-                <th>Solde</th>
+                <th className="col-nombre col-large">Solde</th>
               </tr>
             </thead>
             <tbody>
               {creditsEnCours.slice(0, 5).map((c, index) => (
                 <tr key={c.id} onClick={() => onNaviguer("clients:credits")}>
-                  <td data-label="N°">{index + 1}</td>
+                  <td data-label="N°" className="col-numero">{index + 1}</td>
                   <td data-label="Client">{c.clientNom}</td>
-                  <td data-label="Vente">{c.venteNumero ?? ""}</td>
-                  <td data-label="Solde">
+                  <td data-label="Vente" className="col-discrete">{c.venteNumero ?? ""}</td>
+                  <td data-label="Solde" className="col-nombre col-montant col-montant--du">
                     {formaterMontant(c.solde)} {devise}
                   </td>
                 </tr>
@@ -718,9 +923,9 @@ export default function TableauDeBord({
             </tbody>
           </table>
         </div>
-        {creditsEnCours.length > 5 && (
-          <p className="note-aide">{creditsEnCours.length - 5} autre(s). Voir l'écran Clients & crédit.</p>
-        )}
+        <button type="button" className="bouton-voir-plus" onClick={() => onNaviguer("clients:credits")}>
+          Voir plus{creditsEnCours.length > 5 ? ` (${creditsEnCours.length - 5} autres)` : ""} →
+        </button>
       </div>
     </div>
   );

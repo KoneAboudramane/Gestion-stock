@@ -19,6 +19,7 @@ import * as notifications from "../services/notifications";
 import * as paiements from "../services/paiements";
 import * as rapports from "../services/rapports";
 import * as recettes from "../services/recettes";
+import * as reinitialisation from "../services/reinitialisation";
 import * as reseauCaisse from "../services/reseauCaisse";
 import * as reseauPrincipal from "../services/reseauPrincipal";
 import * as sauvegarde from "../services/sauvegarde";
@@ -554,7 +555,7 @@ export function enregistrerLesHandlers(): void {
     const options: Electron.OpenDialogOptions = {
       title: "Sauvegarde à restaurer",
       properties: ["openFile"],
-      filters: [{ name: "Sauvegarde Gestion Stock", extensions: ["gsbak"] }],
+      filters: [{ name: "Sauvegarde Nafa Boutik", extensions: ["gsbak"] }],
     };
     const resultat = fenetre ? await dialog.showOpenDialog(fenetre, options) : await dialog.showOpenDialog(options);
     return resultat.canceled ? null : resultat.filePaths[0];
@@ -1227,6 +1228,27 @@ export function enregistrerLesHandlers(): void {
   });
 
   ipcMain.handle("sync:enAttente", (_evt, boutiqueId: string) => sync.compterEnAttente(boutiqueId));
+
+  // Réinitialisation de la boutique (docs/plan_reinitialisation_boutique.md).
+  ipcMain.handle("reinitialisation:etat", (_evt, boutiqueId: string) =>
+    reinitialisation.etatReinitialisation(boutiqueId),
+  );
+  ipcMain.handle(
+    "reinitialisation:reinitialiser",
+    (_evt, session: auth.Session, niveau: reinitialisation.NiveauReinitialisation, motDePasse: string) =>
+      executerEnSecuriteAsync(async () => {
+        if (session.role !== "Patron") throw new Error("Seul le Patron peut réinitialiser la boutique.");
+        // Même vérification que l'écran de verrouillage : en ligne, ou sans internet sur ce poste.
+        const verifiee = await auth.connexion(session.username, motDePasse);
+        if (verifiee.boutiqueId !== session.boutiqueId) throw new Error("Mot de passe incorrect.");
+        return reinitialisation.reinitialiserLocalement({
+          boutiqueId: session.boutiqueId,
+          role: verifiee.role,
+          niveau,
+          estCaisse: reseauPrincipal.lireConfigReseau().role === "caisse",
+        });
+      }),
+  );
 
   ipcMain.handle("sync:etat", async () => {
     const { derniereSynchro } = sync.etatSynchro();

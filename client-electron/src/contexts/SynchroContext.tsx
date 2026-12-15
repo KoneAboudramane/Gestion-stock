@@ -37,6 +37,10 @@ const SynchroContext = createContext<ContexteSynchro>({
   verifierActivation: () => {},
 });
 
+/** Posé avant de recharger l'appli quand ce poste a suivi une réinitialisation de la boutique. */
+export const CLE_REINITIALISATION_SUIVIE = "gs_reinitialisation_suivie";
+const CLE_REINITIALISATION_VUE = "gs_reinitialisation_vue";
+
 export function SynchroProvider({
   session,
   onSessionMiseAJour,
@@ -67,6 +71,13 @@ export function SynchroProvider({
     try {
       const resultat = await api.sync.executer(sessionRef.current);
       if (!resultat.succes && !silencieux) setErreur(resultat.message);
+      if (resultat.succes && resultat.reinitialisation === "suivie") {
+        // Boutique réinitialisée par le Patron sur un autre appareil : ce poste vient de
+        // s'effacer et de tout recharger. On rouvre l'appli pour que plus aucun écran ne
+        // montre les anciennes données ; le message s'affiche au redémarrage.
+        sessionStorage.setItem(CLE_REINITIALISATION_SUIVIE, "1");
+        window.location.reload();
+      }
     } catch (e) {
       if (!silencieux) setErreur(e instanceof Error ? e.message : "Échec de la synchronisation.");
     } finally {
@@ -84,8 +95,18 @@ export function SynchroProvider({
     let minutes = 0;
     const intervalleSynchro = setInterval(async () => {
       minutes++;
-      const role = (await api.reseau.etat().catch(() => null))?.role ?? "seul";
-      if (role === "caisse") return;
+      const etatReseau = await api.reseau.etat().catch(() => null);
+      const role = etatReseau?.role ?? "seul";
+      if (role === "caisse") {
+        // Caisse qui vient de suivre une réinitialisation faite sur le poste principal.
+        const le = etatReseau?.caisse?.reinitialiseeLe;
+        if (le && sessionStorage.getItem(CLE_REINITIALISATION_VUE) !== le) {
+          sessionStorage.setItem(CLE_REINITIALISATION_VUE, le);
+          sessionStorage.setItem(CLE_REINITIALISATION_SUIVIE, "1");
+          window.location.reload();
+        }
+        return;
+      }
       if (role === "principal" || minutes % (INTERVALLE_SYNCHRO_AUTO_MS / INTERVALLE_SYNCHRO_POSTE_PRINCIPAL_MS) === 0) {
         synchroniser(true);
       }

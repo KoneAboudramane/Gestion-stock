@@ -197,6 +197,21 @@ export async function memoriserCompteVendeur(
   localStorage.setItem(CLE_IDENTIFIANTS, JSON.stringify(identifiants));
 }
 
+/**
+ * « Tout effacer » (réinitialisation de la boutique) : les employés sont supprimés,
+ * seuls les comptes Patron de la boutique restent utilisables sur cet appareil.
+ */
+export function desactiverComptesNonPatron(boutiqueId: string): void {
+  const identifiants = chargerIdentifiants();
+  let change = false;
+  for (const [username, entree] of Object.entries(identifiants)) {
+    if (entree.session?.boutiqueId !== boutiqueId || entree.session.role === "Patron" || entree.desactive) continue;
+    identifiants[username] = { ...entree, desactive: true };
+    change = true;
+  }
+  if (change) localStorage.setItem(CLE_IDENTIFIANTS, JSON.stringify(identifiants));
+}
+
 /** Compte supprimé ou désactivé : refusé sur cet appareil, et retiré des caisses à leur prochain échange. */
 export function desactiverCompteLocal(username: string): void {
   const identifiants = chargerIdentifiants();

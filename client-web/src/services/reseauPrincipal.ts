@@ -4,6 +4,19 @@ import { exporterComptesLocaux } from "../api/authHorsLigne";
 import { ouvrirBaseDeDonnees } from "../db";
 import { estAppliMobile } from "../lib/appliAndroid";
 import { compterEnAttente, etatSynchro, extraireDepuis, recevoirChangements, type Changement } from "../sync";
+import { generationLocale } from "./reinitialisation";
+
+/** Même refus que le serveur en ligne (synchronisation/views.py::_refus_generation). */
+async function refusGeneration(boutiqueId: string) {
+  return {
+    statut: 409,
+    corps: {
+      code: "boutique_reinitialisee",
+      generation: await generationLocale(boutiqueId),
+      detail: "La boutique a été réinitialisée par le Patron : cet appareil doit s'effacer et tout recharger.",
+    },
+  };
+}
 import {
   MESSAGE_RESEAU_NON_ACTIVE,
   PORT_RESEAU,
@@ -170,12 +183,20 @@ export async function traiterRequete(requete: RequeteRecue): Promise<ReponseServ
     if (!appareil) return { statut: 401, corps: { detail: "Appareil non branché à ce poste principal." } };
 
     if (methode === "POST" && url.pathname === "/sync/push/") {
-      const corps = lireCorps(requete) as { changements?: Changement[] };
+      const corps = lireCorps(requete) as { changements?: Changement[]; generation?: number };
+      // Boutique réinitialisée par le Patron : une caisse en retard ne renvoie rien, elle
+      // s'efface et recharge tout (même règle que le serveur en ligne).
+      if (Number(corps.generation ?? 0) !== (await generationLocale(config.boutiqueId))) {
+        return await refusGeneration(config.boutiqueId);
+      }
       const resultats = await recevoirChangements(corps.changements ?? []);
       if (resultats.length > 0) prevenir();
       return { statut: 200, corps: { resultats } };
     }
     if (methode === "GET" && url.pathname === "/sync/pull/") {
+      if (Number(url.searchParams.get("generation") ?? 0) !== (await generationLocale(config.boutiqueId))) {
+        return await refusGeneration(config.boutiqueId);
+      }
       return { statut: 200, corps: await extraireDepuis(url.searchParams.get("depuis")) };
     }
     if (methode === "GET" && url.pathname === "/reseau/comptes/") {

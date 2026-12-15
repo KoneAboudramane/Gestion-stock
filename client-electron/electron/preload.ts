@@ -527,6 +527,11 @@ contextBridge.exposeInMainWorld("api", {
     etat: () => ipcRenderer.invoke("sync:etat"),
     enAttente: (boutiqueId: string) => ipcRenderer.invoke("sync:enAttente", boutiqueId),
   },
+  reinitialisation: {
+    etat: (boutiqueId: string) => ipcRenderer.invoke("reinitialisation:etat", boutiqueId),
+    reinitialiser: (session: unknown, niveau: string, motDePasse: string) =>
+      ipcRenderer.invoke("reinitialisation:reinitialiser", session, niveau, motDePasse),
+  },
   systeme: {
     /** Clic sur le popup système d'alerte de rupture : demande d'aller sur la page Notifications. */
     onNaviguerNotifications: (callback: () => void) => {

@@ -11,6 +11,7 @@ import { sauvegarder } from "../db/index";
 import { exporterComptesLocaux } from "./auth";
 import { compterEnAttente, etatSynchro, extraireDepuis, recevoirChangements, type Changement } from "./sync";
 import { droitsOptionsBoutique } from "./abonnement";
+import { generationLocale } from "./reinitialisation";
 
 /**
  * Poste principal de la boutique (docs/plan_reseau_local.md, lot 2) : un petit
@@ -166,6 +167,15 @@ export function nouveauCodeAppairage(): { valeur: string; expire: string } {
 
 // --- Réponses HTTP ---
 
+/** Même refus que le serveur en ligne (synchronisation/views.py::_refus_generation). */
+function refuserGeneration(reponse: http.ServerResponse, boutiqueId: string): void {
+  repondre(reponse, 409, {
+    code: "boutique_reinitialisee",
+    generation: generationLocale(boutiqueId),
+    detail: "La boutique a été réinitialisée par le Patron : cet appareil doit s'effacer et tout recharger.",
+  });
+}
+
 function repondre(reponse: http.ServerResponse, statut: number, corps: unknown): void {
   const json = JSON.stringify(corps);
   reponse.writeHead(statut, { "Content-Type": "application/json; charset=utf-8", "Content-Length": Buffer.byteLength(json) });
@@ -275,12 +285,20 @@ export async function traiterRequete(requete: http.IncomingMessage, reponse: htt
     if (!appareil) return repondre(reponse, 401, { detail: "Appareil non branché à ce poste principal." });
 
     if (requete.method === "POST" && url.pathname === "/sync/push/") {
-      const corps = (await lireCorps(requete)) as { changements?: Changement[] };
+      const corps = (await lireCorps(requete)) as { changements?: Changement[]; generation?: number };
+      // Boutique réinitialisée par le Patron (docs/plan_reinitialisation_boutique.md) : une caisse
+      // en retard ne doit rien renvoyer ; elle s'efface et recharge tout (même règle que le serveur).
+      if (Number(corps.generation ?? 0) !== generationLocale(config.boutiqueId)) {
+        return refuserGeneration(reponse, config.boutiqueId);
+      }
       const resultats = recevoirChangements(corps.changements ?? []);
       sauvegarder();
       return repondre(reponse, 200, { resultats });
     }
     if (requete.method === "GET" && url.pathname === "/sync/pull/") {
+      if (Number(url.searchParams.get("generation") ?? 0) !== generationLocale(config.boutiqueId)) {
+        return refuserGeneration(reponse, config.boutiqueId);
+      }
       return repondre(reponse, 200, extraireDepuis(config.boutiqueId, url.searchParams.get("depuis")));
     }
     if (requete.method === "GET" && url.pathname === "/reseau/comptes/") {
@@ -501,6 +519,8 @@ export interface EtatCaisse {
   enAttente: number;
   /** Internet vu du poste principal (dernier cycle réussi). */
   internetPrincipal: { derniereSynchro: string | null; enAttente: number } | null;
+  /** Dernière fois que cette caisse a suivi une réinitialisation de la boutique (l'écran se recharge). */
+  reinitialiseeLe: string | null;
 }
 
 export interface EtatReseau {

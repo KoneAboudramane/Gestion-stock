@@ -26,9 +26,11 @@ import Ventes from "./Ventes";
 import { CLE_PARAMETRE_FABRICATION_PROPRE } from "../hooks/useFabricationPropre";
 import { zoneAccessible } from "../lib/acces";
 import BandeauAbonnement from "../components/BandeauAbonnement";
+import { BandeauReinitialisation } from "../components/Reinitialisation";
 import IndicateurSynchro from "../components/IndicateurSynchro";
 import { BandeauSauvegarde, ModaleEtatSauvegarde } from "../components/EtatSauvegarde";
 import ModaleAbonnement from "../components/ModaleAbonnement";
+import logoNafaBoutik from "../assets/logo-nafa-boutik.svg";
 
 const ZONES = [
   { cle: "tableauDeBord", label: "Tableau de bord", icone: "📊", disponible: true },
@@ -228,12 +230,10 @@ export default function Shell({
             {logo ? (
               <img src={logo} alt="" className="logo-boutique-entete" />
             ) : (
-              <span className="logo-boutique-entete logo-boutique-nav-vide">
-                {nomBoutique.charAt(0).toUpperCase()}
-              </span>
+              <img src={logoNafaBoutik} alt="Nafa Boutik" className="logo-boutique-entete logo-nafa-defaut" />
             )}
             <span className="texte-logo">
-              Gestion Stock
+              Nafa Boutik
               {version && <span className="version-app">v{version.replace(/\.0$/, "")}</span>}
             </span>
           </button>
@@ -277,7 +277,10 @@ export default function Shell({
             <h1 className="titre-page">{TITRES_PAGE[zone]}</h1>
             <div className="entete-infos-boutique">
               <strong>{nomBoutique}</strong>
-              <span className="sous-info"> · {session.username} ({session.role})</span>
+              <span className="sous-info">
+              {" "}
+              · {session.username} <span className="badge-role-entete">{session.role}</span>
+            </span>
             </div>
           </div>
           <div className="entete-droite">
@@ -300,6 +303,7 @@ export default function Shell({
         <main className="zone-contenu">
           <BandeauAbonnement session={session} onVoirAbonnement={() => setAbonnementOuvert(true)} />
           <BandeauSauvegarde session={session} onVoir={() => setSauvegardeOuverte(true)} />
+          <BandeauReinitialisation session={session} />
           {sauvegardeOuverte && <ModaleEtatSauvegarde onFermer={() => setSauvegardeOuverte(false)} />}
           {abonnementOuvert && <ModaleAbonnement session={session} onFermer={() => setAbonnementOuvert(false)} />}
           {zoneAffichee === "interdite" && (

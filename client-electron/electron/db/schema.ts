@@ -630,4 +630,17 @@ CREATE TABLE IF NOT EXISTS messages (
   date_envoi TEXT,
   ${SUIVI_SYNC}
 );
+
+-- Réinitialisation de la boutique (docs/plan_reinitialisation_boutique.md) :
+-- génération des données de ce poste et réinitialisation faite hors ligne,
+-- pas encore transmise au serveur. Hors registre de synchro. Dans la base (et
+-- donc dans les sauvegardes) pour que génération et données restent ensemble.
+CREATE TABLE IF NOT EXISTS reinitialisation_boutique (
+  boutique_id TEXT PRIMARY KEY,
+  generation INTEGER NOT NULL DEFAULT 0,
+  attente_generation INTEGER,
+  attente_niveau TEXT,
+  attente_date TEXT,
+  attente_depot TEXT
+);
 `;

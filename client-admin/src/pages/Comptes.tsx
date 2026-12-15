@@ -206,7 +206,7 @@ function Reinitialiser({
   }
 
   if (fait) {
-    const texte = `Vos accès Gestion Stock${compte.boutique ? ` (${compte.boutique.nom})` : ""} :\nIdentifiant : ${compte.username}\nMot de passe${fait.provisoire ? " provisoire" : ""} : ${fait.motDePasse}${fait.provisoire ? "\nVous choisirez votre propre mot de passe à la connexion." : ""}`;
+    const texte = `Vos accès Nafa Boutik${compte.boutique ? ` (${compte.boutique.nom})` : ""} :\nIdentifiant : ${compte.username}\nMot de passe${fait.provisoire ? " provisoire" : ""} : ${fait.motDePasse}${fait.provisoire ? "\nVous choisirez votre propre mot de passe à la connexion." : ""}`;
     return (
       <>
         <div className="carte-etat-serveur carte-etat-serveur--marche">

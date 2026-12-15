@@ -47,7 +47,7 @@ def verifier_code(secret, code, dernier_pas=0, maintenant=None):
     return None
 
 
-def uri_configuration(secret, identifiant, emetteur="Gestion Stock Admin"):
+def uri_configuration(secret, identifiant, emetteur="Nafa Boutik Admin"):
     """Lien otpauth:// à afficher en QR code dans l'appli d'authentification."""
     libelle = quote(f"{emetteur}:{identifiant}")
     return f"otpauth://totp/{libelle}?secret={secret}&issuer={quote(emetteur)}&digits={CHIFFRES}&period={PERIODE}"

@@ -60,6 +60,7 @@ import {
   supprimerDepot,
   type DepotResume,
 } from "../services/stock";
+import { definirEcranVeille, ecranVeilleActif } from "../lib/ecranVeille";
 import { appliquerTheme, themeActuel, type Theme } from "../lib/theme";
 import { useDevise } from "../contexts/DeviseContext";
 import { formaterMontant } from "../lib/formatage";
@@ -71,6 +72,7 @@ import { CLE_PARAMETRE_FABRICATION_PROPRE } from "../hooks/useFabricationPropre"
 import { fabricationPropreActive } from "../services/stock";
 import ModaleAbonnement from "../components/ModaleAbonnement";
 import ModaleAppliMobile from "../components/ModaleAppliMobile";
+import { ModaleReinitialisation } from "../components/Reinitialisation";
 import ModaleReseauBoutique from "../components/ModaleReseauBoutique";
 import { ModaleEtatSauvegarde } from "../components/EtatSauvegarde";
 import { etatSauvegarde } from "../services/sauvegarde";
@@ -174,6 +176,8 @@ const SECTIONS = [
   { cle: "appli", label: "Appli mobile", icone: "📱" },
   { cle: "reseau", label: "Réseau de la boutique", icone: "📶" },
   { cle: "sauvegarde", label: "Sauvegarde", icone: "💾" },
+  // Réservée au Patron (filtrée plus bas) : docs/plan_reinitialisation_boutique.md.
+  { cle: "reinitialisation", label: "Réinitialiser la boutique", icone: "♻️" },
 ] as const;
 
 type Section = (typeof SECTIONS)[number]["cle"];
@@ -1434,6 +1438,7 @@ const OPTIONS_DELAI_VERROUILLAGE = [
 
 function OngletParametresGeneral({ session }: { session: Session }) {
   const [theme, setTheme] = useState<Theme>(() => themeActuel());
+  const [ecranVeille, setEcranVeille] = useState(() => ecranVeilleActif());
   const peutGerer = !!session.permissions.gerer_utilisateurs_reglages;
   const delaiVerrouillage = useDelaiVerrouillage();
   const rafraichirDelaiVerrouillage = useRafraichirDelaiVerrouillage();
@@ -1452,6 +1457,12 @@ function OngletParametresGeneral({ session }: { session: Session }) {
     signalerEnregistre();
     appliquerTheme(nouveauTheme);
     setTheme(nouveauTheme);
+  }
+
+  function changerEcranVeille(actif: boolean) {
+    definirEcranVeille(actif);
+    setEcranVeille(actif);
+    signalerEnregistre();
   }
 
   async function changerDelaiVerrouillage(valeur: string) {
@@ -1529,6 +1540,19 @@ function OngletParametresGeneral({ session }: { session: Session }) {
           </div>
         </div>
       )}
+      <div className="bloc-apparence">
+        <h3>Écran de veille</h3>
+        <label className="option-fabrication-propre">
+          <input type="checkbox" checked={ecranVeille} onChange={(e) => changerEcranVeille(e.target.checked)} />
+          <span>
+            Afficher un écran de veille quand l'application est verrouillée
+            <span className="note-aide">
+              Logo et nom de la boutique, heure et date. Un clic ou une touche affiche le mot de passe. Réglage
+              propre à cet appareil.
+            </span>
+          </span>
+        </label>
+      </div>
       <div className="bloc-apparence">
         <h3>Thème</h3>
         <div className="groupe-theme">
@@ -2682,7 +2706,7 @@ export default function Reglages({ session }: { session: Session }) {
         />
       ))}
       <div className="grille-documents-comptables">
-        {SECTIONS.map((s) => {
+        {SECTIONS.filter((s) => s.cle !== "reinitialisation" || session.role === "Patron").map((s) => {
           const raison = raisonDesactivee(s.cle);
           if (raison) {
             return (
@@ -2728,6 +2752,9 @@ export default function Reglages({ session }: { session: Session }) {
       )}
       {sectionOuverte === "reseau" && <ModaleReseauBoutique session={session} onFermer={() => setSectionOuverte(null)} />}
       {sectionOuverte === "sauvegarde" && <ModaleEtatSauvegarde onFermer={() => setSectionOuverte(null)} />}
+      {sectionOuverte === "reinitialisation" && session.role === "Patron" && (
+        <ModaleReinitialisation session={session} onFermer={() => setSectionOuverte(null)} />
+      )}
     </div>
   );
 }

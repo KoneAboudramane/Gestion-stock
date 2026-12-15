@@ -140,7 +140,7 @@ export default function CreerBoutique() {
 
   if (creee) {
     const c = creee.champs;
-    const texte = `Votre boutique « ${creee.boutique.nom} » est prête sur Gestion Stock.\nIdentifiant : ${c.username.trim()}\nMot de passe${c.doit_changer_mot_de_passe ? " provisoire" : ""} : ${c.password}${c.doit_changer_mot_de_passe ? "\nVous choisirez votre propre mot de passe à la première connexion." : ""}\nAbonnement : essai gratuit ${LIBELLES_FORMULE[c.formule]} jusqu'au ${date(creee.boutique.date_expiration_abonnement)}`;
+    const texte = `Votre boutique « ${creee.boutique.nom} » est prête sur Nafa Boutik.\nIdentifiant : ${c.username.trim()}\nMot de passe${c.doit_changer_mot_de_passe ? " provisoire" : ""} : ${c.password}${c.doit_changer_mot_de_passe ? "\nVous choisirez votre propre mot de passe à la première connexion." : ""}\nAbonnement : essai gratuit ${LIBELLES_FORMULE[c.formule]} jusqu'au ${date(creee.boutique.date_expiration_abonnement)}`;
     return (
       <div className="ecran-admin-commun pile">
         <div className="carte-etat-serveur carte-etat-serveur--marche">

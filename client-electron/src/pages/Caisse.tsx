@@ -5,7 +5,13 @@ import { api } from "../api/client";
 import type { ClientBoutique, OperateurMobileMoney, Reservation, Session, VarianteCatalogue, VenteCreee } from "../api/client";
 import ChampMontant from "../components/ChampMontant";
 import { CellulePhoto, Vignette } from "../components/ChoixPhoto";
-import VenteApresCoupure, { dateVenteIso, erreurDateVente } from "../components/VenteApresCoupure";
+import {
+  ChampDateVente,
+  dateVenteIso,
+  erreurDateVente,
+  estDateDifferee,
+  libelleDateVente,
+} from "../components/VenteApresCoupure";
 import FactureVente from "../components/FactureVente";
 import ModaleConfirmation from "../components/ModaleConfirmation";
 import { useDevise } from "../contexts/DeviseContext";
@@ -65,8 +71,9 @@ export default function Caisse({ session }: { session: Session }) {
   const peutModifierPrix = !!session.permissions.modifier_prix;
   // Vente faite pendant une coupure de courant, saisie après coup (le patron l'a toujours).
   const peutSaisirApresCoupure = session.role === "Patron" || !!session.permissions.saisir_vente_differee;
-  const [venteApresCoupure, setVenteApresCoupure] = useState(false);
+  // Date réelle choisie dans « 📅 Aujourd'hui » (vide = vente du moment) ; remise à vide après chaque vente.
   const [dateVenteApresCoupure, setDateVenteApresCoupure] = useState("");
+  const dateVenteChoisie = peutSaisirApresCoupure && estDateDifferee(dateVenteApresCoupure);
   const devise = useDevise();
 
   const [terme, setTerme] = useState("");
@@ -579,7 +586,7 @@ export default function Caisse({ session }: { session: Session }) {
       setErreur("Choisissez un opérateur Mobile Money.");
       return;
     }
-    const avecDateReelle = peutSaisirApresCoupure && venteApresCoupure;
+    const avecDateReelle = dateVenteChoisie;
     if (avecDateReelle) {
       const erreurDate = erreurDateVente(dateVenteApresCoupure);
       if (erreurDate) {
@@ -639,6 +646,7 @@ export default function Caisse({ session }: { session: Session }) {
         setTypeRemiseGlobale("montant");
         setClientId("");
         setClientTerme("");
+        setDateVenteApresCoupure("");
       } else {
         setErreur(resultat.message);
       }
@@ -700,6 +708,7 @@ export default function Caisse({ session }: { session: Session }) {
     setTypeRemiseGlobale("montant");
     setClientId("");
     setClientTerme("");
+    setDateVenteApresCoupure("");
   }
 
   if (ticket) {
@@ -784,15 +793,20 @@ export default function Caisse({ session }: { session: Session }) {
             >
               Annuler la vente
             </button>
-            <button
-              type="button"
-              className="bouton-mettre-en-commande"
-              disabled={enCours}
-              title="Enregistrer une commande client, à livrer plus tard (le stock ne bouge pas). Le panier en cours la pré-remplit."
-              onClick={ouvrirMiseEnCommande}
-            >
-              📋 Passer commande
-            </button>
+            <div className="actions-bas-article-ligne">
+              <button
+                type="button"
+                className="bouton-mettre-en-commande"
+                disabled={enCours}
+                title="Enregistrer une commande client, à livrer plus tard (le stock ne bouge pas). Le panier en cours la pré-remplit."
+                onClick={ouvrirMiseEnCommande}
+              >
+                📋 Passer commande
+              </button>
+              {peutSaisirApresCoupure && (
+                <ChampDateVente valeur={dateVenteApresCoupure} onValeur={setDateVenteApresCoupure} disabled={enCours} />
+              )}
+            </div>
           </div>
         </div>
 
@@ -883,14 +897,6 @@ export default function Caisse({ session }: { session: Session }) {
               </span>
             </div>
           </div>
-          {peutSaisirApresCoupure && (
-            <VenteApresCoupure
-              active={venteApresCoupure}
-              valeur={dateVenteApresCoupure}
-              onActive={setVenteApresCoupure}
-              onValeur={setDateVenteApresCoupure}
-            />
-          )}
           <div className="zone-erreur-vente">
             {infoCaisse && <div className="message-succes">{infoCaisse}</div>}
             {erreur && <div className="message-erreur">{erreur}</div>}
@@ -902,12 +908,16 @@ export default function Caisse({ session }: { session: Session }) {
           </div>
           <div className="boutons-validation">
             <button
-              className="bouton-valider"
+              className={`bouton-valider${dateVenteChoisie ? " bouton-valider--date-choisie" : ""}`}
               disabled={enCours || creditSansClient}
               title={creditSansClient ? "Choisissez un client pour une vente à crédit." : undefined}
               onClick={validerVente}
             >
-              {enCours ? "Confirmation…" : "Confirmer la vente"}
+              {enCours
+                ? "Confirmation…"
+                : dateVenteChoisie
+                  ? `Confirmer la vente du ${libelleDateVente(dateVenteApresCoupure)}`
+                  : "Confirmer la vente"}
             </button>
           </div>
         </div>

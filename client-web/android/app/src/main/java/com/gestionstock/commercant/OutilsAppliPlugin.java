@@ -119,7 +119,7 @@ public class OutilsAppliPlugin extends Plugin {
     /**
      * Poste principal sur téléphone : l'économie de batterie de certaines marques coupe l'appli
      * malgré la notification. Dit si l'appli en est exemptée, et ouvre la liste des réglages
-     * (l'utilisateur choisit « Sans restriction » pour Gestion Stock).
+     * (l'utilisateur choisit « Sans restriction » pour Nafa Boutik).
      */
     @PluginMethod
     public void etatBatterie(PluginCall call) {

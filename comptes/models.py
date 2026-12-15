@@ -85,6 +85,13 @@ class Boutique(ModeleBase):
     option_reseau_suit = models.BooleanField(default=False)
     option_mobile_fin = models.DateTimeField(null=True, blank=True)
     option_mobile_suit = models.BooleanField(default=False)
+    # Réinitialisation de la boutique (docs/plan_reinitialisation_boutique.md) :
+    # chaque réinitialisation augmente la génération ; un appareil qui synchronise
+    # avec une autre génération est refusé (409) et doit s'effacer puis tout recharger.
+    # Protégés de la synchro générique : seul sync/reinitialiser/ les change.
+    generation_donnees = models.PositiveIntegerField(default=0)
+    date_reinitialisation = models.DateTimeField(null=True, blank=True)
+    reinitialisation_appareil = models.CharField(max_length=100, blank=True, default="")
 
     def __str__(self):
         return self.nom

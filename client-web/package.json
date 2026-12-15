@@ -1,7 +1,7 @@
 {
   "name": "client-web",
   "private": true,
-  "version": "2.1.0",
+  "version": "3.0.0",
   "description": "Portail web (consultation à distance) de gestion_stock — complément au client Electron hors-ligne",
   "type": "module",
   "scripts": {
