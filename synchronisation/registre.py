@@ -47,6 +47,7 @@ REGISTRE = [
                 "option_en_ligne_fin", "option_en_ligne_suit", "option_en_ligne_offerte",
                 "option_reseau_fin", "option_reseau_suit", "option_mobile_fin", "option_mobile_suit",
                 "generation_donnees", "date_reinitialisation", "reinitialisation_appareil",
+                "pays",
             }
         ),
     ),

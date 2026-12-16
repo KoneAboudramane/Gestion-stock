@@ -71,6 +71,7 @@ import { compterEnAttente } from "../sync";
 import { CLE_PARAMETRE_FABRICATION_PROPRE } from "../hooks/useFabricationPropre";
 import { fabricationPropreActive } from "../services/stock";
 import ModaleAbonnement from "../components/ModaleAbonnement";
+import { CLE_PARAMETRE_MAJ_VISIBLE_TOUS, ModaleMisesAJour, useMiseAJour, useVoitMisesAJour } from "../components/MisesAJour";
 import ModaleAppliMobile from "../components/ModaleAppliMobile";
 import { ModaleReinitialisation } from "../components/Reinitialisation";
 import ModaleReseauBoutique from "../components/ModaleReseauBoutique";
@@ -170,12 +171,16 @@ const LIBELLES_FORMAT_TICKET: Record<string, string> = {
 
 const SECTIONS = [
   { cle: "profil", label: "Informations boutique", icone: "🏪" },
+  // Patron ou rôle trésorerie (qui peut payer) : filtrée plus bas.
+  { cle: "abonnement", label: "Abonnement", icone: "⭐" },
   { cle: "utilisateurs", label: "Utilisateurs & rôles", icone: "👥" },
   { cle: "parametres", label: "Paramètres", icone: "⚙️" },
   { cle: "synchronisation", label: "Synchronisation", icone: "🔄" },
   { cle: "appli", label: "Appli mobile", icone: "📱" },
   { cle: "reseau", label: "Réseau de la boutique", icone: "📶" },
   { cle: "sauvegarde", label: "Sauvegarde", icone: "💾" },
+  // Appli installée seulement (bureau, Android) ; Patron, ou tous si « Montrer à tous » : filtrée plus bas.
+  { cle: "misesajour", label: "Mises à jour", icone: "⬆️" },
   // Réservée au Patron (filtrée plus bas) : docs/plan_reinitialisation_boutique.md.
   { cle: "reinitialisation", label: "Réinitialiser la boutique", icone: "♻️" },
 ] as const;
@@ -362,114 +367,196 @@ function OngletProfilBoutique({ session, onFermer }: { session: Session; onFerme
             </button>
           </div>
         </div>
-        <div className="modale-corps">
+        <div className="modale-corps corps-infos-boutique">
           {message && <div className="message-succes">{message}</div>}
-          <div className="entete-profil-boutique">
-            {logo ? (
-              <img src={logo} alt="Logo de la boutique" className="apercu-logo-boutique" />
-            ) : (
-              <div className="apercu-logo-boutique apercu-logo-vide">{boutique.nom.charAt(0).toUpperCase()}</div>
-            )}
-            <div>
+          <section className="bandeau-infos-boutique">
+            <div className="cadre-logo-boutique">
+              {logo ? (
+                <img src={logo} alt={`Logo de ${boutique.nom}`} />
+              ) : (
+                <div className="logo-boutique-absent">
+                  <span className="initiale-logo-boutique">{boutique.nom.charAt(0).toUpperCase()}</span>
+                  <span>Aucun logo</span>
+                </div>
+              )}
+            </div>
+            <div className="identite-infos-boutique">
               <h2>{boutique.nom}</h2>
-              <span className="sous-info">
-                {[boutique.adresse, boutique.telephone].filter(Boolean).join(" · ") || "Coordonnées à compléter"}
-              </span>
-            </div>
-          </div>
-          <div className="tuiles-fiche">
-            <div className="tuile-fiche">
-              <span className="sous-info">🏷️ Articles</span>
-              <strong>{chiffres ? chiffres.articles : "…"}</strong>
-            </div>
-            <div className="tuile-fiche">
-              <span className="sous-info">👥 Clients</span>
-              <strong>{chiffres ? chiffres.clients : "…"}</strong>
-            </div>
-            <div className="tuile-fiche">
-              <span className="sous-info">🏬 Dépôts</span>
-              <strong>{depots.length}</strong>
-            </div>
-            <div className="tuile-fiche">
-              <span className="sous-info">🧑‍💼 Utilisateurs</span>
-              <strong title={chiffres?.utilisateurs === null ? "Connexion internet nécessaire" : undefined}>
-                {chiffres ? (chiffres.utilisateurs ?? "—") : "…"}
-              </strong>
-            </div>
-          </div>
-          <div className="cartes-profil">
-            <section className="carte-profil">
-              <h4>📇 Coordonnées</h4>
-              <dl>
-                <dt>Nom</dt>
-                <dd>{boutique.nom || "—"}</dd>
-                <dt>Adresse</dt>
-                <dd>{boutique.adresse || "—"}</dd>
-                <dt>Téléphone</dt>
-                <dd>{boutique.telephone || "—"}</dd>
-                <dt>Email</dt>
-                <dd>{boutique.email || "—"}</dd>
-              </dl>
-            </section>
-            <section className="carte-profil">
-              <h4>🧾 Vente</h4>
-              <dl>
-                <dt>Devise</dt>
-                <dd>{boutique.devise || "—"}</dd>
-                <dt>TVA</dt>
-                <dd>{tauxTva ? `${tauxTva} %` : "Non assujetti"}</dd>
-                <dt>Ticket</dt>
-                <dd>{LIBELLES_FORMAT_TICKET[formatTicket] ?? formatTicket}</dd>
-              </dl>
-            </section>
-            <section className="carte-profil">
-              <h4>⭐ Abonnement</h4>
-              <dl>
-                <dt>Formule</dt>
-                <dd>
-                  {boutique.formule === "pro" ? "Pro" : "Essentiel"}
-                  {boutique.essaiFin && ` — essai gratuit jusqu'au ${new Date(boutique.essaiFin).toLocaleDateString("fr-FR")}`}
-                </dd>
-                <dt>Échéance</dt>
-                <dd
-                  className={
-                    joursRestants === null ? undefined : joursRestants < 0 ? "texte-erreur" : joursRestants <= 15 ? "texte-avertissement" : undefined
-                  }
-                >
-                  {boutique.dateExpirationAbonnement
-                    ? `${new Date(boutique.dateExpirationAbonnement).toLocaleDateString("fr-FR")}${
-                        joursRestants !== null && joursRestants < 0
-                          ? " (expiré)"
-                          : joursRestants !== null && joursRestants <= 15
-                            ? ` (dans ${joursRestants} j)`
-                            : ""
-                      }`
-                    : "Sans limite"}
-                </dd>
-              </dl>
-              {session.permissions.gerer_utilisateurs_reglages && (
-                <button type="button" className="lien" onClick={() => setAbonnementOuvert(true)}>
-                  Renouveler et historique →
+              <p>
+                {[boutique.adresse, boutique.telephone, boutique.email].filter(Boolean).join(" · ") ||
+                  "Coordonnées à compléter"}
+              </p>
+              <div className="pastilles-infos-boutique">
+                <span className="statut-sobre statut-sobre--essai">
+                  Formule {boutique.formule === "pro" ? "Pro" : "Essentiel"}
+                </span>
+                {joursRestants !== null && joursRestants < 0 ? (
+                  <span className="statut-sobre statut-sobre--rejetee">Abonnement expiré</span>
+                ) : joursRestants !== null && joursRestants <= 15 ? (
+                  <span className="statut-sobre statut-sobre--en_attente">Abonnement : {joursRestants} j restants</span>
+                ) : (
+                  <span className="statut-sobre statut-sobre--validee">Abonnement actif</span>
+                )}
+                <span className="statut-sobre">Devise {boutique.devise || "—"}</span>
+              </div>
+              {peutGerer && (
+                <button type="button" className="bouton-fiche bouton-logo-boutique" onClick={() => setModeEdition(true)}>
+                  {logo ? "Changer le logo" : "Ajouter un logo"}
                 </button>
               )}
-              {abonnementOuvert && <ModaleAbonnement session={session} onFermer={() => setAbonnementOuvert(false)} />}
-            </section>
+            </div>
+          </section>
+          <dl className="statut-activation statut-quatre">
+            <div>
+              <dt>Articles</dt>
+              <dd>{chiffres ? chiffres.articles : "…"}</dd>
+            </div>
+            <div>
+              <dt>Clients</dt>
+              <dd>{chiffres ? chiffres.clients : "…"}</dd>
+            </div>
+            <div>
+              <dt>Dépôts</dt>
+              <dd>{depots.length}</dd>
+            </div>
+            <div>
+              <dt>Utilisateurs</dt>
+              <dd title={chiffres?.utilisateurs === null ? "Connexion internet nécessaire" : undefined}>
+                {chiffres ? (chiffres.utilisateurs ?? "—") : "…"}
+              </dd>
+            </div>
+          </dl>
+          <div className="grille-fiches-boutique">
+            <table className="fiche-boutique">
+              <thead>
+                <tr>
+                  <th colSpan={2}>Coordonnées</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Nom</th>
+                  <td>{boutique.nom || "—"}</td>
+                </tr>
+                <tr>
+                  <th scope="row">Adresse</th>
+                  <td>{boutique.adresse || "—"}</td>
+                </tr>
+                <tr>
+                  <th scope="row">Téléphone</th>
+                  <td>{boutique.telephone || "—"}</td>
+                </tr>
+                <tr>
+                  <th scope="row">Email</th>
+                  <td>{boutique.email || "—"}</td>
+                </tr>
+              </tbody>
+            </table>
+            <table className="fiche-boutique">
+              <thead>
+                <tr>
+                  <th colSpan={2}>Vente</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Devise</th>
+                  <td>{boutique.devise || "—"}</td>
+                </tr>
+                <tr>
+                  <th scope="row">TVA</th>
+                  <td>{tauxTva ? `${tauxTva} %` : "Non assujetti"}</td>
+                </tr>
+                <tr>
+                  <th scope="row">Ticket</th>
+                  <td>{LIBELLES_FORMAT_TICKET[formatTicket] ?? formatTicket}</td>
+                </tr>
+              </tbody>
+            </table>
+            <table className="fiche-boutique">
+              <thead>
+                <tr>
+                  <th colSpan={2}>
+                    <span className="titre-fiche-avec-action">
+                      Abonnement
+                      {session.permissions.gerer_utilisateurs_reglages && (
+                        <button type="button" className="bouton-fiche" onClick={() => setAbonnementOuvert(true)}>
+                          Gérer l'abonnement →
+                        </button>
+                      )}
+                    </span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Formule</th>
+                  <td>
+                    <strong>{boutique.formule === "pro" ? "Pro" : "Essentiel"}</strong>
+                    {boutique.essaiFin && (
+                      <span className="statut-sobre statut-sobre--essai marge-statut">
+                        Essai jusqu'au {new Date(boutique.essaiFin).toLocaleDateString("fr-FR")}
+                      </span>
+                    )}
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">Échéance</th>
+                  <td>
+                    {boutique.dateExpirationAbonnement
+                      ? new Date(boutique.dateExpirationAbonnement).toLocaleDateString("fr-FR")
+                      : "Sans limite"}
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row">État</th>
+                  <td>
+                    {joursRestants === null ? (
+                      <span className="statut-sobre statut-sobre--validee">Actif</span>
+                    ) : joursRestants < 0 ? (
+                      <span className="statut-sobre statut-sobre--rejetee">Expiré</span>
+                    ) : joursRestants <= 15 ? (
+                      <span className="statut-sobre statut-sobre--en_attente">
+                        Se termine dans {joursRestants} jour{joursRestants > 1 ? "s" : ""}
+                      </span>
+                    ) : (
+                      <span className="statut-sobre statut-sobre--validee">Actif · {joursRestants} jours restants</span>
+                    )}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            {abonnementOuvert && <ModaleAbonnement session={session} onFermer={() => setAbonnementOuvert(false)} />}
             {moi && (
-              <section className="carte-profil">
-                <h4>👤 Mon compte</h4>
-                <dl>
-                  <dt>Utilisateur</dt>
-                  <dd>{moi.username}</dd>
-                  <dt>Rôle</dt>
-                  <dd>{session.role}</dd>
-                  <dt>Téléphone</dt>
-                  <dd>{moi.telephone || "—"}</dd>
-                  <dt>Code vendeur</dt>
-                  <dd>{session.codeVendeur || "—"}</dd>
-                  <dt>Dépôt de vente</dt>
-                  <dd>{depots.find((d) => d.id === depotId)?.nom || "Aucun"}</dd>
-                </dl>
-              </section>
+              <table className="fiche-boutique">
+                <thead>
+                  <tr>
+                    <th colSpan={2}>Mon compte</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Utilisateur</th>
+                    <td>{moi.username}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Rôle</th>
+                    <td>{session.role}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Téléphone</th>
+                    <td>{moi.telephone || "—"}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Code vendeur</th>
+                    <td>{session.codeVendeur || "—"}</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Dépôt de vente</th>
+                    <td>{depots.find((d) => d.id === depotId)?.nom || "Aucun"}</td>
+                  </tr>
+                </tbody>
+              </table>
             )}
           </div>
         </div>
@@ -493,109 +580,141 @@ function OngletProfilBoutique({ session, onFermer }: { session: Session; onFerme
           </button>
         </div>
       </div>
-      <div className="modale-corps">
-      <form id="form-profil-boutique" onSubmit={enregistrer} className="formulaire-catalogue formulaire-profil-boutique">
-      {erreur && <div className="message-erreur">{erreur}</div>}
-      <div className="champ-logo-boutique">
-        {logo ? (
-          <img src={logo} alt="Logo de la boutique" className="apercu-logo-boutique" />
-        ) : (
-          <div className="apercu-logo-boutique apercu-logo-vide">{boutique.nom.charAt(0).toUpperCase()}</div>
-        )}
-        <label className="lien">
-          Choisir un logo
-          <input
-            type="file"
-            accept="image/*"
-            style={{ display: "none" }}
-            onChange={(e) => choisirLogo(e.target.files?.[0])}
-          />
-        </label>
-        {logo && (
-          <button type="button" className="lien" onClick={() => setLogo("")}>
-            Retirer
-          </button>
-        )}
-      </div>
-      <div className="colonnes-profil-boutique">
-        <div>
-          <h4>Boutique</h4>
-          <div className="grille-champs">
-            <label>
-              Nom de la boutique
-              <input value={boutique.nom} onChange={(e) => setBoutique({ ...boutique, nom: e.target.value })} />
-            </label>
-            <label>
-              Adresse
-              <input value={boutique.adresse} onChange={(e) => setBoutique({ ...boutique, adresse: e.target.value })} />
-            </label>
-            <label>
-              Téléphone
-              <input value={boutique.telephone} onChange={(e) => setBoutique({ ...boutique, telephone: e.target.value })} />
-            </label>
-            <label>
-              Email
-              <input value={boutique.email} onChange={(e) => setBoutique({ ...boutique, email: e.target.value })} />
-            </label>
-            <label>
-              Devise
-              <input value={boutique.devise} onChange={(e) => setBoutique({ ...boutique, devise: e.target.value })} />
-            </label>
-            <label>
-              Taux de TVA (%)
-              <input
-                type="number"
-                min={0}
-                max={100}
-                step="0.01"
-                placeholder="Non assujetti"
-                value={tauxTva}
-                onChange={(e) => setTauxTva(e.target.value)}
-              />
-            </label>
-            <label>
-              Format du ticket
-              <select value={formatTicket} onChange={(e) => setFormatTicket(e.target.value)}>
-                {Object.entries(LIBELLES_FORMAT_TICKET).map(([valeur, libelle]) => (
-                  <option key={valeur} value={valeur}>
-                    {libelle}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-        </div>
-        {moi && (
-          <div>
-            <h4>Mon compte</h4>
-            <p className="note-aide">
-              Nom d'utilisateur : {moi.username} · Rôle : {session.role}
-            </p>
-            <div className="grille-champs">
-              <label>
-                Téléphone
-                <input value={telephoneCompte} onChange={(e) => setTelephoneCompte(e.target.value)} />
+      <div className="modale-corps corps-infos-boutique">
+        {erreur && <div className="message-erreur">{erreur}</div>}
+        <form id="form-profil-boutique" onSubmit={enregistrer} className="formulaire-infos-boutique">
+
+          <section className="section-formulaire-boutique section-logo">
+            <h4 className="entete-section-boutique">Logo</h4>
+            <div className="corps-section-boutique ligne-logo-formulaire">
+              <div className="cadre-logo-boutique">
+                {logo ? (
+                  <img src={logo} alt={`Logo de ${boutique.nom}`} />
+                ) : (
+                  <div className="logo-boutique-absent">
+                    <span className="initiale-logo-boutique">{boutique.nom.charAt(0).toUpperCase()}</span>
+                    <span>Aucun logo</span>
+                  </div>
+                )}
+              </div>
+              <div className="actions-logo-formulaire">
+                <div className="boutons-logo-formulaire">
+                  <label className="bouton-fiche">
+                    {logo ? "Changer l'image" : "Choisir une image"}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      style={{ display: "none" }}
+                      onChange={(e) => choisirLogo(e.target.files?.[0])}
+                    />
+                  </label>
+                  {logo && (
+                    <button type="button" className="bouton-fiche bouton-fiche--danger" onClick={() => setLogo("")}>
+                      Retirer le logo
+                    </button>
+                  )}
+                </div>
+                <p className="note-aide">Image PNG ou JPG, carrée de préférence. Elle est réduite automatiquement.</p>
+              </div>
+            </div>
+          </section>
+
+          <section className="section-formulaire-boutique section-boutique">
+            <h4 className="entete-section-boutique">Boutique</h4>
+            <div className="corps-section-boutique grille-formulaire-boutique">
+              <label className="champ-formulaire-boutique">
+                <span>Nom de la boutique</span>
+                <input value={boutique.nom} onChange={(e) => setBoutique({ ...boutique, nom: e.target.value })} />
               </label>
-              <label>
-                Email
-                <input type="email" value={emailCompte} onChange={(e) => setEmailCompte(e.target.value)} />
+              <label className="champ-formulaire-boutique">
+                <span>Téléphone</span>
+                <input
+                  type="tel"
+                  value={boutique.telephone}
+                  onChange={(e) => setBoutique({ ...boutique, telephone: e.target.value })}
+                />
               </label>
-              <label>
-                Dépôt de vente
-                <select value={depotId} onChange={(e) => setDepotId(e.target.value)}>
-                  <option value="">Aucun</option>
-                  {depots.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.nom}
+              <label className="champ-formulaire-boutique">
+                <span>Adresse</span>
+                <input value={boutique.adresse} onChange={(e) => setBoutique({ ...boutique, adresse: e.target.value })} />
+              </label>
+              <label className="champ-formulaire-boutique">
+                <span>Email</span>
+                <input
+                  type="email"
+                  value={boutique.email}
+                  onChange={(e) => setBoutique({ ...boutique, email: e.target.value })}
+                />
+              </label>
+            </div>
+          </section>
+
+          <section className="section-formulaire-boutique section-vente">
+            <h4 className="entete-section-boutique">Vente</h4>
+            <div className="corps-section-boutique grille-formulaire-boutique">
+              <label className="champ-formulaire-boutique">
+                <span>Devise</span>
+                <input value={boutique.devise} onChange={(e) => setBoutique({ ...boutique, devise: e.target.value })} />
+              </label>
+              <label className="champ-formulaire-boutique">
+                <span>Taux de TVA (%)</span>
+                <input
+                  type="number"
+                  min={0}
+                  max={100}
+                  step="0.01"
+                  placeholder="Non assujetti"
+                  value={tauxTva}
+                  onChange={(e) => setTauxTva(e.target.value)}
+                />
+              </label>
+              <label className="champ-formulaire-boutique">
+                <span>Format du ticket</span>
+                <select value={formatTicket} onChange={(e) => setFormatTicket(e.target.value)}>
+                  {Object.entries(LIBELLES_FORMAT_TICKET).map(([valeur, libelle]) => (
+                    <option key={valeur} value={valeur}>
+                      {libelle}
                     </option>
                   ))}
                 </select>
               </label>
             </div>
-          </div>
-        )}
-      </div>
-      </form>
+          </section>
+
+          {moi && (
+            <section className="section-formulaire-boutique section-compte">
+              <h4 className="entete-section-boutique">
+                <span className="titre-fiche-avec-action">
+                  Mon compte
+                  <span className="infos-compte-formulaire">
+                    {moi.username} · {session.role}
+                  </span>
+                </span>
+              </h4>
+              <div className="corps-section-boutique grille-formulaire-boutique">
+                <label className="champ-formulaire-boutique">
+                  <span>Téléphone</span>
+                  <input type="tel" value={telephoneCompte} onChange={(e) => setTelephoneCompte(e.target.value)} />
+                </label>
+                <label className="champ-formulaire-boutique">
+                  <span>Email</span>
+                  <input type="email" value={emailCompte} onChange={(e) => setEmailCompte(e.target.value)} />
+                </label>
+                <label className="champ-formulaire-boutique">
+                  <span>Dépôt de vente</span>
+                  <select value={depotId} onChange={(e) => setDepotId(e.target.value)}>
+                    <option value="">Aucun</option>
+                    {depots.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.nom}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+            </section>
+          )}
+        </form>
       </div>
     </>
   );
@@ -1453,6 +1572,29 @@ function OngletParametresGeneral({ session }: { session: Session }) {
     window.setTimeout(() => setEnregistre(false), 2000);
   }
 
+  // « Montrer les nouvelles versions à tous » (components/MisesAJour.tsx).
+  const [majTous, setMajTous] = useState<boolean | null>(null);
+  const [enregistrementMaj, setEnregistrementMaj] = useState(false);
+  const [erreurMaj, setErreurMaj] = useState<string | null>(null);
+  useEffect(() => {
+    listerParametres(session.boutiqueId)
+      .then((ps) => setMajTous(ps.some((p) => p.cle === CLE_PARAMETRE_MAJ_VISIBLE_TOUS && p.valeur === "1")))
+      .catch(() => setMajTous(false));
+  }, [session.boutiqueId]);
+  async function changerMajTous(actif: boolean) {
+    setEnregistrementMaj(true);
+    setErreurMaj(null);
+    try {
+      await definirParametre(session.boutiqueId, CLE_PARAMETRE_MAJ_VISIBLE_TOUS, actif ? "1" : "0");
+      setMajTous(actif);
+      signalerEnregistre();
+    } catch (e) {
+      setErreurMaj(e instanceof ErreurConfiguration ? e.message : "Erreur inattendue.");
+    } finally {
+      setEnregistrementMaj(false);
+    }
+  }
+
   function changerTheme(nouveauTheme: Theme) {
     signalerEnregistre();
     appliquerTheme(nouveauTheme);
@@ -1514,6 +1656,28 @@ function OngletParametresGeneral({ session }: { session: Session }) {
                 À cocher si vous fabriquez vous-même ce que vous vendez (pain, savon, couture…) : vous pourrez
                 ajouter du stock directement. Sinon, le stock s'ajoute en réceptionnant vos achats auprès de vos
                 fournisseurs.
+              </span>
+            </span>
+          </label>
+        </div>
+      )}
+      {peutGerer && (
+        <div className="bloc-apparence">
+          <h3>Mises à jour de l'application</h3>
+          {erreurMaj && <div className="message-erreur">{erreurMaj}</div>}
+          <label className="option-fabrication-propre">
+            <input
+              type="checkbox"
+              checked={!!majTous}
+              disabled={majTous === null || enregistrementMaj}
+              onChange={(e) => changerMajTous(e.target.checked)}
+            />
+            <span>
+              Montrer les nouvelles versions à tous les utilisateurs
+              <span className="note-aide">
+                Par défaut, seul le Patron est prévenu quand une nouvelle version de l'appli est disponible. Cochez
+                pour que les autres utilisateurs (caisse sur un autre ordinateur, téléphone…) la voient aussi et
+                puissent la télécharger.
               </span>
             </span>
           </label>
@@ -2639,6 +2803,10 @@ function ModaleParametres({ session, onFermer }: { session: Session; onFermer: (
 
 export default function Reglages({ session }: { session: Session }) {
   const [sectionOuverte, setSectionOuverte] = useState<Section | null>(null);
+  // Carte « Mises à jour » : l'appli installée (bureau, Android) ; le site web se met à jour tout seul.
+  const appliInstallee = estAppliMobile;
+  const voitMisesAJour = useVoitMisesAJour(session);
+  const miseAJour = useMiseAJour(appliInstallee && voitMisesAJour);
   // Carte « 📱 Appli mobile » : grisée tant que l'administrateur ne l'a pas activée pour la boutique.
   const [appliMobileAutorisee, setAppliMobileAutorisee] = useState(false);
   // Réseau de la boutique : option activée par l'administrateur ; tant qu'elle ne l'est pas,
@@ -2706,7 +2874,15 @@ export default function Reglages({ session }: { session: Session }) {
         />
       ))}
       <div className="grille-documents-comptables">
-        {SECTIONS.filter((s) => s.cle !== "reinitialisation" || session.role === "Patron").map((s) => {
+        {SECTIONS.filter((s) => s.cle !== "reinitialisation" || session.role === "Patron")
+          .filter((s) => s.cle !== "misesajour" || (appliInstallee && voitMisesAJour))
+          .filter(
+            (s) =>
+              s.cle !== "abonnement" ||
+              !!session.permissions.gerer_utilisateurs_reglages ||
+              !!session.permissions.gerer_tresorerie,
+          )
+          .map((s) => {
           const raison = raisonDesactivee(s.cle);
           if (raison) {
             return (
@@ -2731,6 +2907,9 @@ export default function Reglages({ session }: { session: Session }) {
             <button key={s.cle} type="button" className="carte-document-comptable" onClick={() => setSectionOuverte(s.cle)}>
               <span className="icone-document-comptable">{s.icone}</span>
               {s.label}
+              {s.cle === "misesajour" && miseAJour.info?.disponible && (
+                <span className="pastille-nouvelle-version">Version {miseAJour.info.derniere?.numero} disponible</span>
+              )}
             </button>
           );
         })}
@@ -2738,6 +2917,8 @@ export default function Reglages({ session }: { session: Session }) {
       {sectionOuverte === "profil" && (
         <ModaleProfilBoutique session={session} onFermer={() => setSectionOuverte(null)} />
       )}
+      {sectionOuverte === "abonnement" && <ModaleAbonnement session={session} onFermer={() => setSectionOuverte(null)} />}
+      {sectionOuverte === "misesajour" && <ModaleMisesAJour session={session} onFermer={() => setSectionOuverte(null)} />}
       {sectionOuverte === "utilisateurs" && (
         <ModaleUtilisateursRoles session={session} onFermer={() => setSectionOuverte(null)} />
       )}

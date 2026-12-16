@@ -230,7 +230,7 @@ class ReglagesSerializer(serializers.ModelSerializer):
             "numero_wave", "numero_orange_money", "numero_mtn", "numero_moov", "whatsapp", "instructions",
             "prix_mensuel_essentiel", "prix_mensuel_pro",
             "prix_mensuel_option_en_ligne", "prix_mensuel_option_reseau", "prix_mensuel_option_mobile",
-            "remise_3_mois", "remise_6_mois", "remise_12_mois",
+            "remise_3_mois", "remise_6_mois", "remise_12_mois", "paiement_en_ligne_actif",
         ]
 
     def validate_whatsapp(self, valeur):
@@ -249,8 +249,11 @@ class ReglagesView(APIView):
         reglages = apps.get_model("comptes", "ReglagesPlateforme").obtenir()
         from comptes.services import grille_tarifs_options
 
+        from paiements.prestataires import PRESTATAIRES
+
         return Response({**ReglagesSerializer(reglages).data, "grille_tarifs": grille_tarifs(),
-                         "grille_tarifs_options": grille_tarifs_options()})
+                         "grille_tarifs_options": grille_tarifs_options(),
+                         "cinetpay_configure": PRESTATAIRES["cinetpay"].est_configure()})
 
     def patch(self, request):
         from comptes.services import grille_tarifs
@@ -266,7 +269,90 @@ class ReglagesView(APIView):
             journaliser(request, request.user, "reglages_modifies", detail=", ".join(modifies), donnees=modifies)
         from comptes.services import grille_tarifs_options
 
-        return Response({**apres, "grille_tarifs": grille_tarifs(), "grille_tarifs_options": grille_tarifs_options()})
+        from paiements.prestataires import PRESTATAIRES
+
+        return Response({**apres, "grille_tarifs": grille_tarifs(), "grille_tarifs_options": grille_tarifs_options(),
+                         "cinetpay_configure": PRESTATAIRES["cinetpay"].est_configure()})
+
+
+# --- Tarifs dans les autres devises (comptes.GrilleTarifaire) -----------------------
+
+class GrilleTarifaireSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = apps.get_model("comptes", "GrilleTarifaire")
+        fields = [
+            "devise", "prix_mensuel_essentiel", "prix_mensuel_pro",
+            "prix_mensuel_option_en_ligne", "prix_mensuel_option_reseau", "prix_mensuel_option_mobile",
+        ]
+        # L'unicité est gérée par la vue (une grille supprimée peut être recréée).
+        extra_kwargs = {"devise": {"validators": []}}
+
+    def validate_devise(self, valeur):
+        from comptes.pays import DEVISE_PAR_DEFAUT
+
+        if valeur == DEVISE_PAR_DEFAUT:
+            raise serializers.ValidationError("Les tarifs en XOF se règlent dans les champs ci-dessus.")
+        return valeur
+
+
+class GrillesTarifairesView(APIView):
+    """
+    Superuser : prix d'abonnement dans les devises autres que XOF (les remises
+    par durée restent communes). Une boutique paie dans la devise de son pays.
+    """
+
+    permission_classes = [EstSuperAdmin]
+
+    def _etat(self):
+        from comptes.pays import CHOIX_DEVISES, DEVISE_PAR_DEFAUT, PAYS
+        from comptes.services import grille_tarifs, grille_tarifs_options
+
+        Grille = apps.get_model("comptes", "GrilleTarifaire")
+        grilles = []
+        for g in Grille.objects.filter(supprime=False):
+            grilles.append({
+                **GrilleTarifaireSerializer(g).data,
+                "pays": [nom for nom, devise in PAYS.values() if devise == g.devise],
+                "grille_tarifs": grille_tarifs(g.devise),
+                "grille_tarifs_options": grille_tarifs_options(g.devise),
+            })
+        return {
+            "grilles": grilles,
+            "devises": [
+                {"code": code, "libelle": libelle, "pays": [nom for nom, d in PAYS.values() if d == code]}
+                for code, libelle in CHOIX_DEVISES
+                if code != DEVISE_PAR_DEFAUT
+            ],
+        }
+
+    def get(self, request):
+        return Response(self._etat())
+
+    def put(self, request):
+        """Crée ou remplace la grille d'une devise."""
+        serializer = GrilleTarifaireSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        d = serializer.validated_data
+        Grille = apps.get_model("comptes", "GrilleTarifaire")
+        grille = Grille.objects.filter(devise=d["devise"]).first() or Grille(devise=d["devise"])
+        for champ, valeur in d.items():
+            setattr(grille, champ, valeur)
+        grille.supprime = False
+        grille.save()
+        journaliser(request, request.user, "grille_tarifaire_modifiee", detail=d["devise"],
+                    donnees={k: str(v) if v is not None else None for k, v in d.items()})
+        return Response(self._etat())
+
+    def delete(self, request):
+        devise = str(request.query_params.get("devise") or "")
+        Grille = apps.get_model("comptes", "GrilleTarifaire")
+        grille = Grille.objects.filter(devise=devise, supprime=False).first()
+        if grille is None:
+            return Response({"detail": "Aucune grille pour cette devise."}, status=status.HTTP_404_NOT_FOUND)
+        grille.supprime = True
+        grille.save()
+        journaliser(request, request.user, "grille_tarifaire_supprimee", detail=devise)
+        return Response(self._etat())
 
 
 # --- Journal ----------------------------------------------------------------------
@@ -310,3 +396,120 @@ class JournalView(APIView):
                 for j in qs.order_by("-date_creation")[:500]
             ],
         })
+
+
+# --- Versions des applis (superuser) -----------------------------------------------
+
+
+class NouvelleVersionSerializer(serializers.Serializer):
+    plateforme = serializers.ChoiceField(choices=["windows", "android", "mac"])
+    numero = serializers.CharField(max_length=20)
+    nouveautes = serializers.CharField(required=False, allow_blank=True, default="")
+    importante = serializers.BooleanField(required=False, default=False)
+    fichier = serializers.FileField(required=False, allow_empty_file=False)
+    # Fichier déposé à la main dans le dossier des téléchargements du serveur (envoi trop lourd).
+    nom_fichier_depose = serializers.CharField(max_length=200, required=False, allow_blank=True, default="")
+
+    def validate_numero(self, valeur):
+        from configuration.versions import numero_valide
+
+        valeur = valeur.strip()
+        if not numero_valide(valeur):
+            raise serializers.ValidationError("Numéro de version attendu sous la forme 3.1.0.")
+        return valeur
+
+    def validate(self, d):
+        from configuration.versions import cle_version, derniere_version
+
+        if not d.get("fichier") and not d["nom_fichier_depose"].strip():
+            raise serializers.ValidationError("Envoyez le fichier d'installation, ou indiquez le nom du fichier déposé sur le serveur.")
+        if d["nom_fichier_depose"]:
+            from pathlib import Path
+
+            from django.conf import settings
+
+            nom = Path(d["nom_fichier_depose"].strip()).name
+            if not (Path(settings.TELECHARGEMENTS_DIR) / nom).is_file():
+                raise serializers.ValidationError({"nom_fichier_depose": f"Fichier « {nom} » introuvable dans le dossier des téléchargements."})
+            d["nom_fichier_depose"] = nom
+        derniere = derniere_version(d["plateforme"])
+        if derniere and cle_version(d["numero"]) <= cle_version(derniere.numero):
+            raise serializers.ValidationError(
+                {"numero": f"Le numéro doit être plus grand que la dernière version publiée ({derniere.numero})."}
+            )
+        return d
+
+
+class VersionsApplisView(APIView):
+    """
+    Superuser : publier une version des applis (Windows, Android, Mac). Les applis
+    la signalent au Patron, qui télécharge s'il veut ; rien n'est bloqué.
+    """
+
+    permission_classes = [EstSuperAdmin]
+
+    def _etat(self, request):
+        from configuration.versions import PLATEFORMES, chemin_fichier, derniere_version, version_json
+
+        VersionAppli = apps.get_model("configuration", "VersionAppli")
+        return {
+            "dernieres": {p: version_json(derniere_version(p), request) for p in PLATEFORMES},
+            "versions": [
+                {
+                    "id": str(v.id),
+                    "plateforme": v.plateforme,
+                    "plateforme_libelle": v.get_plateforme_display(),
+                    "numero": v.numero,
+                    "nouveautes": v.nouveautes,
+                    "importante": v.importante,
+                    "taille": v.taille,
+                    "fichier_present": chemin_fichier(v) is not None,
+                    "date": v.date_creation,
+                    "publiee_par": v.publiee_par.username if v.publiee_par else "",
+                }
+                for v in VersionAppli.objects.filter(supprime=False)[:50]
+            ],
+        }
+
+    def get(self, request):
+        return Response(self._etat(request))
+
+    def post(self, request):
+        serializer = NouvelleVersionSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        d = serializer.validated_data
+        VersionAppli = apps.get_model("configuration", "VersionAppli")
+        version = VersionAppli(
+            plateforme=d["plateforme"],
+            numero=d["numero"],
+            nouveautes=d["nouveautes"].strip(),
+            importante=d["importante"],
+            nom_fichier_depose=d["nom_fichier_depose"],
+            publiee_par=request.user,
+        )
+        fichier = d.get("fichier")
+        if fichier:
+            base, _, extension = fichier.name.rpartition(".")
+            version.fichier.save(f"{d['plateforme']}-{d['numero']}.{extension or 'bin'}", fichier, save=False)
+            version.taille = fichier.size
+        else:
+            from pathlib import Path
+
+            from django.conf import settings
+
+            version.taille = (Path(settings.TELECHARGEMENTS_DIR) / version.nom_fichier_depose).stat().st_size
+        version.save()
+        journaliser(request, request.user, "version_publiee", detail=f"{version.get_plateforme_display()} {version.numero}",
+                    donnees={"plateforme": version.plateforme, "numero": version.numero, "importante": version.importante})
+        return Response(self._etat(request), status=status.HTTP_201_CREATED)
+
+    def delete(self, request):
+        """Retirer une version (suppression douce ; son fichier reste sur le disque)."""
+        VersionAppli = apps.get_model("configuration", "VersionAppli")
+        version = VersionAppli.objects.filter(id=request.query_params.get("id"), supprime=False).first()
+        if version is None:
+            return Response({"detail": "Version introuvable."}, status=status.HTTP_404_NOT_FOUND)
+        version.supprime = True
+        version.save(update_fields=["supprime", "date_modification"])
+        journaliser(request, request.user, "version_retiree", detail=f"{version.get_plateforme_display()} {version.numero}")
+        return Response(self._etat(request))

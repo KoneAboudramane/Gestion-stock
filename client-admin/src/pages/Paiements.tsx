@@ -5,10 +5,10 @@ import OngletsRubriques from "../composants/OngletsRubriques";
 import CodeActivation from "../composants/CodeActivation";
 import { BadgeAbonnement, Chargement, Erreur, Info, Modale } from "../composants/Commun";
 import { date, dateHeure, montant } from "../format";
-import type { BoutiqueCourte, PaiementDeclare, Registre } from "../types";
+import type { BoutiqueCourte, PaiementDeclare, PaiementsEnLigne, Registre } from "../types";
 import { useChargement } from "../useChargement";
 
-type Onglet = "declares" | "registre" | "enregistrer";
+type Onglet = "declares" | "en_ligne" | "registre" | "enregistrer";
 
 const MODES = [
   { valeur: "wave", libelle: "Wave" },
@@ -36,6 +36,7 @@ export default function Paiements() {
         ton={nombre ? "alerte" : "ok"}
         rubriques={[
           { cle: "declares" as const, label: "📥 Déclarés dans l'appli", compteur: nombre ?? undefined },
+          { cle: "en_ligne" as const, label: "💳 Payés en ligne" },
           { cle: "registre" as const, label: "📒 Registre" },
           { cle: "enregistrer" as const, label: "➕ Enregistrer un paiement" },
         ]}
@@ -44,10 +45,90 @@ export default function Paiements() {
       />
       <div className="contenu-onglet contenu-reseau">
         {onglet === "declares" && <Declares />}
+        {onglet === "en_ligne" && <PayesEnLigne />}
         {onglet === "registre" && <RegistreAbonnements />}
         {onglet === "enregistrer" && <Enregistrer />}
       </div>
     </div>
+  );
+}
+
+// --- Paiements en ligne (CinetPay) ----------------------------------------------
+
+const CLASSES_EN_LIGNE: Record<string, string> = { en_attente: "badge-orange", reussi: "badge-vert", echoue: "badge-rouge" };
+
+function PayesEnLigne() {
+  const [statut, setStatut] = useState("");
+  const { donnees, erreur, enCours, recharger } = useChargement(
+    () => api<PaiementsEnLigne>(`/admin/paiements/en-ligne/?statut=${statut}`),
+    [statut],
+  );
+  if (erreur) return <Erreur message={erreur} reessayer={recharger} />;
+  if (enCours || !donnees) return <Chargement />;
+  return (
+    <>
+      <h4 className="titre-rubrique-reseau">💳 Payés en ligne</h4>
+      <p className="note-aide">
+        {donnees.prestataire_actif
+          ? `Paiement en ligne ouvert aux commerçants (${donnees.prestataire_actif}).`
+          : donnees.cinetpay_configure
+            ? "Compte CinetPay branché, mais le paiement en ligne est éteint (Réglages)."
+            : "Paiement en ligne pas encore ouvert : aucun compte CinetPay branché sur le serveur."}{" "}
+        Un paiement réussi prolonge l'abonnement tout seul et apparaît dans le registre (mode « Paiement en ligne »).
+      </p>
+      <div className="puces-filtres-comptes">
+        {[
+          ["", "Tous"],
+          ["reussi", "✅ Réussis"],
+          ["en_attente", "⏳ En attente"],
+          ["echoue", "⛔ Échoués"],
+        ].map(([v, l]) => (
+          <button key={v} type="button" className={`puce-nom-poste${statut === v ? " choisi" : ""}`} onClick={() => setStatut(v)}>
+            {l}
+          </button>
+        ))}
+      </div>
+      <section className="carte carte-tableau">
+        {donnees.paiements.length === 0 ? (
+          <p className="vide">Aucun paiement en ligne.</p>
+        ) : (
+          <div className="defilement-tableau">
+            <table className="tableau">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Boutique</th>
+                  <th>Pour</th>
+                  <th className="nombre">Montant</th>
+                  <th>Statut</th>
+                  <th>Référence</th>
+                </tr>
+              </thead>
+              <tbody>
+                {donnees.paiements.map((p) => (
+                  <tr key={p.reference}>
+                    <td>{dateHeure(p.date)}</td>
+                    <td>{p.boutique.nom}</td>
+                    <td>
+                      {p.choix} · {p.duree_mois} mois
+                    </td>
+                    <td className="nombre">{montant(p.montant, p.devise === "XOF" ? "FCFA" : p.devise)}</td>
+                    <td>
+                      <span className={`badge ${CLASSES_EN_LIGNE[p.statut] ?? ""}`}>{p.statut_libelle}</span>
+                      {p.prestataire === "simulateur" && <small className="sous-ligne">🧪 simulé</small>}
+                    </td>
+                    <td>
+                      <code>{p.reference}</code>
+                      {p.message && <small className="sous-ligne">{p.message}</small>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </>
   );
 }
 
@@ -117,6 +198,7 @@ function Declares() {
                         <td>{p.mode_libelle}</td>
                         <td>
                           <code>{p.reference}</code>
+                          {p.numero_payeur && <div className="aide">📱 {p.numero_payeur}</div>}
                         </td>
                         <td>
                           <span className={`badge ${{ en_attente: "badge-orange", validee: "badge-vert", rejetee: "badge-gris" }[p.statut]}`}>
@@ -189,6 +271,7 @@ function TraiterDeclare({
             <Info libelle="Référence">
               <code className="reference">{paiement.reference}</code>
             </Info>
+            <Info libelle="Numéro qui a payé">{paiement.numero_payeur || "non indiqué"}</Info>
             <Info libelle="Formule">
               {paiement.formule_libelle} · {paiement.duree_libelle}
             </Info>

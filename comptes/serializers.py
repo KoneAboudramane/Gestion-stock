@@ -7,6 +7,7 @@ from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from stock.models import Depot
 
 from .codes_vendeur import FORMAT_CODE_VENDEUR
+from .pays import CHOIX_PAYS, PAYS_PAR_DEFAUT
 from .models import Boutique, DemandeInscription, DemandeRenouvellement, PaiementAbonnement, Role, Utilisateur
 from .services import (
     attribuer_code_vendeur,
@@ -141,9 +142,22 @@ class DemandeRenouvellementSerializer(serializers.Serializer):
     option = serializers.ChoiceField(choices=PaiementAbonnement.Option.choices, required=False, allow_blank=True)
     duree_mois = serializers.ChoiceField(choices=DemandeRenouvellement.Duree.choices)
     montant = serializers.DecimalField(max_digits=12, decimal_places=2, min_value=Decimal("1"))
-    mode = serializers.ChoiceField(choices=PaiementAbonnement.Mode.choices)
+    # « Paiement en ligne » n'est jamais déclaré à la main : il vient de la confirmation du prestataire.
+    mode = serializers.ChoiceField(
+        choices=[c for c in PaiementAbonnement.Mode.choices if c[0] != PaiementAbonnement.Mode.EN_LIGNE]
+    )
     reference = serializers.CharField(max_length=100)
+    # Exigé par l'appli à jour ; facultatif ici pour les applis pas encore mises à jour.
+    numero_payeur = serializers.CharField(max_length=30, required=False, allow_blank=True, default="")
     note = serializers.CharField(max_length=255, required=False, allow_blank=True)
+
+    def validate_numero_payeur(self, valeur):
+        if not valeur.strip():
+            return ""
+        chiffres = "".join(c for c in valeur if c.isdigit())
+        if not 8 <= len(chiffres) <= 15:
+            raise serializers.ValidationError("Numéro invalide : indiquez le numéro qui a payé (8 chiffres au moins).")
+        return ("+" if valeur.strip().startswith("+") else "") + chiffres
 
     def validate_reference(self, valeur):
         if not valeur.strip():
@@ -295,6 +309,7 @@ class InscriptionSerializer(serializers.Serializer):
     boutique_telephone = serializers.CharField(max_length=30, required=False, allow_blank=True)
     boutique_email = serializers.EmailField(required=False, allow_blank=True)
     boutique_devise = serializers.CharField(max_length=10, required=False, default="FCFA")
+    boutique_pays = serializers.ChoiceField(choices=CHOIX_PAYS, required=False, default=PAYS_PAR_DEFAUT)
 
     # Utilisateur (futur Patron)
     username = serializers.CharField(max_length=150)
@@ -331,6 +346,7 @@ class InscriptionSerializer(serializers.Serializer):
             "telephone": validated_data.get("boutique_telephone", ""),
             "email": validated_data.get("boutique_email", ""),
             "devise": validated_data.get("boutique_devise") or "FCFA",
+            "pays": validated_data.get("boutique_pays") or PAYS_PAR_DEFAUT,
         }
         donnees_utilisateur = {
             "username": validated_data["username"],

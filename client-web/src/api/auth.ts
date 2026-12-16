@@ -256,6 +256,7 @@ export function inscription(donnees: {
   boutiqueNom: string;
   boutiqueTelephone?: string;
   boutiqueAdresse?: string;
+  pays?: string;
   prenom?: string;
   nom?: string;
   telephone?: string;
@@ -271,6 +272,7 @@ export function inscription(donnees: {
         boutique_nom: donnees.boutiqueNom,
         boutique_telephone: donnees.boutiqueTelephone ?? "",
         boutique_adresse: donnees.boutiqueAdresse ?? "",
+        boutique_pays: donnees.pays ?? "CI",
         first_name: donnees.prenom ?? "",
         last_name: donnees.nom ?? "",
         telephone: donnees.telephone ?? "",

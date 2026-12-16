@@ -23,6 +23,7 @@ export const RUBRIQUES: Rubrique[] = [
   { id: "laissez-passer", libelle: "Laissez-passer", icone: "🎫", droit: "laissez_passer", groupe: "boutiques", lot: 6 },
   { id: "administrateurs", libelle: "Administrateurs", icone: "🛡️", droit: "admins", groupe: "principal", lot: 5 },
   { id: "reglages", libelle: "Réglages de la plateforme", icone: "⚙️", droit: "reglages_plateforme", groupe: "principal", lot: 5 },
+  { id: "versions", libelle: "Versions des applis", icone: "⬆️", droit: "reglages_plateforme", groupe: "principal", lot: 7 },
   { id: "journal", libelle: "Journal des actions", icone: "📜", droit: "journal", groupe: "principal", lot: 5 },
 ];
 

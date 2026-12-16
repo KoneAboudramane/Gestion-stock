@@ -12786,3 +12786,2274 @@ img.ecran-bienvenue-logo {
   font-size: 1.1rem;
   font-weight: 700;
 }
+
+/* Fenêtre Abonnement : cartes de l'accueil (une vue par carte). */
+.grille-cartes-abonnement {
+  margin-top: 0.4rem;
+}
+
+/* Payer en ligne (BlocPaiementEnLigne) : formule, durée, récapitulatif, suivi, reçu. */
+.paiement-en-ligne {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.titre-etape-paiement {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0.4rem 0 0;
+  font-size: 1rem;
+  color: var(--gris-800);
+}
+
+.numero-etape-paiement {
+  display: inline-grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: var(--couleur-primaire);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.cartes-formules-paiement {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 0.8rem;
+}
+
+.carte-formule-paiement {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+  padding: 1rem 1.1rem;
+  text-align: left;
+  border: 2px solid var(--gris-200);
+  border-radius: var(--rayon-lg, 12px);
+  background: var(--surface);
+  color: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.carte-formule-paiement:hover {
+  border-color: var(--gris-400);
+}
+
+.carte-formule-paiement.choisie {
+  border-color: var(--couleur-primaire);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--couleur-primaire) 18%, transparent);
+}
+
+.entete-carte-formule {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 1.1rem;
+}
+
+.badge-formule-actuelle {
+  padding: 0.15rem 0.55rem;
+  border-radius: var(--rayon-pilule, 999px);
+  background: var(--couleur-primaire-clair);
+  color: var(--couleur-primaire-fonce);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.prix-carte-formule {
+  font-family: var(--police-affichage);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--gris-900);
+}
+
+.prix-carte-formule small {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--gris-500);
+}
+
+.carte-formule-paiement ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.88rem;
+  color: var(--gris-600);
+}
+
+.carte-formule-paiement li::before {
+  content: "✓ ";
+  color: var(--succes);
+  font-weight: 700;
+}
+
+.lien-option-seule {
+  align-self: flex-start;
+  font-size: 0.88rem;
+}
+
+.durees-paiement {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.pastille-duree-paiement {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 1rem 0.5rem 0.75rem;
+  border: 2px solid var(--gris-200);
+  border-radius: var(--rayon-md, 8px);
+  background: var(--surface);
+  color: inherit;
+  cursor: pointer;
+}
+
+.pastille-duree-paiement.choisie {
+  border-color: var(--couleur-primaire);
+  background: color-mix(in srgb, var(--surface), var(--couleur-primaire) 7%);
+}
+
+.pastille-duree-paiement .total-duree {
+  font-weight: 700;
+  color: var(--gris-900);
+}
+
+.pastille-duree-paiement small {
+  color: var(--gris-500);
+  font-size: 0.75rem;
+}
+
+.badge-economique {
+  position: absolute;
+  top: -0.65rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: var(--rayon-pilule, 999px);
+  background: var(--succes);
+  color: #fff;
+  font-size: 0.66rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.recapitulatif-paiement {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 1rem 1.1rem;
+  border-radius: var(--rayon-lg, 12px);
+  background: var(--gris-50);
+  border: 1px solid var(--gris-200);
+}
+
+.lignes-recapitulatif {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.lignes-recapitulatif > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--gris-700);
+}
+
+.total-recapitulatif {
+  padding-top: 0.55rem;
+  border-top: 1px dashed var(--gris-300);
+  font-size: 1.15rem;
+  color: var(--gris-900) !important;
+}
+
+.total-recapitulatif strong {
+  font-family: var(--police-affichage);
+  font-size: 1.4rem;
+}
+
+.moyens-paiement {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.libelle-moyens {
+  font-size: 0.8rem;
+  color: var(--gris-500);
+  margin-right: 0.2rem;
+}
+
+.puce-moyen-paiement {
+  padding: 0.15rem 0.55rem;
+  border-radius: var(--rayon-pilule, 999px);
+  border: 1px solid var(--gris-300);
+  background: var(--surface);
+  font-size: 0.75rem;
+  color: var(--gris-700);
+}
+
+.bouton-payer-en-ligne {
+  width: 100%;
+  padding: 0.9rem 1rem;
+  font-size: 1.05rem;
+}
+
+.note-securite-paiement {
+  margin: 0;
+  text-align: center;
+}
+
+.etapes-suivi-paiement {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 1rem 1.1rem;
+  list-style: none;
+  border-radius: var(--rayon-lg, 12px);
+  background: var(--gris-50);
+  border: 1px solid var(--gris-200);
+}
+
+.etapes-suivi-paiement li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--gris-500);
+}
+
+.etapes-suivi-paiement li.fait,
+.etapes-suivi-paiement li.actif {
+  color: var(--gris-800);
+}
+
+.pastille-etape {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  border: 2px solid var(--gris-300);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.fait .pastille-etape {
+  border-color: var(--succes);
+  background: var(--succes);
+  color: #fff;
+}
+
+.roue-attente {
+  border-color: var(--gris-200);
+  border-top-color: var(--couleur-primaire);
+  animation: roue-paiement 0.9s linear infinite;
+}
+
+@keyframes roue-paiement {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.recu-paiement-en-ligne {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 1.4rem 1.2rem;
+  text-align: center;
+  border-radius: var(--rayon-lg, 12px);
+  background: var(--succes-clair);
+  border: 1px solid color-mix(in srgb, var(--succes) 35%, transparent);
+}
+
+.icone-recu-paiement {
+  font-size: 2.4rem;
+}
+
+.recu-paiement-en-ligne h4 {
+  margin: 0;
+  font-size: 1.25rem;
+  color: var(--succes-fonce);
+}
+
+.fin-recu-paiement {
+  margin: 0;
+  color: var(--gris-800);
+}
+
+.details-recu-paiement {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem 1.2rem;
+  margin: 0.3rem 0;
+  width: 100%;
+  max-width: 420px;
+  text-align: left;
+}
+
+.details-recu-paiement dt {
+  font-size: 0.75rem;
+  color: var(--gris-500);
+}
+
+.details-recu-paiement dd {
+  margin: 0;
+  font-weight: 600;
+  color: var(--gris-900);
+  word-break: break-all;
+}
+
+@media (max-width: 640px) {
+  .durees-paiement {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Payer en ligne : choix Mobile Money / carte et numéro qui paie. */
+.choix-moyen-paiement {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.option-moyen-paiement {
+  padding: 0.65rem 0.5rem;
+  border: 2px solid var(--gris-200);
+  border-radius: var(--rayon-md, 8px);
+  background: var(--surface);
+  color: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.option-moyen-paiement.choisie {
+  border-color: var(--couleur-primaire);
+  background: color-mix(in srgb, var(--surface), var(--couleur-primaire) 7%);
+}
+
+.champ-numero-payeur {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-weight: 600;
+  color: var(--gris-800);
+}
+
+.champ-numero-payeur input {
+  font-size: 1.05rem;
+  letter-spacing: 0.03em;
+}
+
+.champ-numero-payeur input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.champ-numero-payeur small {
+  font-weight: 400;
+  color: var(--gris-500);
+}
+
+.aide-carte-paiement {
+  margin: 0;
+}
+
+/* Récapitulatif sur deux colonnes : résumé à gauche, paiement (moyen, numéro, bouton) à droite. */
+.recapitulatif-paiement {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem 1.6rem;
+}
+
+.lignes-recapitulatif {
+  padding-right: 1.6rem;
+  border-right: 1px solid var(--gris-200);
+}
+
+.colonne-payer-recapitulatif {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.colonne-payer-recapitulatif .champ-numero-payeur input {
+  width: 100%;
+  max-width: 260px;
+}
+
+@media (max-width: 720px) {
+  .recapitulatif-paiement {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lignes-recapitulatif {
+    padding-right: 0;
+    border-right: none;
+  }
+}
+
+/* Numéro Mobile Money et bouton « Payer » sur la même ligne. */
+.ligne-numero-payer {
+  display: flex;
+  align-items: stretch;
+  gap: 0.5rem;
+}
+
+.ligne-numero-payer input {
+  flex: 1 1 140px;
+  min-width: 0;
+  max-width: none !important;
+  width: auto !important;
+}
+
+.ligne-numero-payer .bouton-payer-en-ligne {
+  flex: 1 1 auto;
+  width: auto;
+  padding: 0.6rem 1rem;
+  font-size: 1rem;
+  white-space: nowrap;
+}
+
+.champ-numero-payeur label {
+  font-weight: 600;
+}
+
+@media (max-width: 420px) {
+  .ligne-numero-payer {
+    flex-direction: column;
+  }
+}
+
+/* Fenêtre Abonnement : vues Mobile Money, Code d'activation, Tarifs, Historique. */
+.choix-objet-paiement,
+.choix-operateur-declaration {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 0.5rem;
+}
+
+.cartes-formules-compactes .carte-formule-paiement {
+  padding: 0.75rem 1rem;
+  gap: 0.3rem;
+}
+
+.total-seul {
+  padding-top: 0;
+  border-top: none;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+}
+
+.total-seul strong {
+  font-size: 1.8rem;
+}
+
+.carte-numero-operateur {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.1rem 0.8rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon-md, 8px);
+  background: var(--surface);
+}
+
+.operateur-numero {
+  font-size: 0.78rem;
+  color: var(--gris-500);
+}
+
+.valeur-numero {
+  grid-column: 1;
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+  color: var(--gris-900);
+}
+
+.carte-numero-operateur .bouton-secondaire {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  white-space: nowrap;
+}
+
+.formulaire-declaration {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.ligne-champs-declaration {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.6rem;
+}
+
+.ligne-champs-declaration input {
+  width: 100%;
+}
+
+.bouton-envoyer-declaration {
+  white-space: nowrap;
+  padding: 0.6rem 1rem;
+}
+
+.etapes-code-activation {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.etapes-code-activation li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding: 0.8rem;
+  border-radius: var(--rayon-md, 8px);
+  background: var(--gris-50);
+  border: 1px solid var(--gris-200);
+  font-size: 0.9rem;
+  color: var(--gris-700);
+}
+
+.etapes-code-activation .numero-etape-paiement {
+  flex-shrink: 0;
+}
+
+.champ-numero-payeur .champ-code-activation {
+  width: 100%;
+  font-family: ui-monospace, monospace;
+}
+
+.ligne-actions-code {
+  justify-content: flex-end;
+}
+
+.ligne-actions-code .bouton-primaire {
+  min-width: 140px;
+}
+
+.carte-tarif {
+  cursor: default;
+}
+
+.carte-tarif:hover {
+  border-color: var(--gris-200);
+}
+
+.carte-tarif.choisie:hover {
+  border-color: var(--couleur-primaire);
+}
+
+.carte-tarif .bouton-primaire {
+  margin-top: auto;
+}
+
+.durees-tarif {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin: 0.2rem 0 0.4rem;
+  padding-top: 0.6rem;
+  border-top: 1px dashed var(--gris-300);
+}
+
+.durees-tarif > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  font-size: 0.9rem;
+}
+
+.durees-tarif dt {
+  color: var(--gris-500);
+}
+
+.durees-tarif dd {
+  margin: 0;
+  font-weight: 600;
+  color: var(--gris-900);
+}
+
+.remise-tarif {
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: var(--rayon-pilule, 999px);
+  background: var(--succes-clair);
+  color: var(--succes-fonce);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.cartes-options-tarif {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.6rem;
+}
+
+.carte-option-tarif {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon-md, 8px);
+  background: var(--surface);
+}
+
+.prix-option-tarif {
+  font-weight: 700;
+  color: var(--gris-900);
+}
+
+.prix-option-tarif small {
+  font-weight: 400;
+  color: var(--gris-500);
+}
+
+.resume-historique-abonnement {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.resume-historique-abonnement > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.8rem 1rem;
+  border-radius: var(--rayon-md, 8px);
+  background: var(--gris-50);
+  border: 1px solid var(--gris-200);
+}
+
+.resume-historique-abonnement span {
+  font-size: 0.78rem;
+  color: var(--gris-500);
+}
+
+.resume-historique-abonnement strong {
+  font-family: var(--police-affichage);
+  font-size: 1.2rem;
+  color: var(--gris-900);
+}
+
+.liste-historique-abonnement {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon-md, 8px);
+  overflow: hidden;
+}
+
+.liste-historique-abonnement li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.7rem 0.9rem;
+  background: var(--surface);
+}
+
+.liste-historique-abonnement li + li {
+  border-top: 1px solid var(--gris-200);
+}
+
+.liste-historique-abonnement li.en-attente {
+  background: var(--avertissement-clair);
+}
+
+.principal-historique {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.periode-historique {
+  color: var(--gris-800);
+  font-weight: 600;
+}
+
+.droite-historique {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+  white-space: nowrap;
+}
+
+.badge-nature-abonnement {
+  margin-left: 0.35rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: var(--rayon-pilule, 999px);
+  font-size: 0.7rem;
+  font-weight: 700;
+  vertical-align: middle;
+  background: var(--gris-100);
+  color: var(--gris-700);
+}
+
+.badge-nature-abonnement.nature-paiement {
+  background: var(--succes-clair);
+  color: var(--succes-fonce);
+}
+
+.badge-nature-abonnement.nature-essai {
+  background: var(--couleur-primaire-clair);
+  color: var(--couleur-primaire-fonce);
+}
+
+.badge-nature-abonnement.nature-offert {
+  background: var(--avertissement-clair);
+  color: var(--avertissement-fonce);
+}
+
+@media (max-width: 720px) {
+  .ligne-champs-declaration,
+  .etapes-code-activation {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .resume-historique-abonnement {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .liste-historique-abonnement li {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .droite-historique {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+/* Fenêtre Abonnement : bouton secondaire (Copier, Coller). */
+.modale-abonnement .bouton-secondaire {
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--gris-300);
+  border-radius: var(--rayon-md, 8px);
+  background: var(--surface);
+  color: var(--gris-800);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.modale-abonnement .bouton-secondaire:hover {
+  border-color: var(--couleur-primaire);
+  color: var(--couleur-primaire-fonce);
+}
+
+/* « Déclarez votre paiement » : numéro, référence, montant puis bouton sur une ligne. */
+.ligne-champs-declaration {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 0.8fr) auto;
+}
+
+@media (max-width: 900px) {
+  .ligne-champs-declaration {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .ligne-champs-declaration {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Code d'activation : guide à gauche, saisie et aperçu du code à droite. */
+.disposition-code-activation {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: start;
+  gap: 1.4rem;
+}
+
+.colonne-guide-code,
+.colonne-saisie-code {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  min-width: 0;
+}
+
+.disposition-code-activation .etapes-code-activation {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.etat-actuel-code {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.8rem 1rem;
+  border-radius: var(--rayon-md, 8px);
+  border-left: 4px solid var(--couleur-primaire);
+  background: var(--gris-50);
+}
+
+.etat-actuel-code > span:first-child {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--gris-500);
+}
+
+.etat-actuel-code strong {
+  font-size: 1.1rem;
+  color: var(--gris-900);
+}
+
+.lien-demander-code {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.85rem;
+}
+
+.colonne-saisie-code .champ-code-activation {
+  min-height: 6.5rem;
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+  resize: vertical;
+}
+
+.apercu-code {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--rayon-md, 8px);
+  font-size: 0.92rem;
+}
+
+.apercu-code--ok {
+  background: var(--succes-clair);
+  color: var(--succes-fonce);
+  border: 1px solid color-mix(in srgb, var(--succes) 35%, transparent);
+}
+
+.apercu-code--alerte {
+  background: var(--avertissement-clair);
+  color: var(--avertissement-fonce);
+  border: 1px solid color-mix(in srgb, var(--avertissement) 35%, transparent);
+}
+
+.apercu-code--erreur {
+  background: var(--danger-clair);
+  color: var(--danger-fonce);
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
+}
+
+.ligne-actions-code {
+  align-items: center;
+}
+
+@media (max-width: 720px) {
+  .disposition-code-activation {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Code d'activation : panneau unique, sobre et centré. */
+.panneau-activation {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: 100%;
+  max-width: 620px;
+  margin: 0.5rem auto;
+  padding: 1.5rem 1.75rem;
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon-lg, 12px);
+  background: var(--surface);
+  box-shadow: var(--ombre-sm);
+}
+
+.entete-activation h4 {
+  margin: 0 0 0.35rem;
+  font-size: 1.15rem;
+  color: var(--gris-900);
+}
+
+.entete-activation p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--gris-600);
+}
+
+.statut-activation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  margin: 0;
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon-md, 8px);
+  overflow: hidden;
+}
+
+.statut-activation > div {
+  padding: 0.65rem 0.9rem;
+  background: var(--gris-50);
+}
+
+.statut-activation > div + div {
+  border-left: 1px solid var(--gris-200);
+}
+
+.statut-activation dt {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--gris-500);
+}
+
+.statut-activation dd {
+  margin: 0.15rem 0 0;
+  font-weight: 600;
+  color: var(--gris-900);
+}
+
+.champ-activation {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.champ-activation label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--gris-800);
+}
+
+.ligne-champ-activation {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.saisie-code-activation {
+  flex: 1;
+  min-width: 0;
+  height: 2.6rem;
+  padding: 0 0.8rem;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 0.9rem;
+  letter-spacing: 0.03em;
+}
+
+.saisie-code-activation[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.ligne-champ-activation .bouton-secondaire {
+  min-width: 90px;
+}
+
+.retour-activation {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.retour-activation--ok {
+  color: var(--succes-fonce);
+}
+
+.retour-activation--alerte {
+  color: var(--avertissement-fonce);
+}
+
+.retour-activation--erreur {
+  color: var(--danger-fonce);
+}
+
+.pied-activation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--gris-200);
+}
+
+.pied-activation .lien {
+  font-size: 0.88rem;
+}
+
+.pied-activation .bouton-primaire {
+  min-width: 180px;
+}
+
+.activation-reussie {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 0;
+  text-align: center;
+}
+
+.pastille-activation-reussie {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--succes-clair);
+  color: var(--succes-fonce);
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.activation-reussie h4 {
+  margin: 0;
+  font-size: 1.15rem;
+  color: var(--gris-900);
+}
+
+.activation-reussie p {
+  margin: 0 0 0.4rem;
+  color: var(--gris-600);
+}
+
+@media (max-width: 560px) {
+  .panneau-activation {
+    padding: 1.1rem;
+  }
+
+  .statut-activation {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .statut-activation > div + div {
+    border-left: none;
+    border-top: 1px solid var(--gris-200);
+  }
+
+  .pied-activation {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+}
+
+/* Tarifs et Historique : même panneau sobre que le code d'activation, plus large. */
+.panneau-activation.panneau-large {
+  max-width: 860px;
+}
+
+.grille-tarifs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.offre-tarif {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1.25rem;
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon-md, 8px);
+  background: var(--surface);
+}
+
+.offre-tarif--actuelle {
+  border-color: var(--couleur-primaire);
+  box-shadow: 0 0 0 1px var(--couleur-primaire);
+}
+
+.entete-offre {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.entete-offre h5,
+.bloc-options-tarif h5 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--gris-900);
+}
+
+.etiquette-offre {
+  padding: 0.15rem 0.55rem;
+  border-radius: var(--rayon-pilule, 999px);
+  background: var(--couleur-primaire-clair);
+  color: var(--couleur-primaire-fonce);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.prix-offre {
+  margin: 0;
+  font-family: var(--police-affichage);
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--gris-900);
+}
+
+.prix-offre span {
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--gris-500);
+}
+
+.contenu-offre {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.88rem;
+  color: var(--gris-700);
+}
+
+.contenu-offre li {
+  position: relative;
+  padding-left: 1.1rem;
+}
+
+.contenu-offre li::before {
+  content: "";
+  position: absolute;
+  left: 0.15rem;
+  top: 0.35rem;
+  width: 0.35rem;
+  height: 0.6rem;
+  border: solid var(--succes);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.durees-offre {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.durees-offre tr + tr {
+  border-top: 1px solid var(--gris-100);
+}
+
+.durees-offre th,
+.durees-offre td {
+  padding: 0.45rem 0;
+}
+
+.durees-offre th {
+  text-align: left;
+  font-weight: 500;
+  color: var(--gris-600);
+}
+
+.durees-offre td:last-child {
+  text-align: right;
+  font-weight: 600;
+  color: var(--gris-900);
+  white-space: nowrap;
+}
+
+.remise-offre {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--succes-fonce);
+}
+
+.offre-tarif > button {
+  margin-top: auto;
+}
+
+.bloc-options-tarif {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.tableau-sobre {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  border: 1px solid var(--gris-200);
+  border-radius: var(--rayon-md, 8px);
+  overflow: hidden;
+}
+
+.tableau-sobre th {
+  padding: 0.55rem 0.8rem;
+  text-align: left;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--gris-500);
+  background: var(--gris-50);
+  border-bottom: 1px solid var(--gris-200);
+}
+
+.tableau-sobre td {
+  padding: 0.6rem 0.8rem;
+  vertical-align: top;
+  color: var(--gris-800);
+  border-bottom: 1px solid var(--gris-100);
+}
+
+.tableau-sobre tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.tableau-sobre .nombre {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.tableau-sobre code {
+  font-size: 0.82rem;
+}
+
+.statut-trois {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.statut-sobre {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: var(--rayon-pilule, 999px);
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--gris-100);
+  color: var(--gris-700);
+  white-space: nowrap;
+}
+
+.statut-sobre--validee,
+.statut-sobre--paiement {
+  background: var(--succes-clair);
+  color: var(--succes-fonce);
+}
+
+.statut-sobre--en_attente,
+.statut-sobre--offert {
+  background: var(--avertissement-clair);
+  color: var(--avertissement-fonce);
+}
+
+.statut-sobre--rejetee {
+  background: var(--danger-clair);
+  color: var(--danger-fonce);
+}
+
+.statut-sobre--essai {
+  background: var(--couleur-primaire-clair);
+  color: var(--couleur-primaire-fonce);
+}
+
+@media (max-width: 640px) {
+  .statut-trois {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .statut-trois > div + div {
+    border-left: none;
+    border-top: 1px solid var(--gris-200);
+  }
+
+  .tableau-sobre-empile thead {
+    display: none;
+  }
+
+  .tableau-sobre-empile tr {
+    display: block;
+    padding: 0.5rem 0.8rem;
+    border-bottom: 1px solid var(--gris-200);
+  }
+
+  .tableau-sobre-empile tbody tr:last-child {
+    border-bottom: none;
+  }
+
+  .tableau-sobre-empile td {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.25rem 0;
+    border: none;
+    text-align: right;
+  }
+
+  .tableau-sobre-empile td::before {
+    content: attr(data-label);
+    font-size: 0.78rem;
+    color: var(--gris-500);
+    text-align: left;
+  }
+}
+
+/* Retour du 2026-12-16 : toute la largeur ; tableaux quadrillés, en-tête bien visible, angles droits. */
+.panneau-activation.panneau-large {
+  max-width: none;
+  margin: 0;
+}
+
+.tableau-sobre,
+.durees-offre {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--gris-400);
+  border-radius: 0;
+  overflow: visible;
+}
+
+.tableau-sobre th,
+.durees-offre th {
+  padding: 0.65rem 0.8rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-align: left;
+  color: var(--gris-800);
+  background: var(--gris-200);
+  border: 1px solid var(--gris-400);
+  border-bottom: 2px solid var(--gris-500);
+}
+
+.tableau-sobre td,
+.durees-offre td {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--gris-300);
+  color: var(--gris-800);
+}
+
+.tableau-sobre tbody tr:last-child td {
+  border-bottom: 1px solid var(--gris-300);
+}
+
+.tableau-sobre tbody tr:nth-child(even) td,
+.durees-offre tbody tr:nth-child(even) td {
+  background: var(--gris-50);
+}
+
+.tableau-sobre .nombre,
+.durees-offre .nombre {
+  text-align: right;
+}
+
+/* Tarifs : tableau des durées avec son en-tête. */
+.durees-offre tbody th {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: var(--gris-100);
+  border-bottom: 1px solid var(--gris-300);
+}
+
+.offre-tarif {
+  border-radius: 0;
+}
+
+@media (max-width: 640px) {
+  .tableau-sobre-empile tr {
+    border-bottom: 1px solid var(--gris-400);
+  }
+
+  .tableau-sobre-empile td {
+    border: none;
+  }
+}
+
+/* Accueil Abonnement : tableau des options. */
+.statut-sobre--aucune {
+  background: var(--gris-100);
+  color: var(--gris-600);
+}
+
+.bloc-options-accueil .note-aide {
+  margin: 0;
+}
+
+/* Accueil Abonnement : résumé en tableau. */
+.tableau-resume-abonnement td {
+  font-size: 0.95rem;
+}
+
+.marge-statut {
+  margin-left: 0.5rem;
+}
+
+/* Accueil Abonnement : guide en 3 étapes et cartes d'action. */
+.guide-renouvellement {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--gris-400);
+}
+
+.guide-renouvellement li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  background: var(--gris-50);
+}
+
+.guide-renouvellement li + li {
+  border-left: 1px solid var(--gris-300);
+}
+
+.guide-renouvellement li > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.88rem;
+  color: var(--gris-600);
+}
+
+.guide-renouvellement strong {
+  color: var(--gris-900);
+  font-size: 0.95rem;
+}
+
+.numero-guide {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  background: var(--couleur-primaire);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.grille-actions-abonnement {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 0.75rem;
+}
+
+.carte-action-abonnement {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.95rem 1rem;
+  text-align: left;
+  border: 1px solid var(--gris-300);
+  border-left: 4px solid var(--gris-400);
+  background: var(--surface);
+  color: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.carte-action-abonnement:hover {
+  border-color: var(--couleur-primaire);
+  background: color-mix(in srgb, var(--surface), var(--couleur-primaire) 5%);
+}
+
+.carte-action-abonnement--principale {
+  border-left-color: var(--couleur-primaire);
+}
+
+.icone-action-abonnement {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.6rem;
+  height: 2.6rem;
+  background: var(--couleur-primaire-clair);
+  color: var(--couleur-primaire-fonce);
+}
+
+.texte-action-abonnement {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  flex: 1;
+  min-width: 0;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--gris-600);
+}
+
+.titre-action-abonnement {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--gris-900);
+}
+
+.etiquette-action {
+  padding: 0.1rem 0.45rem;
+  background: var(--succes-clair);
+  color: var(--succes-fonce);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.etiquette-action--neutre {
+  background: var(--gris-100);
+  color: var(--gris-700);
+}
+
+.etiquette-action--attente {
+  background: var(--avertissement-clair);
+  color: var(--avertissement-fonce);
+}
+
+.fleche-action-abonnement {
+  flex-shrink: 0;
+  font-size: 1.2rem;
+  color: var(--gris-400);
+}
+
+.carte-action-abonnement:hover .fleche-action-abonnement {
+  color: var(--couleur-primaire);
+}
+
+@media (max-width: 720px) {
+  .guide-renouvellement {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .guide-renouvellement li + li {
+    border-left: none;
+    border-top: 1px solid var(--gris-300);
+  }
+
+  .grille-actions-abonnement {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Cartes d'action : même largeur (2 colonnes fixes) et même hauteur partout. */
+.grille-actions-abonnement {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+}
+
+.carte-action-abonnement {
+  height: 100%;
+  min-height: 6.2rem;
+  box-sizing: border-box;
+}
+
+.texte-action-abonnement > span:last-child {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@media (max-width: 720px) {
+  .grille-actions-abonnement {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Informations boutique : chiffres en bande et fiches quadrillées de même dimension. */
+.statut-quatre {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 1rem 0;
+  border-radius: 0;
+}
+
+.statut-quatre > div + div {
+  border-left: 1px solid var(--gris-200);
+}
+
+.statut-quatre dd {
+  font-family: var(--police-affichage);
+  font-size: 1.35rem;
+}
+
+.grille-fiches-boutique {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 1rem;
+  align-items: stretch;
+}
+
+.fiche-boutique {
+  width: 100%;
+  height: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  border: 1px solid var(--gris-400);
+  background: var(--surface);
+  font-size: 0.9rem;
+}
+
+.fiche-boutique thead th {
+  padding: 0.65rem 0.9rem;
+  text-align: left;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--gris-800);
+  background: var(--gris-200);
+  border-bottom: 2px solid var(--gris-500);
+}
+
+.fiche-boutique tbody th {
+  width: 38%;
+  padding: 0.6rem 0.9rem;
+  text-align: left;
+  font-weight: 600;
+  color: var(--gris-600);
+  background: var(--gris-50);
+  border: 1px solid var(--gris-300);
+  vertical-align: top;
+}
+
+.fiche-boutique tbody td {
+  padding: 0.6rem 0.9rem;
+  color: var(--gris-900);
+  border: 1px solid var(--gris-300);
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+/* Les fiches plus courtes gardent la même hauteur : la dernière ligne prend le reste. */
+.fiche-boutique tbody tr:last-child th,
+.fiche-boutique tbody tr:last-child td {
+  height: 100%;
+}
+
+.titre-fiche-avec-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.bouton-fiche {
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--couleur-primaire);
+  background: var(--surface);
+  color: var(--couleur-primaire-fonce);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  cursor: pointer;
+}
+
+.bouton-fiche:hover {
+  background: var(--couleur-primaire);
+  color: #fff;
+}
+
+@media (max-width: 720px) {
+  .statut-quatre {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .statut-quatre > div:nth-child(3) {
+    border-left: none;
+  }
+
+  .statut-quatre > div:nth-child(n + 3) {
+    border-top: 1px solid var(--gris-200);
+  }
+
+  .grille-fiches-boutique {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: auto;
+  }
+}
+
+/* Informations boutique : bandeau avec le logo bien visible, espacements réguliers. */
+.corps-infos-boutique {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.corps-infos-boutique .statut-quatre {
+  margin: 0;
+}
+
+.bandeau-infos-boutique {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--gris-400);
+  background: var(--surface);
+}
+
+.cadre-logo-boutique {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 128px;
+  height: 128px;
+  padding: 0.5rem;
+  border: 1px solid var(--gris-300);
+  background: #fff;
+}
+
+.cadre-logo-boutique img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.logo-boutique-absent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+  color: var(--gris-500);
+}
+
+.initiale-logo-boutique {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  background: var(--couleur-primaire-clair);
+  color: var(--couleur-primaire-fonce);
+  font-family: var(--police-affichage);
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+
+.identite-infos-boutique {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.identite-infos-boutique h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  color: var(--gris-900);
+}
+
+.identite-infos-boutique p {
+  margin: 0;
+  color: var(--gris-600);
+  overflow-wrap: anywhere;
+}
+
+.pastilles-infos-boutique {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.bouton-logo-boutique {
+  margin-top: 0.2rem;
+}
+
+@media (max-width: 640px) {
+  .bandeau-infos-boutique {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 1rem;
+  }
+
+  .cadre-logo-boutique {
+    width: 96px;
+    height: 96px;
+  }
+}
+
+/* Informations boutique (correctif) : pas de lignes étirées ; fiches à hauteur naturelle, en 2 colonnes équilibrées. */
+.grille-fiches-boutique {
+  display: block;
+  columns: 2;
+  column-gap: 1rem;
+}
+
+.grille-fiches-boutique > .fiche-boutique {
+  height: auto;
+  margin: 0 0 1rem;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.fiche-boutique tbody tr:last-child th,
+.fiche-boutique tbody tr:last-child td {
+  height: auto;
+}
+
+.fiche-boutique tbody th,
+.fiche-boutique tbody td {
+  padding: 0.5rem 0.9rem;
+  line-height: 1.4;
+}
+
+.corps-infos-boutique {
+  gap: 1rem;
+}
+
+@media (max-width: 720px) {
+  .grille-fiches-boutique {
+    columns: 1;
+  }
+}
+
+/* Informations boutique → Modifier : sections encadrées et champs sur une grille régulière. */
+.formulaire-infos-boutique {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.section-formulaire-boutique {
+  border: 1px solid var(--gris-400);
+  background: var(--surface);
+}
+
+.entete-section-boutique {
+  margin: 0;
+  padding: 0.6rem 1rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--gris-800);
+  background: var(--gris-200);
+  border-bottom: 2px solid var(--gris-500);
+}
+
+.corps-section-boutique {
+  padding: 1rem;
+}
+
+.grille-formulaire-boutique {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem 1.25rem;
+}
+
+.grille-formulaire-boutique--trois {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.champ-formulaire-boutique {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.champ-formulaire-boutique > span {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--gris-700);
+}
+
+.champ-formulaire-boutique input,
+.champ-formulaire-boutique select {
+  width: 100%;
+  box-sizing: border-box;
+  height: 2.5rem;
+}
+
+.ligne-logo-formulaire {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.actions-logo-formulaire {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.actions-logo-formulaire .note-aide {
+  margin: 0;
+}
+
+.boutons-logo-formulaire {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.boutons-logo-formulaire .bouton-fiche {
+  padding: 0.45rem 0.9rem;
+  font-size: 0.85rem;
+}
+
+.bouton-fiche--danger {
+  border-color: var(--danger);
+  color: var(--danger-fonce);
+}
+
+.bouton-fiche--danger:hover {
+  background: var(--danger);
+  color: #fff;
+}
+
+.infos-compte-formulaire {
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--gris-600);
+}
+
+@media (max-width: 720px) {
+  .grille-formulaire-boutique,
+  .grille-formulaire-boutique--trois {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ligne-logo-formulaire {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* Modifier : logo à côté de Boutique, Vente à côté de Mon compte. */
+.formulaire-infos-boutique {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-areas:
+    "erreur erreur erreur erreur"
+    "logo boutique boutique boutique"
+    "vente vente compte compte";
+  gap: 1rem;
+  align-items: stretch;
+}
+
+.erreur-formulaire-boutique {
+  grid-area: erreur;
+}
+
+.section-logo {
+  grid-area: logo;
+}
+
+.section-boutique {
+  grid-area: boutique;
+}
+
+.section-vente {
+  grid-area: vente;
+}
+
+.section-compte {
+  grid-area: compte;
+}
+
+/* Sans « Mon compte », Vente prend toute la ligne. */
+.formulaire-infos-boutique:not(:has(.section-compte)) .section-vente {
+  grid-column: 1 / -1;
+}
+
+.section-logo .ligne-logo-formulaire {
+  flex-direction: column;
+  align-items: center;
+  gap: 0.8rem;
+  text-align: center;
+}
+
+.section-logo .actions-logo-formulaire {
+  align-items: center;
+}
+
+.section-logo .boutons-logo-formulaire {
+  justify-content: center;
+}
+
+.section-logo .cadre-logo-boutique {
+  width: 112px;
+  height: 112px;
+}
+
+@media (max-width: 900px) {
+  .formulaire-infos-boutique {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "erreur"
+      "logo"
+      "boutique"
+      "vente"
+      "compte";
+  }
+
+  .formulaire-infos-boutique:not(:has(.section-compte)) .section-vente {
+    grid-column: auto;
+  }
+}
+
+/* Message d'erreur placé hors de la grille : pas de rangée vide en haut. */
+.formulaire-infos-boutique {
+  grid-template-areas:
+    "logo boutique boutique boutique"
+    "vente vente compte compte";
+}
+
+@media (max-width: 900px) {
+  .formulaire-infos-boutique {
+    grid-template-areas:
+      "logo"
+      "boutique"
+      "vente"
+      "compte";
+  }
+}
+
+/* Mises à jour : bandeau de nouvelle version et pastille sur la carte de Réglages. */
+.bandeau-nouvelle-version {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 1rem;
+  background: var(--couleur-primaire-clair);
+  color: var(--couleur-primaire-tres-fonce, var(--couleur-primaire-fonce));
+  border-bottom: 1px solid var(--couleur-primaire);
+  font-size: 0.9rem;
+}
+
+.bandeau-nouvelle-version--importante {
+  background: var(--avertissement-clair);
+  color: var(--avertissement-fonce);
+  border-bottom-color: var(--avertissement);
+}
+
+.actions-bandeau-version {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.bouton-bandeau-version {
+  padding: 0.3rem 0.8rem;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bouton-bandeau-version:hover {
+  background: var(--surface);
+}
+
+.fermer-bandeau-version {
+  width: 1.8rem;
+  height: 1.8rem;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.pastille-nouvelle-version {
+  display: inline-block;
+  margin-top: 0.35rem;
+  padding: 0.1rem 0.5rem;
+  background: var(--avertissement-clair);
+  color: var(--avertissement-fonce);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.etapes-installation {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.etapes-installation li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  font-size: 0.9rem;
+  color: var(--gris-700);
+}
+
+@media (max-width: 640px) {
+  .bandeau-nouvelle-version {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* Fenêtre Mises à jour : cadre d'état, bande de versions, nouveautés. */
+.etat-mise-a-jour {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--gris-400);
+  border-left: 5px solid var(--gris-400);
+  background: var(--surface);
+}
+
+.etat-mise-a-jour--a-jour {
+  border-left-color: var(--succes);
+}
+
+.etat-mise-a-jour--disponible {
+  border-left-color: var(--couleur-primaire);
+}
+
+.etat-mise-a-jour--importante {
+  border-left-color: var(--avertissement);
+}
+
+.etat-mise-a-jour--hors-ligne {
+  border-left-color: var(--gris-500);
+}
+
+.icone-etat-mise-a-jour {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 3.4rem;
+  height: 3.4rem;
+  background: var(--gris-100);
+  color: var(--gris-600);
+}
+
+.etat-mise-a-jour--a-jour .icone-etat-mise-a-jour {
+  background: var(--succes-clair);
+  color: var(--succes-fonce);
+}
+
+.etat-mise-a-jour--disponible .icone-etat-mise-a-jour {
+  background: var(--couleur-primaire-clair);
+  color: var(--couleur-primaire-fonce);
+}
+
+.etat-mise-a-jour--importante .icone-etat-mise-a-jour {
+  background: var(--avertissement-clair);
+  color: var(--avertissement-fonce);
+}
+
+.texte-etat-mise-a-jour {
+  flex: 1;
+  min-width: 0;
+}
+
+.texte-etat-mise-a-jour h4 {
+  margin: 0 0 0.3rem;
+  font-size: 1.15rem;
+  color: var(--gris-900);
+}
+
+.texte-etat-mise-a-jour p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--gris-600);
+}
+
+.bouton-telecharger-version {
+  flex-shrink: 0;
+  min-width: 170px;
+  padding: 0.7rem 1.2rem;
+}
+
+.valeur-verification {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.liste-nouveautes {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.liste-nouveautes li {
+  position: relative;
+  padding: 0.6rem 1rem 0.6rem 2.4rem;
+  font-size: 0.92rem;
+  color: var(--gris-800);
+}
+
+.liste-nouveautes li + li {
+  border-top: 1px solid var(--gris-200);
+}
+
+.liste-nouveautes li::before {
+  content: "";
+  position: absolute;
+  left: 1.05rem;
+  top: 0.85rem;
+  width: 0.4rem;
+  height: 0.7rem;
+  border: solid var(--succes);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.note-bas-mises-a-jour {
+  margin: 0;
+}
+
+@media (max-width: 640px) {
+  .etat-mise-a-jour {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .bouton-telecharger-version {
+    width: 100%;
+  }
+}

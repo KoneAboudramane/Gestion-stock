@@ -1401,3 +1401,46 @@ select,
 textarea {
   border-radius: 0 !important;
 }
+
+/* Tarifs dans les autres devises (composants/GrillesAutresDevises.tsx). */
+.lien-danger {
+  color: var(--danger);
+}
+
+.actions-ligne {
+  display: flex;
+  gap: 0.8rem;
+  justify-content: flex-end;
+  white-space: nowrap;
+}
+
+/* Page Versions des applis. */
+.message-succes {
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--succes);
+  background: var(--succes-clair);
+  color: var(--succes-fonce);
+}
+
+.marge-badge {
+  margin-left: 0.5rem;
+}
+
+.choix-source-version {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--bordure, #cbd5e1);
+}
+
+.choix-source-version legend {
+  padding: 0 0.4rem;
+  font-weight: 600;
+}
+
+.nouveautes-version {
+  max-width: 420px;
+  white-space: pre-line;
+}

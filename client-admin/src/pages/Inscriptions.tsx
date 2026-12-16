@@ -157,6 +157,7 @@ function TraiterDemande({
               <Info libelle="Adresse">{demande.boutique_adresse}</Info>
               <Info libelle="Téléphone">{demande.boutique_telephone}</Info>
               <Info libelle="E-mail">{demande.boutique_email}</Info>
+              <Info libelle="Pays">{demande.boutique_pays_nom}</Info>
               <Info libelle="Devise">{demande.boutique_devise}</Info>
             </dl>
           </section>

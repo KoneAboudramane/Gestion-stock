@@ -3,6 +3,7 @@ import { URL_BASE_API } from "../config";
 
 import * as abonnement from "../services/abonnement";
 import * as abonnementAdmin from "../services/abonnementAdmin";
+import { lireCodeActivation } from "../services/activation";
 import * as achats from "../services/achats";
 import * as alertesSysteme from "../services/alertesSysteme";
 import * as auth from "../services/auth";
@@ -219,6 +220,8 @@ export function enregistrerLesHandlers(): void {
   ipcMain.handle("abonnement:activerParCode", (_evt, boutiqueId: string, code: string) =>
     executerEnSecurite(() => abonnement.activerParCode(boutiqueId, code)),
   );
+  // Aperçu d'un code pendant la saisie : signature vérifiée et contenu lu, rien n'est enregistré.
+  ipcMain.handle("abonnement:lireCode", (_evt, code: string) => executerEnSecurite(() => lireCodeActivation(code)));
   ipcMain.handle("admin:boutiqueLocale", () => abonnementAdmin.obtenirBoutiqueLocale());
   ipcMain.handle("admin:abonnementEnAttente", () => abonnementAdmin.lireAbonnementEnAttente());
   ipcMain.handle(
@@ -1079,6 +1082,15 @@ export function enregistrerLesHandlers(): void {
     (_evt, session: auth.Session, declaration: comptes.DeclarationPaiementAbonnement) =>
       executerEnSecuriteAsync(() => comptes.declarerPaiementAbonnement(session, declaration)),
   );
+  ipcMain.handle("comptes:etatPaiementEnLigne", (_evt, session: auth.Session) =>
+    executerEnSecuriteAsync(() => comptes.etatPaiementEnLigne(session)),
+  );
+  ipcMain.handle("comptes:ouvrirPaiementEnLigne", (_evt, session: auth.Session, choix: comptes.ChoixPaiementEnLigne) =>
+    executerEnSecuriteAsync(() => comptes.ouvrirPaiementEnLigne(session, choix)),
+  );
+  ipcMain.handle("comptes:statutPaiementEnLigne", (_evt, session: auth.Session, reference: string) =>
+    executerEnSecuriteAsync(() => comptes.statutPaiementEnLigne(session, String(reference))),
+  );
   ipcMain.handle("comptes:listerUtilisateurs", (_evt, session: auth.Session) =>
     executerEnSecuriteAsync(() => comptes.listerUtilisateurs(session)),
   );
@@ -1280,4 +1292,18 @@ export function enregistrerLesHandlers(): void {
   // Adresse fixe de téléchargement de l'appli Android (QR code de Informations
   // boutique) : même serveur que l'API, route Django /telecharger/android/.
   ipcMain.handle("systeme:urlAppliAndroid", () => `${URL_BASE_API.replace(/\/api\/?$/, "")}/telecharger/android/`);
+  // Nouvelle version publiée (site d'administration → Versions) ? Signalée seulement, jamais bloquante.
+  ipcMain.handle("systeme:verifierMiseAJour", () =>
+    executerEnSecuriteAsync(async () => {
+      const plateforme = process.platform === "darwin" ? "mac" : "windows";
+      const installee = app.getVersion();
+      const reponse = await fetch(
+        `${URL_BASE_API.replace(/\/$/, "")}/versions/derniere/?plateforme=${plateforme}&version=${encodeURIComponent(installee)}`,
+        { signal: AbortSignal.timeout(10_000) },
+      );
+      if (!reponse.ok) throw new Error(`Le serveur n'a pas répondu (${reponse.status}).`);
+      const corps = (await reponse.json()) as { derniere: unknown; mise_a_jour_disponible: boolean };
+      return { plateforme, installee, derniere: corps.derniere, disponible: !!corps.mise_a_jour_disponible };
+    }),
+  );
 }

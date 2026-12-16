@@ -114,11 +114,15 @@ export interface AbonnementDetail {
     montant: string;
     mode_libelle: string;
     reference: string;
+    /** Numéro qui a payé (vide : déclaration d'une appli pas à jour). */
+    numero_payeur?: string;
     statut: "en_attente" | "validee" | "rejetee";
     statut_libelle: string;
     motif_rejet: string;
   }[];
   /** Vide tant que l'administrateur n'a pas saisi ses prix. */
+  /** Devise ISO de l'abonnement (pays de la boutique) : XOF, XAF… */
+  devise_abonnement?: string;
   tarifs: { formule: string; formule_libelle: string; duree_mois: number; prix: string; remise: string }[];
   /** Options payantes (formule Essentiel ; comprises dans Pro) : prix et état pour cette boutique. */
   tarifs_options?: { option: string; option_libelle: string; duree_mois: number; prix: string; remise: string }[];
@@ -134,6 +138,8 @@ export interface AbonnementDetail {
     }
   >;
   renouvellement: { numeros: { operateur: string; numero: string }[]; whatsapp: string; instructions: string };
+  /** Téléphone de l\'utilisateur, pour pré-remplir « Numéro qui a payé ». */
+  telephone_payeur?: string;
 }
 
 /** « J'ai payé » : paiement Mobile Money déclaré, à valider par l'administrateur. */
@@ -145,11 +151,84 @@ export interface DeclarationPaiementAbonnement {
   montant: number;
   mode: string;
   reference: string;
+  /** Numéro Mobile Money qui a envoyé l'argent. */
+  numeroPayeur?: string;
 }
 
 export function abonnementBoutique(): Promise<ResultatEcriture<AbonnementDetail>> {
   return executerEnSecurite(async () => {
     const reponse = await apiFetch("/boutique/abonnement/");
+    if (!reponse.ok) throw new ErreurApi(await extraireMessageErreur(reponse));
+    return reponse.json();
+  });
+}
+
+// --- Paiement en ligne de l'abonnement (paiements.PaiementEnLigne côté serveur) ---
+
+export interface PaiementEnLigneResume {
+  reference: string;
+  statut: "en_attente" | "reussi" | "echoue";
+  statut_libelle: string;
+  formule: string;
+  option: string;
+  duree_mois: number;
+  montant: string;
+  devise: string;
+  moyen: string;
+  numero_payeur: string;
+  url_paiement: string;
+  message: string;
+  date: string;
+  date_confirmation: string | null;
+}
+
+export interface EtatPaiementEnLigne {
+  /** Bouton « Payer en ligne » affiché (prestataire actif et tarifs saisis pour la devise). */
+  disponible: boolean;
+  prestataire: string;
+  /** Simulateur de développement : aucun argent réel. */
+  simulation: boolean;
+  devise: string;
+  formule: string;
+  /** Téléphone de l'utilisateur, pour pré-remplir le numéro Mobile Money (modifiable). */
+  telephone_payeur: string;
+  tarifs: AbonnementDetail["tarifs"];
+  tarifs_options: NonNullable<AbonnementDetail["tarifs_options"]>;
+  options: NonNullable<AbonnementDetail["options"]>;
+  paiements: PaiementEnLigneResume[];
+}
+
+export interface ChoixPaiementEnLigne {
+  formule?: string;
+  option?: string;
+  dureeMois: number;
+  /** La carte se saisit sur la page du prestataire ; le numéro n'est demandé que pour Mobile Money. */
+  moyen: "mobile_money" | "carte";
+  numero: string;
+}
+
+export function etatPaiementEnLigne(): Promise<ResultatEcriture<EtatPaiementEnLigne>> {
+  return executerEnSecurite(async () => {
+    const reponse = await apiFetch("/paiements/abonnement/");
+    if (!reponse.ok) throw new ErreurApi(await extraireMessageErreur(reponse));
+    return reponse.json();
+  });
+}
+
+export function ouvrirPaiementEnLigne(choix: ChoixPaiementEnLigne): Promise<ResultatEcriture<PaiementEnLigneResume>> {
+  return executerEnSecurite(async () => {
+    const reponse = await apiFetch("/paiements/abonnement/", {
+      method: "POST",
+      body: JSON.stringify({ formule: choix.formule ?? "", option: choix.option ?? "", duree_mois: choix.dureeMois, moyen: choix.moyen, numero: choix.numero }),
+    });
+    if (!reponse.ok) throw new ErreurApi(await extraireMessageErreur(reponse));
+    return reponse.json();
+  });
+}
+
+export function statutPaiementEnLigne(reference: string): Promise<ResultatEcriture<PaiementEnLigneResume>> {
+  return executerEnSecurite(async () => {
+    const reponse = await apiFetch(`/paiements/abonnement/${encodeURIComponent(reference)}/`);
     if (!reponse.ok) throw new ErreurApi(await extraireMessageErreur(reponse));
     return reponse.json();
   });
@@ -166,6 +245,7 @@ export function declarerPaiementAbonnement(declaration: DeclarationPaiementAbonn
         montant: declaration.montant,
         mode: declaration.mode,
         reference: declaration.reference,
+        numero_payeur: declaration.numeroPayeur ?? "",
       }),
     });
     if (!reponse.ok) throw new ErreurApi(await extraireMessageErreur(reponse));

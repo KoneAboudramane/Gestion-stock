@@ -96,7 +96,8 @@ async function messageErreur(reponse: Response): Promise<string> {
 
 async function envoyer(chemin: string, options: RequestInit = {}, avecJeton = true): Promise<Response> {
   const entetes = new Headers(options.headers);
-  if (options.body !== undefined) entetes.set("Content-Type", "application/json");
+  // Un FormData (envoi de fichier) fixe lui-même son type, avec la frontière des parties.
+  if (options.body !== undefined && !(options.body instanceof FormData)) entetes.set("Content-Type", "application/json");
   if (avecJeton && jetons) entetes.set("Authorization", `Bearer ${jetons.access}`);
   try {
     return await fetch(`${BASE_URL}${chemin}`, { ...options, headers: entetes });

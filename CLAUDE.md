@@ -22,7 +22,8 @@ Client **Electron + React + SQLite** (appli locale, hors-ligne), qui se synchron
 - `ModeleBase` (abstrait) — hérité par tous. Champs : id (UUID), date_creation, date_modification, synchronise, date_synchronisation.
 
 ### comptes
-- `Boutique` — entité centrale. nom, adresse, telephone, email, logo, devise (déf. "FCFA"), actif.
+- `Boutique` — entité centrale. nom, adresse, telephone, email, logo, devise (déf. "FCFA", affichée), pays (ISO, déf. "CI" ; fixe la **devise de l'abonnement** `devise_abonnement`, voir `comptes/pays.py` ; champ protégé de la synchro, réglé par l'admin), actif.
+- `GrilleTarifaire` — devise (ISO, unique), prix mensuels formules et options. **Tarifs d'abonnement hors XOF** ; XOF reste dans `ReglagesPlateforme`, remises par durée communes. Pas de grille = pas de tarif ni de paiement en ligne pour cette devise.
 - `Role` — boutique (FK), nom, permissions (JSON).
 - `Utilisateur(AbstractUser)` — boutique (FK, null), role (FK, null), telephone.
 
@@ -80,6 +81,7 @@ Client **Electron + React + SQLite** (appli locale, hors-ligne), qui se synchron
 
 ### configuration
 - `Parametre` — boutique (FK), cle, valeur. unique_together(boutique, cle). Réglages dynamiques (devise, TVA, format ticket). **PAS l'interface** (elle reste dans le code React).
+- `VersionAppli` — plateforme {windows|android|mac}, numero (« 3.1.0 », comparé chiffre par chiffre), nouveautes, importante, fichier (dans `TELECHARGEMENTS_DIR`) ou nom_fichier_depose (déposé à la main), taille, publiee_par. **Pas de boutique, pas synchronisé.** Publiée par le superuser (site admin → Versions, `api/admin/versions/`) ; `api/versions/derniere/?plateforme=&version=` (public) dit aux applis s'il y a plus récent ; `/telecharger/<plateforme>/` sert le dernier fichier. Les applis **signalent** la nouvelle version au Patron (les autres seulement si le Patron l'active), **jamais de blocage** : il télécharge s'il veut.
 
 ### synchronisation
 - `JournalSync` — boutique (FK), appareil, table (ex. "ventes.Vente"), enregistrement_id (UUID), action {cree|modifie|supprime}, statut {en_attente|synchronise|conflit}, donnees (JSON).
@@ -90,6 +92,10 @@ Client **Electron + React + SQLite** (appli locale, hors-ligne), qui se synchron
 - API `/api/admin/…` : connexion en 2 étapes (`admin/connexion/` puis `admin/connexion/code/`), jeton marqué `espace_admin`, session bornée à 12 h ; permissions `EstAdmin`, `EstSuperAdmin`, `a_le_droit_admin(cle)`. Les API de l'Espace Admin du bureau (`comptes/views.py`) appliquent les mêmes droits et écrivent au journal (origine `bureau`). L'admin Django est réservé au superuser.
 - Client **`client-admin`** (Vite + React, port 5175) : site d'administration séparé, à publier sur un sous-domaine ; son origine doit figurer dans `CORS_ALLOWED_ORIGINS`.
 - Fichiers d'API : `views.py` (connexion, profil), `api_boutiques.py` (tableau de bord, boutiques, inscriptions, création), `api_abonnements.py` (paiements, registre, code d'activation, réseau, signalements, comptes), `api_principal.py` (superuser : administrateurs, réglages plateforme, journal ; + changer son mot de passe). Aucune donnée métier des boutiques n'y est lue. `Boutique.actif` n'est appliqué nulle part : ne pas proposer de « désactiver une boutique » sans décider d'abord ce que ça bloque.
+
+### paiements
+- `TransactionMobileMoney` — squelette Phase 2 (paiement de vente, adaptateurs simulés).
+- `PaiementEnLigne` — boutique, demandeur, formule | option, duree_mois, montant, devise, prestataire, moyen {mobile_money|carte}, numero_payeur (Mobile Money seulement, pré-rempli avec le téléphone du compte, modifiable ; la carte se saisit chez le prestataire), reference (unique), reference_prestataire, statut {en_attente|reussi|echoue}, url_paiement, paiement_abonnement (FK). **Paiement de l'abonnement en ligne** : montant calculé par le serveur (`prix_officiel`), période inscrite au registre (mode `en_ligne`) seulement après vérification auprès du prestataire, une seule fois. Prestataires dans `paiements/prestataires.py` : CinetPay (actif si clés `CINETPAY_APIKEY`/`CINETPAY_SITE_ID` + interrupteur `ReglagesPlateforme.paiement_en_ligne_actif`), simulateur en développement (DEBUG). Payer : Patron ou rôle `gerer_tresorerie`.
 
 ## Logique métier attendue (dans les vues/services, pas dans les modèles)
 

@@ -6,6 +6,7 @@ import CarteOption from "../composants/CarteOption";
 import { Erreur } from "../composants/Commun";
 import FicheAcces from "../composants/FicheAcces";
 import { date, motDePasseProvisoire } from "../format";
+import { PAYS } from "../pays";
 import type { ResumeBoutique } from "../types";
 
 /**
@@ -33,6 +34,7 @@ const VIDE = {
   boutique_telephone: "",
   boutique_email: "",
   boutique_devise: "FCFA",
+  boutique_pays: "CI",
   formule: "essentiel",
   essai_jours: 15,
   synchro_autorisee: false,
@@ -238,7 +240,19 @@ export default function CreerBoutique() {
               {champ("boutique_telephone", "Téléphone", { type: "tel", indice: "ex. 07 00 00 00 00" })}
               {champ("boutique_adresse", "Adresse", { indice: "ex. Marché d'Adjamé, Abidjan" })}
               {champ("boutique_email", "E-mail", { type: "email" })}
-              {champ("boutique_devise", "Devise")}
+              {champ("boutique_devise", "Devise affichée")}
+              <label>
+                Pays<span className="requis"> *</span>
+                <select value={champs.boutique_pays} onChange={(e) => maj("boutique_pays", e.target.value as never)}>
+                  {PAYS.map((p) => (
+                    <option key={p.code} value={p.code}>
+                      {p.nom}
+                    </option>
+                  ))}
+                </select>
+                <small className="aide">Fixe la devise de l'abonnement.</small>
+                {erreurs.boutique_pays && <small className="erreur-champ">{erreurs.boutique_pays}</small>}
+              </label>
             </div>
           </>
         )}

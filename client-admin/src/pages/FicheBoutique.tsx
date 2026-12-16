@@ -121,6 +121,7 @@ export default function FicheBoutique({ id, surFermer, surModifiee }: Props) {
   const formuleChoisie = formule ?? fiche.formule;
   const fin = fiche.date_expiration_abonnement ? new Date(fiche.date_expiration_abonnement) : null;
   const depart = fin && fin > new Date() ? fin : new Date();
+  const deviseAbo = fiche.devise_abonnement === "XOF" ? "FCFA" : fiche.devise_abonnement;
   const tarif = fiche.tarifs?.find((t) => t.formule === formuleChoisie && t.duree_mois === duree) ?? null;
   const joursEssai = essaiJours ?? (Number(essaiJoursSaisis) >= 1 ? Math.floor(Number(essaiJoursSaisis)) : null);
   const finEssai = joursEssai ? finEssaiDans(joursEssai) : null;
@@ -251,6 +252,27 @@ export default function FicheBoutique({ id, surFermer, surModifiee }: Props) {
               <Info libelle="E-mail">{fiche!.email}</Info>
               <Info libelle="Adresse">{fiche!.adresse}</Info>
               <Info libelle="Devise">{fiche!.devise}</Info>
+              <Info libelle="Pays">
+                {fiche!.peut.paiements ? (
+                  <select
+                    value={fiche!.pays}
+                    disabled={enregistrement}
+                    onChange={(e) => {
+                      const choix = fiche!.liste_pays.find((p) => p.code === e.target.value);
+                      if (choix && window.confirm(`Passer la boutique en ${choix.nom} ? Son abonnement sera facturé en ${choix.devise}.`))
+                        modifier({ pays: choix.code }, `Pays : ${choix.nom} (abonnement en ${choix.devise}).`);
+                    }}
+                  >
+                    {fiche!.liste_pays.map((p) => (
+                      <option key={p.code} value={p.code}>
+                        {p.nom} ({p.devise})
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  `${fiche!.pays_nom} (${fiche!.devise_abonnement})`
+                )}
+              </Info>
               <Info libelle="Créée le">{date(fiche!.date_creation)}</Info>
             </dl>
           </section>
@@ -325,7 +347,7 @@ export default function FicheBoutique({ id, surFermer, surModifiee }: Props) {
                     <span className="sous-info">
                       jusqu'au {date(ajouterMois(nature === "ajustement" ? new Date() : depart, mois).toISOString())}
                     </span>
-                    {t && <span className="prix-duree-abonnement">{montant(t.prix)}</span>}
+                    {t && <span className="prix-duree-abonnement">{montant(t.prix, deviseAbo)}</span>}
                     {t && Number(t.remise) > 0 && <span className="sous-info">−{Number(t.remise)} %</span>}
                   </button>
                 );
@@ -362,7 +384,7 @@ export default function FicheBoutique({ id, surFermer, surModifiee }: Props) {
                 <label>
                   Montant reçu
                   <input type="number" min={0} step="any" value={montantSaisi} onChange={(e) => setMontantSaisi(e.target.value)} />
-                  <span className="note-aide">{tarif ? `Tarif : ${montant(tarif.prix)}` : "Pas de tarif saisi pour ce choix."}</span>
+                  <span className="note-aide">{tarif ? `Tarif : ${montant(tarif.prix, deviseAbo)}` : `Pas de tarif saisi pour ce choix (${fiche!.devise_abonnement}).`}</span>
                 </label>
                 <label>
                   Payé par

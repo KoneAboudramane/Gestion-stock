@@ -160,6 +160,7 @@ def demander_inscription(donnees_boutique, donnees_utilisateur, formule=Boutique
         boutique_telephone=donnees_boutique.get("telephone", ""),
         boutique_email=donnees_boutique.get("email", ""),
         boutique_devise=donnees_boutique.get("devise") or "FCFA",
+        boutique_pays=donnees_boutique.get("pays") or "CI",
         username=donnees_utilisateur["username"],
         email=donnees_utilisateur["email"],
         telephone=donnees_utilisateur.get("telephone", ""),
@@ -203,6 +204,7 @@ def approuver_inscription(demande, date_expiration_abonnement, formule=None):
             "telephone": demande.boutique_telephone,
             "email": demande.boutique_email,
             "devise": demande.boutique_devise,
+            "pays": demande.boutique_pays,
         },
         {
             "username": demande.username,
@@ -483,7 +485,9 @@ def ajouter_mois(date, mois):
     return date.replace(year=annee, month=mois_cible, day=jour)
 
 
-def demander_renouvellement(boutique, demandeur, formule, duree_mois, montant, mode, reference, note="", option=""):
+def demander_renouvellement(
+    boutique, demandeur, formule, duree_mois, montant, mode, reference, note="", option="", numero_payeur=""
+):
     reference = reference.strip()
     if DemandeRenouvellement.objects.filter(reference__iexact=reference).exclude(
         statut=DemandeRenouvellement.Statut.REJETEE
@@ -499,6 +503,7 @@ def demander_renouvellement(boutique, demandeur, formule, duree_mois, montant, m
         montant=montant,
         mode=mode,
         reference=reference,
+        numero_payeur=numero_payeur,
         note=note,
     )
     if settings.ADMIN_EMAIL:
@@ -508,7 +513,8 @@ def demander_renouvellement(boutique, demandeur, formule, duree_mois, montant, m
                 f"Boutique : {boutique.nom}\n"
                 f"{demande.get_option_display() if demande.option else 'Formule : ' + demande.get_formule_display()}, {demande.get_duree_mois_display()}\n"
                 f"Montant : {montant} par {demande.get_mode_display()}\n"
-                f"Référence : {reference}\n\n"
+                f"Référence : {reference}\n"
+                f"Numéro qui a payé : {numero_payeur or 'non indiqué'}\n\n"
                 "À valider dans l'espace admin : /admin/comptes/demanderenouvellement/"
             ),
             from_email=settings.DEFAULT_FROM_EMAIL,
@@ -518,36 +524,39 @@ def demander_renouvellement(boutique, demandeur, formule, duree_mois, montant, m
     return demande
 
 
+def inscrire_periode_payee(boutique, formule, option, duree_mois, montant, mode, reference, note, par=None):
+    """
+    Inscrit au registre une période payée : formule (à la suite de l'abonnement
+    en cours) ou option (à la suite de l'option en cours). Commun à la
+    validation manuelle (« J'ai payé ») et au paiement en ligne confirmé.
+    """
+    if option:
+        return enregistrer_option(
+            boutique, option, PaiementAbonnement.Nature.PAIEMENT,
+            fin=ajouter_mois(point_depart_option(boutique, option), duree_mois),
+            montant=montant, mode=mode, reference=reference, note=note, par=par,
+        )
+    return enregistrer_periode_abonnement(
+        boutique,
+        ajouter_mois(point_depart_renouvellement(boutique), duree_mois),
+        formule,
+        nature=PaiementAbonnement.Nature.PAIEMENT,
+        montant=montant,
+        mode=mode,
+        reference=reference,
+        note=note,
+        par=par,
+    )
+
+
 @transaction.atomic
 def valider_demande_renouvellement(demande, par=None):
     """Inscrit la période payée au registre : elle démarre à la fin de l'abonnement en cours."""
     if demande.statut != DemandeRenouvellement.Statut.EN_ATTENTE:
         raise ValidationError("Cette demande a déjà été traitée.")
-    boutique = demande.boutique
-    if demande.option:
-        # Option payante : s'ajoute à la fin de l'option en cours (ou part d'aujourd'hui).
-        demande.paiement = enregistrer_option(
-            boutique, demande.option, PaiementAbonnement.Nature.PAIEMENT,
-            fin=ajouter_mois(point_depart_option(boutique, demande.option), demande.duree_mois),
-            montant=demande.montant, mode=demande.mode, reference=demande.reference,
-            note=f"Déclaré dans l'appli ({demande.get_duree_mois_display()})", par=par,
-        )
-        demande.statut = DemandeRenouvellement.Statut.VALIDEE
-        demande.traitee_par = par if par is not None and par.pk else None
-        demande.date_traitement = timezone.now()
-        demande.save()
-        return demande
-    fin = ajouter_mois(point_depart_renouvellement(boutique), demande.duree_mois)
-    demande.paiement = enregistrer_periode_abonnement(
-        boutique,
-        fin,
-        demande.formule,
-        nature=PaiementAbonnement.Nature.PAIEMENT,
-        montant=demande.montant,
-        mode=demande.mode,
-        reference=demande.reference,
-        note=f"Déclaré dans l'appli ({demande.get_duree_mois_display()})",
-        par=par,
+    demande.paiement = inscrire_periode_payee(
+        demande.boutique, demande.formule, demande.option, demande.duree_mois, demande.montant, demande.mode,
+        demande.reference, f"Déclaré dans l'appli ({demande.get_duree_mois_display()})", par=par,
     )
     demande.statut = DemandeRenouvellement.Statut.VALIDEE
     demande.traitee_par = par if par is not None and par.pk else None
@@ -579,26 +588,57 @@ def demarrer_essai(boutique, par=None):
     )
 
 
-def grille_tarifs():
-    """Prix de chaque formule pour 1, 3, 6 et 12 mois (comptes.ReglagesPlateforme), arrondis à l'unité."""
-    from decimal import ROUND_HALF_UP, Decimal
+def source_tarifs(devise=None):
+    """
+    Où lire les prix mensuels d'une devise : ReglagesPlateforme pour le franc CFA
+    de l'Ouest (XOF, la grille historique), une GrilleTarifaire sinon. None si
+    aucune grille n'existe pour cette devise (aucun tarif affiché).
+    """
+    from .models import GrilleTarifaire, ReglagesPlateforme
+    from .pays import DEVISE_PAR_DEFAUT
+
+    devise = devise or DEVISE_PAR_DEFAUT
+    if devise == DEVISE_PAR_DEFAUT:
+        return ReglagesPlateforme.obtenir()
+    return GrilleTarifaire.objects.filter(devise=devise, supprime=False).first()
+
+
+def _remises():
+    from decimal import Decimal
 
     from .models import ReglagesPlateforme
 
     reglages = ReglagesPlateforme.obtenir()
-    remises = {1: Decimal(0), 3: reglages.remise_3_mois, 6: reglages.remise_6_mois, 12: reglages.remise_12_mois}
+    return {1: Decimal(0), 3: reglages.remise_3_mois, 6: reglages.remise_6_mois, 12: reglages.remise_12_mois}
+
+
+def _prix_duree(mensuel, mois, remise):
+    from decimal import ROUND_HALF_UP, Decimal
+
+    return (mensuel * mois * (100 - remise) / 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP)
+
+
+def grille_tarifs(devise=None):
+    """Prix de chaque formule pour 1, 3, 6 et 12 mois dans une devise (XOF par défaut), arrondis à l'unité."""
+    from .pays import DEVISE_PAR_DEFAUT
+
+    devise = devise or DEVISE_PAR_DEFAUT
+    source = source_tarifs(devise)
+    if source is None:
+        return []
+    remises = _remises()
     tarifs = []
-    for formule, mensuel in ((Boutique.Formule.ESSENTIEL, reglages.prix_mensuel_essentiel), (Boutique.Formule.PRO, reglages.prix_mensuel_pro)):
+    for formule, mensuel in ((Boutique.Formule.ESSENTIEL, source.prix_mensuel_essentiel), (Boutique.Formule.PRO, source.prix_mensuel_pro)):
         if not mensuel:
             continue
         for mois, remise in remises.items():
-            prix = (mensuel * mois * (100 - remise) / 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP)
             tarifs.append({
                 "formule": formule.value,
                 "formule_libelle": formule.label,
                 "duree_mois": mois,
-                "prix": prix,
+                "prix": _prix_duree(mensuel, mois, remise),
                 "remise": remise,
+                "devise": devise,
             })
     return tarifs
 
@@ -606,17 +646,18 @@ def grille_tarifs():
 LIBELLES_OPTIONS = {"en_ligne": "🌐 En ligne", "reseau": "📶 Réseau", "mobile": "📱 Mobile"}
 
 
-def grille_tarifs_options():
+def grille_tarifs_options(devise=None):
     """Prix de chaque option payante pour 1, 3, 6 et 12 mois (mêmes remises que les formules)."""
-    from decimal import ROUND_HALF_UP, Decimal
+    from .pays import DEVISE_PAR_DEFAUT
 
-    from .models import ReglagesPlateforme
-
-    reglages = ReglagesPlateforme.obtenir()
-    remises = {1: Decimal(0), 3: reglages.remise_3_mois, 6: reglages.remise_6_mois, 12: reglages.remise_12_mois}
+    devise = devise or DEVISE_PAR_DEFAUT
+    source = source_tarifs(devise)
+    if source is None:
+        return []
+    remises = _remises()
     tarifs = []
     for cle in Boutique.OPTIONS:
-        mensuel = getattr(reglages, f"prix_mensuel_option_{cle}")
+        mensuel = getattr(source, f"prix_mensuel_option_{cle}")
         if not mensuel:
             continue
         for mois, remise in remises.items():
@@ -624,10 +665,24 @@ def grille_tarifs_options():
                 "option": cle,
                 "option_libelle": LIBELLES_OPTIONS[cle],
                 "duree_mois": mois,
-                "prix": (mensuel * mois * (100 - remise) / 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP),
+                "prix": _prix_duree(mensuel, mois, remise),
                 "remise": remise,
+                "devise": devise,
             })
     return tarifs
+
+
+def prix_officiel(devise, duree_mois, formule="", option=""):
+    """
+    Montant à payer pour une formule OU une option, sur une durée, dans une
+    devise — calculé par le serveur (paiement en ligne : jamais le montant
+    envoyé par l'appli). None si aucun tarif n'existe.
+    """
+    if option:
+        lignes = [t for t in grille_tarifs_options(devise) if t["option"] == option]
+    else:
+        lignes = [t for t in grille_tarifs(devise) if t["formule"] == formule]
+    return next((t["prix"] for t in lignes if t["duree_mois"] == duree_mois), None)
 
 
 def etat_options(boutique, maintenant=None):

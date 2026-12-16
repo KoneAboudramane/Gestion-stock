@@ -58,6 +58,7 @@ contextBridge.exposeInMainWorld("api", {
   abonnement: {
     etat: (boutiqueId: string) => ipcRenderer.invoke("abonnement:etat", boutiqueId),
     activerParCode: (boutiqueId: string, code: string) => ipcRenderer.invoke("abonnement:activerParCode", boutiqueId, code),
+    lireCode: (code: string) => ipcRenderer.invoke("abonnement:lireCode", code),
   },
   admin: {
     boutiqueLocale: () => ipcRenderer.invoke("admin:boutiqueLocale"),
@@ -454,6 +455,11 @@ contextBridge.exposeInMainWorld("api", {
       ipcRenderer.invoke("comptes:demanderActivationReseau", session, note),
     declarerPaiementAbonnement: (session: unknown, declaration: unknown) =>
       ipcRenderer.invoke("comptes:declarerPaiementAbonnement", session, declaration),
+    etatPaiementEnLigne: (session: unknown) => ipcRenderer.invoke("comptes:etatPaiementEnLigne", session),
+    ouvrirPaiementEnLigne: (session: unknown, choix: unknown) =>
+      ipcRenderer.invoke("comptes:ouvrirPaiementEnLigne", session, choix),
+    statutPaiementEnLigne: (session: unknown, reference: string) =>
+      ipcRenderer.invoke("comptes:statutPaiementEnLigne", session, reference),
     listerUtilisateurs: (session: unknown) => ipcRenderer.invoke("comptes:listerUtilisateurs", session),
     annuaire: (session: unknown) => ipcRenderer.invoke("comptes:annuaire", session),
     creerUtilisateur: (session: unknown, params: unknown) =>
@@ -543,5 +549,6 @@ contextBridge.exposeInMainWorld("api", {
     ouvrirExterne: (url: string) => ipcRenderer.invoke("systeme:ouvrirExterne", url),
     version: () => ipcRenderer.invoke("systeme:version"),
     urlAppliAndroid: () => ipcRenderer.invoke("systeme:urlAppliAndroid"),
+    verifierMiseAJour: () => ipcRenderer.invoke("systeme:verifierMiseAJour"),
   },
 });

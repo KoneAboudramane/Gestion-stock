@@ -19,6 +19,12 @@ from .services import (
 
 @override_settings(ADMIN_EMAIL="admin@exemple.com")
 class InscriptionTests(APITestCase):
+    def setUp(self):
+        # Les demandes sont limitées à 5 par heure et par IP : chaque test repart de zéro.
+        from django.core.cache import cache
+
+        cache.clear()
+
     def test_inscription_cree_une_demande_pas_de_compte(self):
         reponse = self.client.post(
             reverse("inscription"),

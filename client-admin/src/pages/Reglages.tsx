@@ -2,11 +2,12 @@ import { type FormEvent, useEffect, useState } from "react";
 
 import { api, ErreurApi } from "../api";
 import { Chargement, Erreur } from "../composants/Commun";
+import GrillesAutresDevises from "../composants/GrillesAutresDevises";
 import { montant } from "../format";
 import type { Reglages as Donnees } from "../types";
 import { useChargement } from "../useChargement";
 
-type Champs = Omit<Donnees, "grille_tarifs" | "grille_tarifs_options">;
+type Champs = Omit<Donnees, "grille_tarifs" | "grille_tarifs_options" | "cinetpay_configure">;
 
 const PRIX = [
   "prix_mensuel_essentiel",
@@ -35,7 +36,7 @@ export default function Reglages() {
 
   useEffect(() => {
     if (donnees) {
-      const { grille_tarifs: _grille, grille_tarifs_options: _options, ...champs } = donnees;
+      const { grille_tarifs: _grille, grille_tarifs_options: _options, cinetpay_configure: _cinetpay, ...champs } = donnees;
       setF(Object.fromEntries(Object.entries(champs).map(([k, v]) => [k, v ?? ""])) as Champs);
     }
   }, [donnees]);
@@ -83,7 +84,8 @@ export default function Reglages() {
   );
 
   return (
-    <form className="pile formulaire" onSubmit={soumettre}>
+    <div className="pile">
+      <form className="pile formulaire" onSubmit={soumettre}>
       <p className="aide">Ce que les commerçants voient dans la fenêtre « Abonnement » de l'appli.</p>
 
       <section className="carte">
@@ -99,7 +101,29 @@ export default function Reglages() {
       </section>
 
       <section className="carte">
-        <h3>Tarifs</h3>
+        <h3>Paiement en ligne</h3>
+        <label className="interrupteur">
+          <input
+            type="checkbox"
+            checked={!!f.paiement_en_ligne_actif}
+            onChange={(e) => {
+              setF((x) => (x ? { ...x, paiement_en_ligne_actif: e.target.checked } : x));
+              setEnregistre(false);
+            }}
+          />
+          Proposer « 💳 Payer en ligne » aux commerçants
+        </label>
+        <p className="aide">
+          {donnees.cinetpay_configure
+            ? "✓ Compte CinetPay branché sur le serveur."
+            : "⚠ Aucun compte CinetPay branché sur le serveur (clés CINETPAY_APIKEY et CINETPAY_SITE_ID) : même coché, le bouton reste caché."}{" "}
+          Le montant est toujours calculé par le serveur ; l'abonnement n'est prolongé qu'après confirmation du paiement.
+        </p>
+      </section>
+
+      <section className="carte">
+        <h3>Tarifs en XOF (FCFA d'Afrique de l'Ouest)</h3>
+        <p className="aide">Côte d'Ivoire, Sénégal, Mali, Burkina, Niger, Togo, Bénin, Guinée-Bissau.</p>
         <div className="grille-champs">
           {champ("prix_mensuel_essentiel", "Prix mensuel Essentiel (FCFA)", "Vide : tarif non affiché.", true)}
           {champ("prix_mensuel_pro", "Prix mensuel Pro (FCFA)", "Vide : tarif non affiché.", true)}
@@ -160,6 +184,8 @@ export default function Reglages() {
           {enregistrement ? "Enregistrement…" : "Enregistrer les réglages"}
         </button>
       </div>
-    </form>
+      </form>
+      <GrillesAutresDevises />
+    </div>
   );
 }

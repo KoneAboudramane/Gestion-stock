@@ -270,6 +270,14 @@ class DemandeRenouvellementTests(APITestCase):
             format="json",
         )
 
+    def test_numero_payeur_enregistre_et_facultatif_pour_les_anciennes_applis(self):
+        from .models import DemandeRenouvellement
+
+        self.assertEqual(self.declarer("NUM-1", numero_payeur="+225 07 11 22 33 44").status_code, 201)
+        self.assertEqual(DemandeRenouvellement.objects.get(reference="NUM-1").numero_payeur, "+2250711223344")
+        self.assertEqual(self.declarer("NUM-2").status_code, 201)  # appli pas à jour : accepté sans numéro
+        self.assertEqual(self.declarer("NUM-3", numero_payeur="12").status_code, 400)
+
     def test_ajouter_mois_gere_les_fins_de_mois(self):
         from datetime import datetime
         from .services import ajouter_mois

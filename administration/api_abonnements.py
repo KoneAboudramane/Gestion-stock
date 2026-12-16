@@ -69,6 +69,7 @@ def _demande_json(d):
         "mode": d.mode,
         "mode_libelle": d.get_mode_display(),
         "reference": d.reference,
+        "numero_payeur": d.numero_payeur,
         "note": d.note,
         "statut": d.statut,
         "statut_libelle": d.get_statut_display(),
@@ -450,3 +451,41 @@ class ReinitialiserMotDePasseView(APIView):
         ])
         journaliser(request, request.user, "mot_de_passe_reinitialise", boutique=cible.boutique, detail=cible.username)
         return Response(_compte_json(cible))
+
+
+class PaiementsEnLigneView(APIView):
+    """Paiements en ligne de l'abonnement (paiements.PaiementEnLigne), toutes boutiques, les plus récents d'abord."""
+
+    permission_classes = [a_le_droit_admin("paiements")]
+
+    def get(self, request):
+        from paiements.models import PaiementEnLigne
+        from paiements.prestataires import PRESTATAIRES, prestataire_actif
+
+        lignes = PaiementEnLigne.objects.filter(supprime=False).select_related("boutique")
+        statut = request.query_params.get("statut") or ""
+        if statut:
+            lignes = lignes.filter(statut=statut)
+        actif = prestataire_actif()
+        return Response({
+            "prestataire_actif": actif.libelle if actif else "",
+            "cinetpay_configure": PRESTATAIRES["cinetpay"].est_configure(),
+            "interrupteur": _modele("ReglagesPlateforme").obtenir().paiement_en_ligne_actif,
+            "paiements": [
+                {
+                    "reference": p.reference,
+                    "date": p.date_creation,
+                    "date_confirmation": p.date_confirmation,
+                    "boutique": {"id": str(p.boutique_id), "nom": p.boutique.nom},
+                    "choix": p.option or p.formule,
+                    "duree_mois": p.duree_mois,
+                    "montant": p.montant,
+                    "devise": p.devise,
+                    "prestataire": p.prestataire,
+                    "statut": p.statut,
+                    "statut_libelle": p.get_statut_display(),
+                    "message": p.message,
+                }
+                for p in lignes[:200]
+            ],
+        })

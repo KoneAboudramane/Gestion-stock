@@ -1794,11 +1794,15 @@ export interface AbonnementDetail {
     montant: string;
     mode_libelle: string;
     reference: string;
+    /** Numéro qui a payé (vide : déclaration d'une appli pas à jour). */
+    numero_payeur?: string;
     statut: "en_attente" | "validee" | "rejetee";
     statut_libelle: string;
     motif_rejet: string;
   }[];
   /** Vide tant que l'administrateur n'a pas saisi ses prix. */
+  /** Devise ISO de l'abonnement (pays de la boutique) : XOF, XAF… */
+  devise_abonnement?: string;
   tarifs: { formule: string; formule_libelle: string; duree_mois: number; prix: string; remise: string }[];
   /** Options payantes (formule Essentiel ; comprises dans Pro) : prix et état pour cette boutique. */
   tarifs_options?: { option: string; option_libelle: string; duree_mois: number; prix: string; remise: string }[];
@@ -1814,9 +1818,85 @@ export interface AbonnementDetail {
     }
   >;
   renouvellement: { numeros: { operateur: string; numero: string }[]; whatsapp: string; instructions: string };
+  /** Téléphone de l\'utilisateur, pour pré-remplir « Numéro qui a payé ». */
+  telephone_payeur?: string;
 }
 
 /** « J'ai payé » : paiement Mobile Money déclaré, à valider par l'administrateur. */
+// --- Paiement en ligne de l'abonnement (paiements.PaiementEnLigne côté serveur) ---
+
+export interface PaiementEnLigneResume {
+  reference: string;
+  statut: "en_attente" | "reussi" | "echoue";
+  statut_libelle: string;
+  formule: string;
+  option: string;
+  duree_mois: number;
+  montant: string;
+  devise: string;
+  moyen: string;
+  numero_payeur: string;
+  url_paiement: string;
+  message: string;
+  date: string;
+  date_confirmation: string | null;
+}
+
+export interface EtatPaiementEnLigne {
+  /** Bouton « Payer en ligne » affiché (prestataire actif et tarifs saisis pour la devise). */
+  disponible: boolean;
+  prestataire: string;
+  /** Simulateur de développement : aucun argent réel. */
+  simulation: boolean;
+  devise: string;
+  formule: string;
+  /** Téléphone de l'utilisateur, pour pré-remplir le numéro Mobile Money (modifiable). */
+  telephone_payeur: string;
+  tarifs: AbonnementDetail["tarifs"];
+  tarifs_options: NonNullable<AbonnementDetail["tarifs_options"]>;
+  options: NonNullable<AbonnementDetail["options"]>;
+  paiements: PaiementEnLigneResume[];
+}
+
+export interface ChoixPaiementEnLigne {
+  formule?: string;
+  option?: string;
+  dureeMois: number;
+  /** La carte se saisit sur la page du prestataire ; le numéro n'est demandé que pour Mobile Money. */
+  moyen: "mobile_money" | "carte";
+  numero: string;
+}
+
+/** Contenu lu d'un code d'activation (electron/services/activation.ts::CodeActivationLu). */
+export interface CodeActivationApercu {
+  boutiqueId: string;
+  /** « AAAA-MM-JJ » */
+  dateFin: string;
+  formule: string;
+  options: string[];
+}
+
+/** Version publiée d'une appli (configuration/versions.py::version_json). */
+export interface VersionPubliee {
+  plateforme: string;
+  plateforme_libelle: string;
+  numero: string;
+  nouveautes: string;
+  importante: boolean;
+  date: string;
+  taille: number;
+  fichier_present: boolean;
+  url_telechargement: string;
+}
+
+/** Résultat de la vérification des mises à jour (electron systeme:verifierMiseAJour). */
+export interface InfoMiseAJour {
+  plateforme: string;
+  installee: string;
+  derniere: VersionPubliee | null;
+  disponible: boolean;
+}
+
 export interface DeclarationPaiementAbonnement {
   formule: string;
   /** Vide : l'abonnement ; sinon une option payante (en_ligne, reseau, mobile). */
@@ -1825,6 +1905,8 @@ export interface DeclarationPaiementAbonnement {
   montant: number;
   mode: string;
   reference: string;
+  /** Numéro Mobile Money qui a envoyé l'argent. */
+  numeroPayeur?: string;
 }
 
 export interface UtilisateurResume {
@@ -2099,6 +2181,8 @@ export interface WindowApi {
       boutiqueId: string,
       code: string,
     ): Promise<ResultatEcriture<{ code: { boutiqueId: string; dateFin: string; formule: string }; etat: EtatAbonnement }>>;
+    /** Aperçu d'un code (signature vérifiée, rien d'enregistré). */
+    lireCode(code: string): Promise<ResultatEcriture<CodeActivationApercu>>;
   };
   admin: {
     boutiqueLocale(): Promise<AbonnementBoutique | null>;
@@ -2529,6 +2613,10 @@ export interface WindowApi {
     etatDemandeReseau(session: Session): Promise<ResultatComptes<EtatDemandeReseau>>;
     demanderActivationReseau(session: Session, note: string): Promise<ResultatComptes<EtatDemandeReseau>>;
     declarerPaiementAbonnement(session: Session, declaration: DeclarationPaiementAbonnement): Promise<ResultatComptes<void>>;
+    /** Paiement en ligne de l'abonnement (paiements/views.py) : état, ouverture, suivi. */
+    etatPaiementEnLigne(session: Session): Promise<ResultatComptes<EtatPaiementEnLigne>>;
+    ouvrirPaiementEnLigne(session: Session, choix: ChoixPaiementEnLigne): Promise<ResultatComptes<PaiementEnLigneResume>>;
+    statutPaiementEnLigne(session: Session, reference: string): Promise<ResultatComptes<PaiementEnLigneResume>>;
     listerUtilisateurs(session: Session): Promise<ResultatComptes<UtilisateurResume[]>>;
     annuaire(session: Session): Promise<ResultatComptes<{ id: number; nom: string }[]>>;
     creerUtilisateur(
@@ -2630,6 +2718,8 @@ export interface WindowApi {
     version(): Promise<string>;
     /** Adresse de téléchargement de l'appli Android (encodée dans le QR code). */
     urlAppliAndroid(): Promise<string>;
+    /** Dernière version publiée pour ce système (Windows ou Mac) comparée à celle installée. */
+    verifierMiseAJour(): Promise<ResultatEcriture<InfoMiseAJour>>;
   };
 }
 

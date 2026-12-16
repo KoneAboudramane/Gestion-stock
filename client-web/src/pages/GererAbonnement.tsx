@@ -743,6 +743,7 @@ export default function GererAbonnement({
                         <td data-label="Mode">{d.mode_libelle}</td>
                         <td data-label="Référence">
                           <code>{d.reference}</code>
+                          {d.numero_payeur && <div className="sous-info">📱 {d.numero_payeur}</div>}
                         </td>
                         <td data-label="Statut">
                           <span

@@ -26,6 +26,7 @@ import Ventes from "./Ventes";
 import { CLE_PARAMETRE_FABRICATION_PROPRE } from "../hooks/useFabricationPropre";
 import { zoneAccessible } from "../lib/acces";
 import BandeauAbonnement from "../components/BandeauAbonnement";
+import { BandeauNouvelleVersion } from "../components/MisesAJour";
 import { BandeauReinitialisation } from "../components/Reinitialisation";
 import IndicateurSynchro from "../components/IndicateurSynchro";
 import { BandeauSauvegarde, ModaleEtatSauvegarde } from "../components/EtatSauvegarde";
@@ -302,6 +303,7 @@ export default function Shell({
         </header>
         <main className="zone-contenu">
           <BandeauAbonnement session={session} onVoirAbonnement={() => setAbonnementOuvert(true)} />
+          <BandeauNouvelleVersion session={session} />
           <BandeauSauvegarde session={session} onVoir={() => setSauvegardeOuverte(true)} />
           <BandeauReinitialisation session={session} />
           {sauvegardeOuverte && <ModaleEtatSauvegarde onFermer={() => setSauvegardeOuverte(false)} />}

@@ -140,6 +140,14 @@ DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "no-reply@gestion-stoc
 # comptes/services.py::demander_inscription). Vide = pas de notification envoyée.
 ADMIN_EMAIL = os.environ.get("ADMIN_EMAIL", "")
 
+# Paiement en ligne de l'abonnement (paiements/prestataires.py). Sans ces clés,
+# CinetPay reste inactif (seul le simulateur marche, en développement).
+CINETPAY_APIKEY = os.environ.get("CINETPAY_APIKEY", "")
+CINETPAY_SITE_ID = os.environ.get("CINETPAY_SITE_ID", "")
+# Adresse publique du serveur, pour les liens donnés au prestataire (retour,
+# notification), ex. https://gestion.stock.digi-ba.com. Vide : déduite de la requête.
+URL_PUBLIQUE = os.environ.get("URL_PUBLIQUE", "").rstrip("/")
+
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},

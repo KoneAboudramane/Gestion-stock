@@ -16,6 +16,7 @@ import Journal from "../pages/Journal";
 import MonMotDePasse from "../pages/MonMotDePasse";
 import Paiements from "../pages/Paiements";
 import Reglages from "../pages/Reglages";
+import Versions from "../pages/Versions";
 import Signalements from "../pages/Signalements";
 import LaissezPasser from "../pages/LaissezPasser";
 import TableauDeBord from "../pages/TableauDeBord";
@@ -40,6 +41,7 @@ const PAGES: Record<string, (moi: Moi) => JSX.Element> = {
   administrateurs: (moi) => <Administrateurs moi={moi} />,
   reglages: () => <Reglages />,
   journal: () => <Journal />,
+  versions: () => <Versions />,
   "mon-mot-de-passe": () => <MonMotDePasse />,
 };
 

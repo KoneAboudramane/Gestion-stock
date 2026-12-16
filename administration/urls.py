@@ -35,6 +35,7 @@ urlpatterns = [
         api_abonnements.TraiterPaiementDeclareView.as_view(),
         name="admin-traiter-paiement",
     ),
+    path("admin/paiements/en-ligne/", api_abonnements.PaiementsEnLigneView.as_view(), name="admin-paiements-en-ligne"),
     path("admin/paiements/registre/", api_abonnements.RegistreView.as_view(), name="admin-registre"),
     path("admin/paiements/enregistrer/", api_abonnements.EnregistrerPeriodeView.as_view(), name="admin-enregistrer-periode"),
     path("admin/paiements/boutiques/", api_abonnements.BoutiquesPourChoixView.as_view(), name="admin-boutiques-choix"),
@@ -65,6 +66,8 @@ urlpatterns = [
     path("admin/administrateurs/", api_principal.AdministrateursView.as_view(), name="admin-administrateurs"),
     path("admin/administrateurs/<int:pk>/", api_principal.AdministrateurView.as_view(), name="admin-administrateur"),
     path("admin/reglages/", api_principal.ReglagesView.as_view(), name="admin-reglages"),
+    path("admin/grilles-tarifaires/", api_principal.GrillesTarifairesView.as_view(), name="admin-grilles-tarifaires"),
+    path("admin/versions/", api_principal.VersionsApplisView.as_view(), name="admin-versions"),
     path("admin/journal/", api_principal.JournalView.as_view(), name="admin-journal"),
     path("admin/mon-mot-de-passe/", api_principal.MonMotDePasseView.as_view(), name="admin-mon-mot-de-passe"),
     # Laissez-passer admin (Espace Admin d'un appareil sans internet, docs/plan_laissez_passer_admin.md).

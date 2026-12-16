@@ -20,6 +20,7 @@ from .models import (
     DemandeRenouvellement,
     DemandeReseau,
     PaiementAbonnement,
+    GrilleTarifaire,
     ReglagesPlateforme,
     Role,
     SignalementAbonnement,
@@ -620,6 +621,11 @@ class SignalementAbonnementAdmin(admin.ModelAdmin):
 
     def has_add_permission(self, request):
         return False
+
+
+@admin.register(GrilleTarifaire)
+class GrilleTarifaireAdmin(admin.ModelAdmin):
+    list_display = ("devise", "prix_mensuel_essentiel", "prix_mensuel_pro", "supprime")
 
 
 @admin.register(ReglagesPlateforme)

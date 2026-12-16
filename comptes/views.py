@@ -872,14 +872,17 @@ def detail_abonnement(boutique):
                 "montant": d.montant,
                 "mode_libelle": d.get_mode_display(),
                 "reference": d.reference,
+                "numero_payeur": d.numero_payeur,
                 "statut": d.statut,
                 "statut_libelle": d.get_statut_display(),
                 "motif_rejet": d.motif_rejet,
             }
             for d in boutique.demandes_renouvellement.filter(supprime=False)[:10]
         ],
-        "tarifs": grille_tarifs(),
-        "tarifs_options": grille_tarifs_options(),
+        "devise_abonnement": boutique.devise_abonnement,
+        "pays": boutique.pays,
+        "tarifs": grille_tarifs(boutique.devise_abonnement),
+        "tarifs_options": grille_tarifs_options(boutique.devise_abonnement),
         "options": etat_options(boutique),
         "renouvellement": {
             "numeros": [
@@ -909,7 +912,8 @@ class AbonnementBoutiqueView(APIView):
         return [EstMembreBoutique(), a_la_permission("gerer_utilisateurs_reglages")()]
 
     def get(self, request):
-        return Response(detail_abonnement(request.user.boutique))
+        # Téléphone de l'utilisateur : pré-remplit « Numéro qui a payé » (modifiable) dans « J'ai payé ».
+        return Response({**detail_abonnement(request.user.boutique), "telephone_payeur": request.user.telephone or ""})
 
 
 class DemandeReseauView(APIView):

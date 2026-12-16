@@ -10,6 +10,8 @@ from django.utils import timezone
 
 from core.models import ModeleBase
 
+from .pays import CHOIX_DEVISES, CHOIX_PAYS, PAYS_PAR_DEFAUT, devise_du_pays
+
 
 class Boutique(ModeleBase):
     """Une boutique (un commerçant). Entité centrale du projet."""
@@ -24,6 +26,9 @@ class Boutique(ModeleBase):
     email = models.EmailField(blank=True)
     logo = models.ImageField(upload_to="logos/", null=True, blank=True)
     devise = models.CharField(max_length=10, default="FCFA")
+    # Pays : fixe la devise de l'abonnement (comptes/pays.py, GrilleTarifaire).
+    # Réglé par l'administrateur, jamais par un poste (champ protégé de la synchro).
+    pays = models.CharField(max_length=2, choices=CHOIX_PAYS, default=PAYS_PAR_DEFAUT)
     actif = models.BooleanField(default=True)
 
     # Abonnement (voir comptes/services.py::approuver_inscription /
@@ -92,6 +97,11 @@ class Boutique(ModeleBase):
     generation_donnees = models.PositiveIntegerField(default=0)
     date_reinitialisation = models.DateTimeField(null=True, blank=True)
     reinitialisation_appareil = models.CharField(max_length=100, blank=True, default="")
+
+    @property
+    def devise_abonnement(self):
+        """Code ISO de la devise dans laquelle la boutique paie son abonnement (XOF, XAF…)."""
+        return devise_du_pays(self.pays)
 
     def __str__(self):
         return self.nom
@@ -217,6 +227,7 @@ class DemandeInscription(ModeleBase):
     boutique_telephone = models.CharField(max_length=30, blank=True)
     boutique_email = models.EmailField(blank=True)
     boutique_devise = models.CharField(max_length=10, default="FCFA")
+    boutique_pays = models.CharField(max_length=2, choices=CHOIX_PAYS, default=PAYS_PAR_DEFAUT)
 
     # Futur compte Patron
     username = models.CharField(max_length=150)
@@ -256,6 +267,7 @@ class PaiementAbonnement(ModeleBase):
         MOOV = "moov", "Moov Money"
         ESPECES = "especes", "Espèces"
         BANQUE = "banque", "Banque"
+        EN_LIGNE = "en_ligne", "Paiement en ligne"
         AUTRE = "autre", "Autre"
 
     boutique = models.ForeignKey(Boutique, on_delete=models.CASCADE, related_name="paiements_abonnement")
@@ -349,6 +361,9 @@ class ReglagesPlateforme(ModeleBase):
         "remise sur 12 mois (%)", max_digits=5, decimal_places=2, default=0,
         validators=[MinValueValidator(0), MaxValueValidator(100)],
     )
+    # Bouton « Payer en ligne » chez les commerçants (paiements.PaiementEnLigne) :
+    # n'agit que si un prestataire réel est configuré (clés dans l'environnement).
+    paiement_en_ligne_actif = models.BooleanField(default=False)
 
     class Meta:
         verbose_name = "Réglages de la plateforme"
@@ -361,6 +376,30 @@ class ReglagesPlateforme(ModeleBase):
     def obtenir(cls):
         reglages = cls.objects.first()
         return reglages if reglages is not None else cls.objects.create()
+
+
+class GrilleTarifaire(ModeleBase):
+    """
+    Tarifs d'abonnement dans une autre devise que le franc CFA de l'Ouest (XOF),
+    dont les prix restent dans ReglagesPlateforme. Les remises par durée sont
+    communes (ReglagesPlateforme). Pas de grille pour une devise : pas de tarif
+    affiché ni de paiement en ligne pour les boutiques qui paient dans cette devise.
+    """
+
+    devise = models.CharField(max_length=3, choices=CHOIX_DEVISES, unique=True)
+    prix_mensuel_essentiel = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    prix_mensuel_pro = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    prix_mensuel_option_en_ligne = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    prix_mensuel_option_reseau = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    prix_mensuel_option_mobile = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+
+    class Meta:
+        verbose_name = "Grille tarifaire (autre devise)"
+        verbose_name_plural = "Grilles tarifaires (autres devises)"
+        ordering = ["devise"]
+
+    def __str__(self):
+        return f"Tarifs en {self.devise}"
 
 
 class DemandeRenouvellement(ModeleBase):
@@ -390,6 +429,9 @@ class DemandeRenouvellement(ModeleBase):
     montant = models.DecimalField(max_digits=12, decimal_places=2)
     mode = models.CharField(max_length=20, choices=PaiementAbonnement.Mode.choices)
     reference = models.CharField(max_length=100)
+    # Numéro Mobile Money qui a envoyé l'argent (aide l'administrateur à retrouver la transaction).
+    # Vide pour les déclarations faites avant son ajout (2026-12-15) ou depuis une appli pas à jour.
+    numero_payeur = models.CharField(max_length=30, blank=True)
     note = models.CharField(max_length=255, blank=True)
     demandeur = models.ForeignKey(
         "comptes.Utilisateur", on_delete=models.SET_NULL, null=True, blank=True, related_name="+"

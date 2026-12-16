@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { api } from "../api";
 import PanneauMarque from "../components/PanneauMarque";
+import { PAYS } from "../lib/pays";
 
 /**
  * « Créer ma boutique » depuis le navigateur : le patron dépose une demande
@@ -13,6 +14,7 @@ export default function DemandeInscription({ allerConnexion }: { allerConnexion:
   const [boutiqueNom, setBoutiqueNom] = useState("");
   const [boutiqueTelephone, setBoutiqueTelephone] = useState("");
   const [boutiqueAdresse, setBoutiqueAdresse] = useState("");
+  const [pays, setPays] = useState("CI");
   const [prenom, setPrenom] = useState("");
   const [nom, setNom] = useState("");
   const [telephone, setTelephone] = useState("");
@@ -43,6 +45,7 @@ export default function DemandeInscription({ allerConnexion }: { allerConnexion:
         boutiqueNom: boutiqueNom.trim(),
         boutiqueTelephone: boutiqueTelephone.trim(),
         boutiqueAdresse: boutiqueAdresse.trim(),
+        pays,
         prenom: prenom.trim(),
         nom: nom.trim(),
         telephone: telephone.trim(),
@@ -98,6 +101,16 @@ export default function DemandeInscription({ allerConnexion }: { allerConnexion:
           <label>
             Nom de la boutique *
             <input value={boutiqueNom} onChange={(e) => setBoutiqueNom(e.target.value)} required autoFocus />
+          </label>
+          <label>
+            Pays *
+            <select value={pays} onChange={(e) => setPays(e.target.value)} required>
+              {PAYS.map((p) => (
+                <option key={p.code} value={p.code}>
+                  {p.nom}
+                </option>
+              ))}
+            </select>
           </label>
           <div className="ligne-champs-inscription">
             <label>

@@ -33,6 +33,11 @@ export interface ResumeBoutique {
 export interface FicheBoutique extends ResumeBoutique {
   adresse: string;
   devise: string;
+  /** Pays (code ISO) : fixe la devise de l'abonnement (devise_abonnement, ex. XOF). */
+  pays: string;
+  pays_nom: string;
+  devise_abonnement: string;
+  liste_pays: { code: string; nom: string; devise: string }[];
   utilisateurs: {
     username: string;
     nom: string;
@@ -110,6 +115,8 @@ export interface DemandeInscription {
   boutique_telephone: string;
   boutique_email: string;
   boutique_devise: string;
+  boutique_pays: string;
+  boutique_pays_nom: string;
   username: string;
   nom: string;
   email: string;
@@ -139,6 +146,8 @@ export interface PaiementDeclare {
   mode: string;
   mode_libelle: string;
   reference: string;
+  /** Numéro qui a envoyé l'argent (vide : appli pas à jour). */
+  numero_payeur: string;
   note: string;
   statut: "en_attente" | "validee" | "rejetee";
   statut_libelle: string;
@@ -238,6 +247,10 @@ export interface Reglages {
   remise_3_mois: string;
   remise_6_mois: string;
   remise_12_mois: string;
+  /** Bouton « Payer en ligne » chez les commerçants (actif seulement si CinetPay est configuré). */
+  paiement_en_ligne_actif: boolean;
+  /** Clés CinetPay présentes dans l'environnement du serveur (lecture seule). */
+  cinetpay_configure: boolean;
   grille_tarifs: { formule: string; formule_libelle: string; duree_mois: number; prix: string; remise: string }[];
   grille_tarifs_options: { option: string; option_libelle: string; duree_mois: number; prix: string; remise: string }[];
 }
@@ -253,4 +266,24 @@ export interface LigneJournal {
   origine: "espace_admin" | "bureau";
   origine_libelle: string;
   adresse_ip: string | null;
+}
+
+export interface PaiementsEnLigne {
+  prestataire_actif: string;
+  cinetpay_configure: boolean;
+  interrupteur: boolean;
+  paiements: {
+    reference: string;
+    date: string;
+    date_confirmation: string | null;
+    boutique: { id: string; nom: string };
+    choix: string;
+    duree_mois: number;
+    montant: string;
+    devise: string;
+    prestataire: string;
+    statut: "en_attente" | "reussi" | "echoue";
+    statut_libelle: string;
+    message: string;
+  }[];
 }

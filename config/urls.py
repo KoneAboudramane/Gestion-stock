@@ -1,11 +1,14 @@
 from django.contrib import admin
 from django.urls import include, path
 
-from configuration.telechargement import telecharger_android
+from configuration.telechargement import derniere_version_vue, telecharger_android, telecharger_plateforme
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("telecharger/android/", telecharger_android, name="telecharger-android"),
+    path("telecharger/<str:plateforme>/", telecharger_plateforme, name="telecharger-plateforme"),
+    # Publique : les applis comparent leur numéro de version au dernier publié.
+    path("api/versions/derniere/", derniere_version_vue, name="versions-derniere"),
     path("api/", include("comptes.urls")),
     path("api/", include("catalogue.urls")),
     path("api/", include("stock.urls")),

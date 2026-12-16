@@ -30,6 +30,12 @@ def _modele(nom):
     return apps.get_model("comptes", nom)
 
 
+def _pays():
+    from comptes import pays
+
+    return pays
+
+
 def _services():
     from comptes import services
 
@@ -207,6 +213,8 @@ class ModificationBoutiqueSerializer(serializers.Serializer):
     essai_formule = serializers.ChoiceField(choices=["essentiel", "pro"], required=False)
     # Exception sans date pour l'option En ligne (réseau / mobile : reseau_autorise / appli_mobile_autorisee).
     option_en_ligne_offerte = serializers.BooleanField(required=False)
+    # Droit « paiements » : le pays fixe la devise de l'abonnement (comptes/pays.py).
+    pays = serializers.ChoiceField(choices=list(_pays().PAYS), required=False)
 
     def validate(self, d):
         if d.get("essai_fin") and not d.get("essai_formule"):
@@ -216,7 +224,9 @@ class ModificationBoutiqueSerializer(serializers.Serializer):
         return d
 
 # Droit nécessaire pour chaque champ (en plus du droit « boutiques » de la fiche).
-DROIT_CHAMP = {"reseau_autorise": "demandes_reseau", "essai_fin": "paiements", "essai_formule": "paiements"}
+DROIT_CHAMP = {
+    "reseau_autorise": "demandes_reseau", "essai_fin": "paiements", "essai_formule": "paiements", "pays": "paiements",
+}
 
 
 def _demande_reseau_courte(d):
@@ -250,6 +260,10 @@ class FicheBoutiqueView(APIView):
             **resume_boutique(b),
             "adresse": b.adresse,
             "devise": b.devise,
+            "pays": b.pays,
+            "pays_nom": b.get_pays_display(),
+            "devise_abonnement": b.devise_abonnement,
+            "liste_pays": _pays().liste_pays(),
             "utilisateurs": [
                 {
                     "username": u.username,
@@ -278,8 +292,8 @@ class FicheBoutiqueView(APIView):
                 _demande_reseau_courte(d) for d in b.demandes_reseau.select_related("demandeur").order_by("-date_creation")[:10]
             ]
         if a_le_droit(request.user, "paiements"):
-            fiche["tarifs"] = _services().grille_tarifs()
-            fiche["tarifs_options"] = _services().grille_tarifs_options()
+            fiche["tarifs"] = _services().grille_tarifs(b.devise_abonnement)
+            fiche["tarifs_options"] = _services().grille_tarifs_options(b.devise_abonnement)
             fiche["paiements_declares_en_attente"] = b.demandes_renouvellement.filter(
                 statut="en_attente", supprime=False
             ).count()
@@ -343,9 +357,10 @@ class FicheBoutiqueView(APIView):
                     "appli_mobile_autorisee": "appli_mobile_activee" if b.appli_mobile_autorisee else "appli_mobile_desactivee",
                     "reseau_autorise": "reseau_active" if b.reseau_autorise else "reseau_desactive",
                     "option_en_ligne_offerte": "option_exception_accordee" if b.option_en_ligne_offerte else "option_exception_retiree",
+                    "pays": "pays_modifie",
                 }[champ]
-                journaliser(request, request.user, action, boutique=b,
-                            detail="🌐 En ligne" if champ == "option_en_ligne_offerte" else "")
+                detail = {"option_en_ligne_offerte": "🌐 En ligne", "pays": f"{b.get_pays_display()} ({b.devise_abonnement})"}
+                journaliser(request, request.user, action, boutique=b, detail=detail.get(champ, ""))
         return self.get(request, pk)
 
 
@@ -429,6 +444,8 @@ def _demande_json(d):
         "boutique_telephone": d.boutique_telephone,
         "boutique_email": d.boutique_email,
         "boutique_devise": d.boutique_devise,
+        "boutique_pays": d.boutique_pays,
+        "boutique_pays_nom": d.get_boutique_pays_display(),
         "username": d.username,
         "nom": f"{d.first_name} {d.last_name}".strip(),
         "email": d.email,
@@ -511,6 +528,7 @@ class CreationBoutiqueSerializer(serializers.Serializer):
     boutique_telephone = serializers.CharField(max_length=30, required=False, allow_blank=True, default="")
     boutique_email = serializers.EmailField(required=False, allow_blank=True, default="")
     boutique_devise = serializers.CharField(max_length=10, required=False, default="FCFA")
+    boutique_pays = serializers.ChoiceField(choices=list(_pays().PAYS), required=False, default="CI")
     formule = serializers.ChoiceField(choices=["essentiel", "pro"], default="essentiel")
     synchro_autorisee = serializers.BooleanField(default=False)
     reseau_autorise = serializers.BooleanField(default=False)
@@ -563,6 +581,7 @@ class CreerBoutiqueView(APIView):
                     "telephone": d["boutique_telephone"],
                     "email": d["boutique_email"],
                     "devise": d["boutique_devise"] or "FCFA",
+                    "pays": d["boutique_pays"],
                     "formule": d["formule"],
                     "synchro_autorisee": d["synchro_autorisee"],
                     "reseau_autorise": d["reseau_autorise"],
