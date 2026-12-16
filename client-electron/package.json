@@ -1,7 +1,7 @@
 {
   "name": "client-electron",
   "private": true,
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "Client de bureau (Electron + React + SQLite locale) de gestion_stock",
   "main": "dist-electron/main.js",
   "scripts": {
