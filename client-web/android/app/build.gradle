@@ -1,5 +1,30 @@
 apply plugin: 'com.android.application'
 
+// --- Numéro de version : lu dans client-web/package.json (un seul endroit à changer) ---
+// versionCode calculé : 3.1.0 → 30100, 3.1.1 → 30101, 3.2.0 → 30200 (toujours croissant).
+def paquetWeb = new groovy.json.JsonSlurper().parse(file('../../package.json'))
+def versionAppli = paquetWeb.version as String
+def morceaux = versionAppli.tokenize('.').collect { it as int }
+if (morceaux.size() != 3 || morceaux[1] > 99 || morceaux[2] > 99) {
+    throw new GradleException("Numéro de version « ${versionAppli} » invalide dans client-web/package.json : attendu par exemple 3.1.0.")
+}
+def codeVersionAppli = morceaux[0] * 10000 + morceaux[1] * 100 + morceaux[2]
+def paquetBureau = file('../../../client-electron/package.json')
+if (paquetBureau.exists()) {
+    def versionBureau = new groovy.json.JsonSlurper().parse(paquetBureau).version as String
+    if (versionBureau != versionAppli) {
+        throw new GradleException("Numéros différents : client-web ${versionAppli}, client-electron ${versionBureau}. Mettez le même numéro dans les deux package.json.")
+    }
+}
+
+// --- Clé de signature officielle : hors du projet, jamais sur GitHub ---
+// Dossier : variable NAFA_CLE_DIR, sinon C:\Users\<vous>\cles-nafa-boutik (voir docs/signature_apk.md).
+def dossierCle = file(System.getenv('NAFA_CLE_DIR') ?: "${System.getProperty('user.home')}/cles-nafa-boutik")
+def fichierReglagesCle = new File(dossierCle, 'cle.properties')
+def reglagesCle = new Properties()
+if (fichierReglagesCle.exists()) fichierReglagesCle.withInputStream { reglagesCle.load(it) }
+def cleOfficiellePresente = fichierReglagesCle.exists() && new File(dossierCle, reglagesCle.getProperty('fichier', '')).exists()
+
 android {
     namespace "com.gestionstock.commercant"
     compileSdk rootProject.ext.compileSdkVersion
@@ -7,8 +32,8 @@ android {
         applicationId "com.gestionstock.commercant"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 3
-        versionName "3.0.0"
+        versionCode codeVersionAppli
+        versionName versionAppli
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,8 +41,23 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        officielle {
+            if (cleOfficiellePresente) {
+                storeFile new File(dossierCle, reglagesCle.getProperty('fichier'))
+                storePassword reglagesCle.getProperty('motDePasseFichier')
+                keyAlias reglagesCle.getProperty('alias')
+                keyPassword reglagesCle.getProperty('motDePasseCle')
+            }
+        }
+    }
     buildTypes {
+        // Debug comme release : toujours la clé officielle, sinon les téléphones refusent la mise à jour.
+        debug {
+            if (cleOfficiellePresente) signingConfig signingConfigs.officielle
+        }
         release {
+            if (cleOfficiellePresente) signingConfig signingConfigs.officielle
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
@@ -51,4 +91,19 @@ try {
     }
 } catch(Exception e) {
     logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}
+
+// Sans la clé officielle, on refuse de fabriquer un APK : il serait signé avec une autre clé
+// et les téléphones déjà équipés afficheraient « Application non installée ».
+tasks.configureEach { tache ->
+    if (tache.name ==~ /(package|assemble|bundle)(Debug|Release)/) {
+        tache.doFirst {
+            if (!cleOfficiellePresente) {
+                throw new GradleException(
+                    "Clé de signature introuvable dans ${dossierCle}.\n" +
+                    "Copiez le dossier cles-nafa-boutik depuis votre sauvegarde (clé USB, Google Drive), " +
+                    "ou indiquez son emplacement dans la variable NAFA_CLE_DIR. Voir docs/signature_apk.md.")
+            }
+        }
+    }
 }

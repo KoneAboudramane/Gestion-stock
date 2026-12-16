@@ -14904,23 +14904,6 @@ img.ecran-bienvenue-logo {
   font-weight: 700;
 }
 
-.etapes-installation {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.etapes-installation li {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.7rem;
-  font-size: 0.9rem;
-  color: var(--gris-700);
-}
-
 @media (max-width: 640px) {
   .bandeau-nouvelle-version {
     flex-direction: column;
@@ -14928,132 +14911,226 @@ img.ecran-bienvenue-logo {
   }
 }
 
-/* Fenêtre Mises à jour : cadre d'état, bande de versions, nouveautés. */
-.etat-mise-a-jour {
+/* Fenêtre Mises à jour, version sobre (identité, état, notes de version). */
+.page-mises-a-jour {
   display: flex;
-  align-items: center;
-  gap: 1.25rem;
-  padding: 1.25rem 1.5rem;
-  border: 1px solid var(--gris-400);
-  border-left: 5px solid var(--gris-400);
+  flex-direction: column;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  border: 1px solid var(--gris-300);
   background: var(--surface);
 }
 
-.etat-mise-a-jour--a-jour {
-  border-left-color: var(--succes);
+.page-mises-a-jour > * {
+  padding: 1.25rem 1.5rem;
 }
 
-.etat-mise-a-jour--disponible {
-  border-left-color: var(--couleur-primaire);
+.page-mises-a-jour > * + * {
+  border-top: 1px solid var(--gris-200);
 }
 
-.etat-mise-a-jour--importante {
-  border-left-color: var(--avertissement);
+.identite-appli {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
 }
 
-.etat-mise-a-jour--hors-ligne {
-  border-left-color: var(--gris-500);
+.logo-identite-appli {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
 }
 
-.icone-etat-mise-a-jour {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 3.4rem;
-  height: 3.4rem;
-  background: var(--gris-100);
-  color: var(--gris-600);
-}
-
-.etat-mise-a-jour--a-jour .icone-etat-mise-a-jour {
-  background: var(--succes-clair);
-  color: var(--succes-fonce);
-}
-
-.etat-mise-a-jour--disponible .icone-etat-mise-a-jour {
-  background: var(--couleur-primaire-clair);
-  color: var(--couleur-primaire-fonce);
-}
-
-.etat-mise-a-jour--importante .icone-etat-mise-a-jour {
-  background: var(--avertissement-clair);
-  color: var(--avertissement-fonce);
-}
-
-.texte-etat-mise-a-jour {
-  flex: 1;
-  min-width: 0;
-}
-
-.texte-etat-mise-a-jour h4 {
-  margin: 0 0 0.3rem;
+.identite-appli h4 {
+  margin: 0;
   font-size: 1.15rem;
   color: var(--gris-900);
 }
 
-.texte-etat-mise-a-jour p {
-  margin: 0;
-  font-size: 0.9rem;
-  line-height: 1.5;
+.identite-appli p {
+  margin: 0.15rem 0 0;
+  font-size: 0.88rem;
+  color: var(--gris-600);
+  font-variant-numeric: tabular-nums;
+}
+
+.ligne-etat-maj {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.pastille-etat-maj {
+  flex-shrink: 0;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--gris-400);
+  align-self: flex-start;
+  margin-top: 0.4rem;
+}
+
+.pastille-etat-maj--a-jour {
+  background: var(--succes);
+}
+
+.pastille-etat-maj--disponible {
+  background: var(--couleur-primaire);
+}
+
+.pastille-etat-maj--importante {
+  background: var(--avertissement);
+}
+
+.pastille-etat-maj--hors-ligne {
+  background: transparent;
+  border: 2px solid var(--gris-500);
+}
+
+.texte-etat-maj {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.texte-etat-maj strong {
+  font-size: 1rem;
+  color: var(--gris-900);
+}
+
+.texte-etat-maj span {
+  font-size: 0.88rem;
+  color: var(--gris-600);
+  font-variant-numeric: tabular-nums;
+}
+
+.bouton-action-maj {
+  flex-shrink: 0;
+  min-width: 140px;
+}
+
+.section-maj h5 {
+  margin: 0 0 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--gris-600);
 }
 
-.bouton-telecharger-version {
-  flex-shrink: 0;
-  min-width: 170px;
-  padding: 0.7rem 1.2rem;
+.notes-version {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--gris-800);
 }
 
-.valeur-verification {
+.texte-discret-maj {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--gris-600);
+}
+
+.depliant-maj {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 1rem;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--couleur-primaire);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chevron-maj {
+  display: inline-block;
+  transition: transform 0.15s ease;
+}
+
+.chevron-maj--ouvert {
+  transform: rotate(90deg);
+}
+
+.etapes-maj {
+  margin: 0.6rem 0 0;
+  padding-left: 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--gris-700);
+}
+
+.option-maj {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  cursor: pointer;
+}
+
+.option-maj input {
+  margin-top: 0.2rem;
+  width: 1rem;
+  height: 1rem;
+}
+
+.option-maj > span {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.option-maj strong {
+  font-size: 0.92rem;
+  color: var(--gris-900);
+}
+
+.option-maj > span > span {
+  font-size: 0.85rem;
+  color: var(--gris-600);
+}
+
+.pied-maj {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: 0.5rem 1rem;
+  background: var(--gris-50, var(--fond));
+  font-size: 0.82rem;
+  color: var(--gris-600);
 }
 
-.liste-nouveautes {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.liste-nouveautes li {
-  position: relative;
-  padding: 0.6rem 1rem 0.6rem 2.4rem;
-  font-size: 0.92rem;
-  color: var(--gris-800);
-}
-
-.liste-nouveautes li + li {
-  border-top: 1px solid var(--gris-200);
-}
-
-.liste-nouveautes li::before {
-  content: "";
-  position: absolute;
-  left: 1.05rem;
-  top: 0.85rem;
-  width: 0.4rem;
-  height: 0.7rem;
-  border: solid var(--succes);
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
-}
-
-.note-bas-mises-a-jour {
-  margin: 0;
+.bouton-verifier-maj,
+.bouton-fiche.bouton-action-maj {
+  flex-shrink: 0;
+  min-width: 140px;
+  padding: 0.55rem 1rem;
+  font-size: 0.88rem;
 }
 
 @media (max-width: 640px) {
-  .etat-mise-a-jour {
-    flex-direction: column;
-    align-items: flex-start;
+  .page-mises-a-jour > * {
+    padding: 1rem;
   }
 
-  .bouton-telecharger-version {
+  .ligne-etat-maj {
+    flex-wrap: wrap;
+  }
+
+  .bouton-action-maj,
+  .bouton-verifier-maj {
     width: 100%;
   }
 }

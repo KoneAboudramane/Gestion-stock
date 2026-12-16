@@ -36,3 +36,9 @@ client-electron/_*_tmp*.mjs
 
 # --- Appli Android déposée sur le serveur (voir TELECHARGEMENTS_DIR) ---
 telechargements/
+
+# Clé de signature Android : jamais sur GitHub (docs/signature_apk.md)
+*.keystore
+*.jks
+cle.properties
+cles-nafa-boutik/
