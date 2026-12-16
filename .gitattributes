@@ -1,0 +1,5 @@
+# Scripts shell : toujours en fin de ligne Unix, sinon bash échoue sur un nouveau PC Windows.
+*.sh text eol=lf
+client-web/android/gradlew text eol=lf
+# Copie chiffrée de la clé Android : binaire, jamais convertie.
+*.chiffre binary
