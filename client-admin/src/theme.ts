@@ -1,15 +1,16 @@
 import { api } from "./api";
 
 /**
- * Thème du site d'administration : les 7 thèmes de l'appli (même couleurs,
+ * Thème du site d'administration : les 8 thèmes de l'appli (même couleurs,
  * partage/styles/themes.css), attaché au COMPTE de l'admin sur le serveur
  * (administration.PreferencesAdmin) pour le retrouver sur tous ses appareils.
  * Le navigateur en garde une copie seulement pour l'appliquer dès le
- * chargement, avant la réponse du serveur (pas de flash du thème clair).
+ * chargement, avant la réponse du serveur (pas de flash du thème par défaut).
  */
-export type Theme = "clair" | "sombre" | "nuit" | "orange" | "vert" | "bleu" | "gris";
+export type Theme = "nafa" | "clair" | "sombre" | "nuit" | "orange" | "vert" | "bleu" | "gris";
 
 export const THEMES: { valeur: Theme; libelle: string }[] = [
+  { valeur: "nafa", libelle: "Nafa" },
   { valeur: "clair", libelle: "Clair" },
   { valeur: "sombre", libelle: "Sombre" },
   { valeur: "nuit", libelle: "Nuit" },
@@ -42,7 +43,7 @@ export function initialiserTheme() {
   } catch {
     enregistre = null;
   }
-  appliquerTheme(valide(enregistre) ? enregistre : "clair");
+  appliquerTheme(valide(enregistre) ? enregistre : "nafa");
 }
 
 /** Thème du compte (reçu avec /admin/moi/). */

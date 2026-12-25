@@ -1,7 +1,8 @@
 /*
  * Couleurs des thèmes pour le site d'administration (client-admin) : mêmes
  * valeurs que l'appli (client-electron/src/index.css, :root[data-theme=…]),
- * reprises telles quelles. Le thème « clair » est celui de client-admin/src/index.css.
+ * reprises telles quelles. Le thème « clair » est celui de client-admin/src/index.css,
+ * le thème « nafa » (par défaut) celui de apparence.css.
  * Le thème est attaché au compte de l'admin (administration.PreferencesAdmin).
  * Le bureau et le web gardent leurs propres blocs et n'importent PAS ce fichier.
  */
@@ -206,22 +207,22 @@
 
 /* --- Accents du site dans les thèmes (même idée que l'appli : les pages et
    modales montrent la couleur du thème, pas seulement le menu). --- */
-:root[data-theme]:not([data-theme="clair"]) .tableau th {
+:root[data-theme]:not([data-theme="clair"]):not([data-theme="nafa"]) .tableau th {
   background: var(--couleur-primaire-clair);
   color: var(--couleur-primaire-fonce);
   border-bottom-color: var(--couleur-primaire);
 }
 
-:root[data-theme]:not([data-theme="clair"]) .entete-modale {
+:root[data-theme]:not([data-theme="clair"]):not([data-theme="nafa"]) .entete-modale {
   background: var(--couleur-primaire-clair);
   border-bottom: 2px solid var(--couleur-primaire);
 }
 
-:root[data-theme]:not([data-theme="clair"]) .carte {
+:root[data-theme]:not([data-theme="clair"]):not([data-theme="nafa"]) .carte {
   border-color: color-mix(in srgb, var(--couleur-primaire), transparent 65%);
 }
 
-:root[data-theme]:not([data-theme="clair"]) .entete-page {
+:root[data-theme]:not([data-theme="clair"]):not([data-theme="nafa"]) .entete-page {
   border-bottom: 2px solid var(--couleur-accent);
   padding-bottom: 0.7rem;
 }

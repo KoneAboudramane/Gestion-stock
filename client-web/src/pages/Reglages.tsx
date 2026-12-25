@@ -1744,7 +1744,8 @@ function OngletParametresGeneral({ session }: { session: Session }) {
 
 /** Thèmes proposés, avec un aperçu de leurs trois couleurs (fond, accent, surface). */
 const THEMES_DISPONIBLES: { valeur: Theme; label: string; couleurs: string[] }[] = [
-  { valeur: "clair", label: "Clair", couleurs: ["#fffdfa", "#c2410c", "#e7e1d8"] },
+  { valeur: "nafa", label: "Nafa", couleurs: ["#fffdfa", "#c2410c", "#e7e1d8"] },
+  { valeur: "clair", label: "Clair", couleurs: ["#ffffff", "#2563eb", "#e2e8f0"] },
   { valeur: "sombre", label: "Sombre", couleurs: ["#0f172a", "#3b82f6", "#1e293b"] },
   { valeur: "nuit", label: "Nuit", couleurs: ["#050505", "#f59e0b", "#1a1a1a"] },
   { valeur: "orange", label: "Orange", couleurs: ["#fff7ed", "#ea580c", "#fdba74"] },

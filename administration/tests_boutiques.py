@@ -225,7 +225,7 @@ class ThemeAdminTests(BaseAdmin):
 
         droits_avant = droits_de(self.admin)
         self.connecter()
-        self.assertEqual(self.client.get(reverse("admin-moi")).data["theme"], "clair")
+        self.assertEqual(self.client.get(reverse("admin-moi")).data["theme"], "nafa")
         self.assertEqual(self.client.post(reverse("admin-theme"), {"theme": "violet"}, format="json").status_code, 400)
         self.assertEqual(self.client.post(reverse("admin-theme"), {"theme": "nuit"}, format="json").data["theme"], "nuit")
         self.assertEqual(self.client.get(reverse("admin-moi")).data["theme"], "nuit")

@@ -130,6 +130,7 @@ class PreferencesAdmin(ModeleBase):
 
     class Theme(models.TextChoices):
         # Mêmes thèmes que l'appli (client-electron/src/lib/theme.ts).
+        NAFA = "nafa", "Nafa"
         CLAIR = "clair", "Clair"
         SOMBRE = "sombre", "Sombre"
         NUIT = "nuit", "Nuit"
@@ -141,7 +142,7 @@ class PreferencesAdmin(ModeleBase):
     utilisateur = models.OneToOneField(
         "comptes.Utilisateur", on_delete=models.CASCADE, related_name="preferences_admin"
     )
-    theme = models.CharField(max_length=10, choices=Theme.choices, default=Theme.CLAIR)
+    theme = models.CharField(max_length=10, choices=Theme.choices, default=Theme.NAFA)
 
     class Meta:
         verbose_name = "préférences d'administrateur"

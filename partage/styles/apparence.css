@@ -1,9 +1,9 @@
 /* ===== Apparence de Nafa Boutik (2026-12-25) =====
    1. Icônes dessinées (composant Icone, dessins Lucide) à la place des emojis.
-   2. Thème Clair aux couleurs de la marque : blanc cassé (moins éblouissant
+   2. Thème « Nafa » (par défaut) aux couleurs de la marque : blanc cassé (moins éblouissant
       qu'un blanc pur) et orange du logo, couleurs unies.
-   Importé APRÈS index.css et admin.css dans le main.tsx du bureau et du web :
-   source unique pour les deux. Les autres thèmes gardent leurs couleurs. */
+   Importé en dernier dans le main.tsx du bureau, du web et de client-admin :
+   source unique pour les trois. Les autres thèmes gardent leurs couleurs. */
 
 /* --- 1. Icônes (tous les thèmes) --- */
 .icone {
@@ -52,8 +52,8 @@
   height: 1.75rem;
 }
 
-/* --- 2. Thème Clair --- */
-:root[data-theme="clair"] {
+/* --- 2. Thème Nafa --- */
+:root[data-theme="nafa"] {
   --surface: #fffdfa;
   --surface-entete: #f7f3ec;
   --surface-caisse: #fffdfa;
@@ -87,56 +87,56 @@
   --barre-texte-fort: var(--gris-900);
 }
 
-:root[data-theme="clair"] .barre-laterale {
+:root[data-theme="nafa"] .barre-laterale {
   background: #fffdfa;
 }
 
-:root[data-theme="clair"] .entete {
+:root[data-theme="nafa"] .entete {
   border-bottom: 1px solid var(--gris-200);
 }
 
-:root[data-theme="clair"] .barre-laterale .item-nav.actif,
-:root[data-theme="clair"] .barre-laterale .item-nav.actif:hover:not(:disabled) {
+:root[data-theme="nafa"] .barre-laterale .item-nav.actif,
+:root[data-theme="nafa"] .barre-laterale .item-nav.actif:hover:not(:disabled) {
   background: var(--couleur-primaire-clair);
   color: var(--couleur-primaire-fonce);
 }
 
 /* Trait orange du menu : à gauche sur ordinateur, en haut sur téléphone. */
 @media (min-width: 721px) {
-  :root[data-theme="clair"] .barre-laterale .item-nav.actif,
-  :root[data-theme="clair"] .barre-laterale .item-nav.actif:hover:not(:disabled) {
+  :root[data-theme="nafa"] .barre-laterale .item-nav.actif,
+  :root[data-theme="nafa"] .barre-laterale .item-nav.actif:hover:not(:disabled) {
     box-shadow: inset 4px 0 0 #ea580c;
   }
 }
 
-:root[data-theme="clair"] .tuile-accueil {
+:root[data-theme="nafa"] .tuile-accueil {
   --accent-tuile: #c2410c;
 }
 
-:root[data-theme="clair"] .tuile-accueil .icone-document-comptable {
+:root[data-theme="nafa"] .tuile-accueil .icone-document-comptable {
   background: var(--couleur-primaire-clair);
   border-color: transparent;
 }
 
 /* Caisse : « Confirmer la vente » est le seul bouton plein, « Annuler » reste discret. */
-:root[data-theme="clair"] .actions-bas-article .bouton-annuler-vente {
+:root[data-theme="nafa"] .actions-bas-article .bouton-annuler-vente {
   background: var(--surface);
   border-color: color-mix(in srgb, var(--danger), transparent 60%);
   color: var(--danger-fonce);
 }
 
-:root[data-theme="clair"] .actions-bas-article .bouton-annuler-vente:hover:not(:disabled) {
+:root[data-theme="nafa"] .actions-bas-article .bouton-annuler-vente:hover:not(:disabled) {
   background: var(--danger-clair);
 }
 
-/* Bulles du fond de l'accueil : retirées du thème Clair, comme sur la maquette choisie. */
-:root[data-theme="clair"] .cercle-fond {
+/* Bulles du fond de l'accueil : retirées du thème Nafa, comme sur la maquette choisie. */
+:root[data-theme="nafa"] .cercle-fond {
   display: none;
 }
 
 /* Couleurs unies : pas de dégradé ni de halo sur « Clôturer la caisse ». */
-:root[data-theme="clair"] .bouton-cloture-coin,
-:root[data-theme="clair"] .bouton-cloture-coin:hover:not(:disabled) {
+:root[data-theme="nafa"] .bouton-cloture-coin,
+:root[data-theme="nafa"] .bouton-cloture-coin:hover:not(:disabled) {
   background: var(--couleur-primaire);
 }
 

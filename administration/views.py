@@ -104,7 +104,7 @@ def _theme_de(user):
     from .models import PreferencesAdmin
 
     preferences = PreferencesAdmin.objects.filter(utilisateur=user).first()
-    return preferences.theme if preferences else PreferencesAdmin.Theme.CLAIR
+    return preferences.theme if preferences else PreferencesAdmin.Theme.NAFA
 
 
 class ThemeAdminView(APIView):

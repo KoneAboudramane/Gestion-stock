@@ -178,7 +178,7 @@ export default function Coquille({ moi, surDeconnexion, surProfilChange }: Props
 
 /** Thème du site, attaché au compte : appliqué tout de suite, enregistré sur le serveur. */
 function ChoixTheme({ initial }: { initial: string }) {
-  const [theme, setTheme] = useState<Theme>(() => (THEMES.some((t) => t.valeur === initial) ? (initial as Theme) : "clair"));
+  const [theme, setTheme] = useState<Theme>(() => (THEMES.some((t) => t.valeur === initial) ? (initial as Theme) : "nafa"));
   const [erreur, setErreur] = useState(false);
   return (
     <label className="choix-theme">
