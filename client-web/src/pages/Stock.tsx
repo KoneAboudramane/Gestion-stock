@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ModaleDetaillerRegrouper, ModaleOuvrir, quantiteUnite } from "../components/VenteAuDetail";
 import type { CSSProperties } from "react";
 
@@ -1390,12 +1390,21 @@ function EcartInventaire({ valeur, montant = false }: { valeur: number; montant?
 
 function LigneInventaireEditable({
   ligne,
+  onSaisie,
   onEnregistrer,
 }: {
   ligne: LigneInventaireDetail;
+  /** Nombre tapé mais pas encore enregistré (null = case vide ou invalide). */
+  onSaisie: (id: string, valeur: number | null) => void;
   onEnregistrer: (id: string, valeur: number) => Promise<void>;
 }) {
   const [valeur, setValeur] = useState(String(ligne.qtePhysique));
+  const champ = useRef<HTMLInputElement>(null);
+  // La quantité a changé ailleurs (scan +1) : la case doit suivre, sinon son
+  // ancien nombre serait réenregistré par-dessus. Jamais pendant la frappe.
+  useEffect(() => {
+    if (document.activeElement !== champ.current) setValeur(String(ligne.qtePhysique));
+  }, [ligne.qtePhysique]);
   const [enCours, setEnCours] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const nombreValeur = Number(valeur);
@@ -1423,10 +1432,20 @@ function LigneInventaireEditable({
           <input
             type="number"
             step="any"
+            ref={champ}
             value={valeur}
-            onChange={(e) => setValeur(e.target.value)}
+            onChange={(e) => {
+              const texte = e.target.value;
+              setValeur(texte);
+              onSaisie(ligne.id, texte.trim() === "" || Number.isNaN(Number(texte)) ? null : Number(texte));
+            }}
             onKeyDown={(e) => {
               if (e.key === "Enter") enregistrer();
+            }}
+            onBlur={() => {
+              // Quitter la case enregistre ; laissée vide, elle reprend le nombre enregistré.
+              if (valeurValide) enregistrer();
+              else setValeur(String(ligne.qtePhysique));
             }}
           />
           {modifie && (
@@ -1524,8 +1543,39 @@ function DetailInventaire({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [inventaireId]);
 
+  // Nombres tapés pas encore enregistrés : gardés ici pour que « Valider
+  // l'inventaire » ou la fermeture de l'écran n'en perde aucun.
+  const saisiesEnAttente = useRef(new Map<string, number>());
+  // Un enregistrement à la fois, dans l'ordre : la validation attend le dernier.
+  const dernierEnvoi = useRef<Promise<unknown>>(Promise.resolve());
+
+  function noterSaisie(id: string, valeur: number | null) {
+    if (valeur === null) saisiesEnAttente.current.delete(id);
+    else saisiesEnAttente.current.set(id, valeur);
+  }
+
+  function envoyerLigne(id: string, valeur: number) {
+    saisiesEnAttente.current.delete(id);
+    const envoi = dernierEnvoi.current.catch(() => undefined).then(() => modifierLigneInventaire(id, valeur));
+    dernierEnvoi.current = envoi;
+    return envoi;
+  }
+
+  useEffect(() => {
+    const saisies = saisiesEnAttente.current;
+    return () => {
+      for (const [id, valeur] of [...saisies]) envoyerLigne(id, valeur).catch(() => undefined);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inventaireId]);
+
   async function enregistrerLigne(id: string, valeur: number) {
-    await modifierLigneInventaire(id, valeur);
+    try {
+      await envoyerLigne(id, valeur);
+    } catch (e) {
+      if (!saisiesEnAttente.current.has(id)) saisiesEnAttente.current.set(id, valeur);
+      throw e;
+    }
     await rafraichir();
   }
 
@@ -1533,6 +1583,8 @@ function DetailInventaire({
     setEnCours(true);
     setErreur(null);
     try {
+      await dernierEnvoi.current.catch(() => undefined);
+      for (const [id, valeur] of [...saisiesEnAttente.current]) await enregistrerLigne(id, valeur);
       await validerInventaire(inventaireId, session.utilisateurId);
       await rafraichir();
     } catch (e) {
@@ -1651,7 +1703,7 @@ function DetailInventaire({
                     </td>
                   </>
                 ) : (
-                  <LigneInventaireEditable ligne={l} onEnregistrer={enregistrerLigne} />
+                  <LigneInventaireEditable ligne={l} onSaisie={noterSaisie} onEnregistrer={enregistrerLigne} />
                 )}
                 <td data-label="Valeur théorique" className="col-nombre">
                   {formaterMontant(l.valeurTheorique)}
