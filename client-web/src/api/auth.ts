@@ -83,6 +83,31 @@ function boutiqueLocaleEnAttenteConcerne(username: string): boolean {
   }
 }
 
+/** Le patron a choisi son mot de passe : « Activer en ligne » ne lui en redemandera pas un autre. */
+function noterMotDePassePatronChoisi(): void {
+  const entree = JSON.parse(localStorage.getItem(CLE_BOUTIQUE_LOCALE_EN_ATTENTE) ?? "{}");
+  localStorage.setItem(CLE_BOUTIQUE_LOCALE_EN_ATTENTE, JSON.stringify({ ...entree, patronDoitChanger: false }));
+}
+
+/**
+ * Boutique créée hors-ligne, pas encore « activée en ligne » : le serveur ne
+ * connaît pas ce compte, le mot de passe se change donc sur cet appareil, avec
+ * ou sans internet. Mêmes règles que le serveur : l'ancien est redemandé, sauf
+ * après un mot de passe provisoire.
+ */
+async function changerMotDePasseLocal(session: Session, nouveau: string, ancien: string): Promise<Session> {
+  const provisoire = listerIdentifiantsLocaux().some(
+    (c) => c.username === session.username && c.session.doitChangerMotDePasse,
+  );
+  if (!provisoire && (await verifierIdentifiantLocal(session.username, ancien)).statut !== "ok") {
+    throw new ErreurApi("Mot de passe actuel incorrect.");
+  }
+  const sessionMiseAJour: Session = { ...session, doitChangerMotDePasse: undefined };
+  await enregistrerIdentifiantLocal(session.username, nouveau, sessionMiseAJour);
+  noterMotDePassePatronChoisi();
+  return sessionMiseAJour;
+}
+
 async function connexionBrute(username: string, password: string): Promise<Session> {
   if (boutiqueLocaleEnAttenteConcerne(username)) return connexionHorsLigne(username, password);
 
@@ -709,9 +734,10 @@ export function listerComptesAdmin(
   });
 }
 
-/** L'utilisateur choisit son mot de passe (obligatoire après un provisoire). Internet nécessaire. */
+/** L'utilisateur choisit son mot de passe (obligatoire après un provisoire). Internet nécessaire, sauf boutique créée hors-ligne. */
 export function changerMotDePasse(session: Session, nouveau: string, ancien = ""): Promise<ResultatEcriture<Session>> {
   return executerEnSecurite(async () => {
+    if (boutiqueLocaleEnAttenteConcerne(session.username)) return changerMotDePasseLocal(session, nouveau, ancien);
     let reponse: Response;
     try {
       reponse = await apiFetch("/auth/changer-mot-de-passe/", {

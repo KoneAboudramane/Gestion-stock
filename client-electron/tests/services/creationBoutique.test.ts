@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { unResultat } from "../../electron/db/helpers";
 import { activerEnLigne, creerBoutiqueLocale, lireBoutiqueLocaleEnAttente } from "../../electron/services/inscriptionLocale";
+import { changerMotDePasse, connexion } from "../../electron/services/auth";
 import { creerBaseDeTest } from "../setup";
 
 // Espace Admin → Créer une boutique : une boutique créée sans internet garde ses
@@ -69,6 +70,32 @@ describe("créer une boutique avec ses options", () => {
       reseau_autorise: true,
     });
     expect(lireBoutiqueLocaleEnAttente()).toBeNull();
+  });
+
+  it("mot de passe provisoire : le patron choisit le sien sur ce poste, sans contacter le serveur", async () => {
+    const fetchMock = vi.fn().mockRejectedValue(new TypeError("fetch failed"));
+    vi.stubGlobal("fetch", fetchMock);
+    creerBoutiqueLocale({
+      boutiqueNom: "Boutique Locale",
+      username: "salif",
+      password: "Kalumo-Bitesa-4827",
+      email: "s@example.com",
+      doitChanger: true,
+    });
+    const session = await connexion("salif", "Kalumo-Bitesa-4827");
+    expect(session.doitChangerMotDePasse).toBe(true);
+
+    expect((await changerMotDePasse(session, "MaBoutique2026")).doitChangerMotDePasse).toBeUndefined();
+    expect((await connexion("salif", "MaBoutique2026")).doitChangerMotDePasse).toBeUndefined();
+    await expect(connexion("salif", "Kalumo-Bitesa-4827")).rejects.toThrow("incorrect");
+    // « Activer en ligne » ne redemandera pas un autre mot de passe.
+    expect(lireBoutiqueLocaleEnAttente()?.patronDoitChanger).toBe(false);
+
+    // Ensuite, l'ancien mot de passe est exigé.
+    await expect(changerMotDePasse(session, "Autre-Passe-77", "faux")).rejects.toThrow("actuel incorrect");
+    await changerMotDePasse(session, "Autre-Passe-77", "MaBoutique2026");
+    expect((await connexion("salif", "Autre-Passe-77")).username).toBe("salif");
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("par défaut : essai gratuit de 15 jours, 100 % local, réseau non activé", () => {

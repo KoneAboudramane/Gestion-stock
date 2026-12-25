@@ -256,6 +256,30 @@ function boutiqueLocaleEnAttenteConcerne(username: string): boolean {
   }
 }
 
+/** Le patron a choisi son mot de passe : « Activer en ligne » ne lui en redemandera pas un autre. */
+function noterMotDePassePatronChoisi(): void {
+  const chemin = cheminBoutiqueLocaleEnAttente();
+  const entree = JSON.parse(fs.readFileSync(chemin, "utf-8"));
+  fs.writeFileSync(chemin, JSON.stringify({ ...entree, patronDoitChanger: false }, null, 2));
+}
+
+/**
+ * Boutique créée hors-ligne, pas encore « activée en ligne » : le serveur ne
+ * connaît pas ce compte, le mot de passe se change donc sur ce poste, avec ou
+ * sans internet. Mêmes règles que le serveur : l'ancien est redemandé, sauf
+ * après un mot de passe provisoire.
+ */
+function changerMotDePasseLocal(session: Session, nouveauMotDePasse: string, ancienMotDePasse: string): Session {
+  const provisoire = Boolean(chargerIdentifiantsLocaux()[session.username]?.session.doitChangerMotDePasse);
+  if (!provisoire && verifierIdentifiantLocal(session.username, ancienMotDePasse).statut !== "ok") {
+    throw new Error("Mot de passe actuel incorrect.");
+  }
+  const sessionMiseAJour: Session = { ...session, doitChangerMotDePasse: undefined };
+  ouvrirSessionLocale(session.username, nouveauMotDePasse, sessionMiseAJour);
+  noterMotDePassePatronChoisi();
+  return sessionMiseAJour;
+}
+
 interface IdentifiantAdminLocal {
   sel: string;
   hash: string;
@@ -850,6 +874,9 @@ export async function listerComptesAdmin(
  * cache de ce poste et la session sont mis à jour.
  */
 export async function changerMotDePasse(session: Session, nouveauMotDePasse: string, ancienMotDePasse = ""): Promise<Session> {
+  if (boutiqueLocaleEnAttenteConcerne(session.username)) {
+    return changerMotDePasseLocal(session, nouveauMotDePasse, ancienMotDePasse);
+  }
   let reponse: Response;
   try {
     reponse = await appelerAvecDelai(`${URL_BASE_API}/auth/changer-mot-de-passe/`, {

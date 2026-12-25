@@ -7,7 +7,7 @@ import { soliditeMotDePasse } from "../lib/motDePasse";
 /**
  * Après un mot de passe provisoire (Espace Admin → Réinitialiser mot de passe,
  * « obliger à changer ») : l'utilisateur choisit le sien avant d'entrer dans
- * l'appli. Internet nécessaire ; sans internet, « Plus tard » laisse entrer avec
+ * l'appli. Internet nécessaire (sauf boutique créée hors-ligne, gérée sur l'appareil) ; sans internet, « Plus tard » laisse entrer avec
  * le provisoire (la demande reviendra à la prochaine connexion).
  */
 export default function ChoisirMotDePasse({
