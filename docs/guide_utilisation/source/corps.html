@@ -6,14 +6,15 @@
   <span class="cercle c1"></span><span class="cercle c2"></span><span class="cercle c3"></span>
   <div class="contenu">
     <div class="etiquette">Guide d'utilisation</div>
-    <h1>Gestion Stock</h1>
+    <img class="logo" src="logo.svg" alt="">
+    <h1>Nafa Boutik</h1>
     <p class="sous-titre">Ventes, stock, clients et caisse de votre boutique</p>
     <div class="trait"></div>
     <p class="resume">Ce guide explique chaque page de l'application et ses sous-pages, pas à pas : vendre en caisse, suivre le stock de chaque dépôt, gérer les achats, le crédit des clients, l'argent de la caisse et la comptabilité.</p>
   </div>
   <div class="pied">
-    <span>Application de bureau, appli mobile et portail web</span>
-    <span>Novembre 2026</span>
+    <span><strong>DIGIBA</strong> · Téléphone et WhatsApp : <strong>05 05 85 25 91</strong></span>
+    <span>Décembre 2026 · version 3.1.1</span>
   </div>
 </section>
 
@@ -32,7 +33,7 @@
     <li><span class="num">9</span><a href="#c9">Comptes<span class="desc">Porte-monnaie clients, avances et avoirs fournisseurs</span></a></li>
     <li><span class="num">10</span><a href="#c10">Trésorerie et Dépenses<span class="desc">Caisse, Mobile Money, clôture, frais</span></a></li>
     <li><span class="num">11</span><a href="#c11">Historique, Rapports, Comptabilité<span class="desc">Suivre, analyser, déclarer</span></a></li>
-    <li><span class="num">12</span><a href="#c12">Notifications, Messages, Informations boutique<span class="desc">Alertes, WhatsApp, réglages, utilisateurs et rôles</span></a></li>
+    <li><span class="num">12</span><a href="#c12">Notifications, Messages, Informations boutique<span class="desc">Alertes, WhatsApp, abonnement, utilisateurs et rôles, mises à jour</span></a></li>
     <li><span class="num">13</span><a href="#c13">Réseau de la boutique et sauvegarde<span class="desc">Appareils reliés sans internet, 100 % local, code d'activation, sauvegarde</span></a></li>
     <li><span class="num">14</span><a href="#c14">L'appli mobile<span class="desc">Téléphone ou tablette : installer, caisse, poste principal, sauvegarde</span></a></li>
     <li><span class="num">15</span><a href="#c15">Questions fréquentes et bonnes pratiques<span class="desc">Les réponses rapides et la routine quotidienne</span></a></li>
@@ -42,13 +43,13 @@
 <!-- =================== 1 =================== -->
 <section class="chapitre" id="c1">
   <div class="entete-chapitre"><span class="numero">1</span><h2>Présentation</h2></div>
-  <p class="chapo">Gestion Stock gère la boutique de A à Z : les ventes en caisse, le stock de chaque dépôt, les achats aux fournisseurs, le crédit des clients, l'argent de la caisse et la comptabilité.</p>
+  <p class="chapo">Nafa Boutik gère la boutique de A à Z : les ventes en caisse, le stock de chaque dépôt, les achats aux fournisseurs, le crédit des clients, l'argent de la caisse et la comptabilité.</p>
 
   <h3>Trois versions, les mêmes pages</h3>
   <table class="large court">
     <thead><tr><th>Version</th><th>Où</th><th>Usage</th></tr></thead>
     <tbody>
-      <tr><td>Application de bureau</td><td>Installée sur l'ordinateur de la boutique (Windows)</td><td>Caisse quotidienne. Fonctionne <strong>sans Internet</strong> : tout est enregistré sur l'ordinateur puis envoyé au serveur dès que la connexion revient.</td></tr>
+      <tr><td>Application de bureau</td><td>Installée sur l'ordinateur de la boutique (Windows ou Mac)</td><td>Caisse quotidienne. Fonctionne <strong>sans Internet</strong> : tout est enregistré sur l'ordinateur puis envoyé au serveur dès que la connexion revient.</td></tr>
       <tr><td>Appli mobile</td><td>Installée sur un téléphone ou une tablette Android</td><td>Les <strong>mêmes fonctions</strong> que l'application de bureau, sans Internet : caisse, gestion complète, réseau de la boutique, sauvegarde (chapitre 14).</td></tr>
       <tr><td>Portail web</td><td>Navigateur, téléphone ou ordinateur</td><td>Suivi à distance par le patron, et usage en boutique quand Internet est disponible.</td></tr>
     </tbody>
@@ -68,11 +69,12 @@
 
   <h3>Se connecter</h3>
   <ol class="etapes">
-    <li>Ouvrez l'application (icône « Gestion Stock » sur le bureau, ou l'adresse du portail web).</li>
+    <li>Ouvrez l'application (icône au panier orange sur le bureau : sous Windows, elle s'appelle encore « Gestion Stock » ; ou l'adresse du portail web).</li>
     <li>Saisissez votre <strong>nom d'utilisateur</strong> et votre <strong>mot de passe</strong>, puis « Se connecter ». L'œil 👁 affiche le mot de passe tapé.</li>
-    <li>Mot de passe oublié : utilisez le lien « Mot de passe oublié ? » s'il apparaît, sinon demandez au responsable de le réinitialiser.</li>
+    <li>Mot de passe oublié : le lien « Mot de passe oublié ? » (boutiques en ligne) envoie un code à l'e-mail du <strong>patron</strong>. Un vendeur demande au patron de réinitialiser le sien.</li>
   </ol>
-  <p>Les comptes sont créés par le responsable de la boutique : il n'y a pas d'inscription libre.</p>
+  <p><strong>Première connexion :</strong> si la boutique a été créée en ligne, internet est nécessaire cette fois-là seulement. Si elle a été créée en local sur l'ordinateur, internet n'est jamais nécessaire pour se connecter. Avec un <strong>mot de passe provisoire</strong>, l'application demande ensuite de choisir le vôtre.</p>
+  <p>Les comptes des vendeurs sont créés par le patron. La boutique elle-même est créée par l'administrateur ; sur le site web, « Créer ma boutique » envoie une demande que l'administrateur valide.</p>
 
   <h3>L'accueil et le menu</h3>
   <p>Après la connexion, l'<strong>Accueil</strong> vous salue et affiche un bouton par page autorisée. Le menu de gauche donne les mêmes pages :</p>
@@ -100,12 +102,12 @@
 
   <h3>Verrouiller ou quitter</h3>
   <ul>
-    <li><strong>🔒 Verrouiller</strong> : cache l'écran quand vous vous absentez. Votre mot de passe le rouvre. Après plusieurs essais faux, il faut attendre quelques secondes.</li>
+    <li><strong>🔒 Verrouiller</strong> : cache l'écran quand vous vous absentez ; un écran de veille affiche le logo, le nom de la boutique et l'heure. Votre mot de passe rouvre l'application. Après plusieurs essais faux, il faut attendre quelques secondes.</li>
     <li><strong>🚪 Déconnexion</strong> : ferme la session, par exemple pour laisser la place à un autre vendeur.</li>
   </ul>
 
   <h3>Le bandeau d'abonnement</h3>
-  <p>Quand l'abonnement arrive à échéance, un bandeau jaune ou rouge l'annonce en haut de l'écran. Le responsable le renouvelle par le lien du bandeau ; les autres utilisateurs le préviennent. Le bandeau peut être masqué pour la journée.</p>
+  <p>Quand l'abonnement arrive à échéance, un bandeau l'annonce en haut de l'écran. Après la date de fin, la vente reste possible <strong>3 jours</strong>, puis elle est bloquée ; vos données restent consultables. Le responsable renouvelle depuis « Voir l'abonnement » ; les autres utilisateurs le préviennent. Le bandeau peut être masqué pour la journée.</p>
 
   <h3>Trois notions à connaître</h3>
   <table>
@@ -113,7 +115,7 @@
     <tbody>
       <tr><td>Dépôt</td><td>Un lieu de stockage : le magasin, l'entrepôt. Chaque vente sort d'un dépôt, chaque réception entre dans un dépôt.</td></tr>
       <tr><td>Article (variante)</td><td>Ce qui se vend et se compte. Un produit « T-shirt » peut avoir plusieurs articles (taille M rouge, taille L bleu), chacun avec son prix et son stock.</td></tr>
-      <tr><td>Hors ligne</td><td>Sur l'application de bureau, vous pouvez vendre sans Internet. Les données partent au serveur dès le retour de la connexion.</td></tr>
+      <tr><td>Hors ligne</td><td>Sur l'application de bureau et l'appli mobile, vous pouvez vendre sans Internet. Les données partent au serveur dès le retour de la connexion.</td></tr>
     </tbody>
   </table>
 </section>
@@ -139,7 +141,7 @@
   <h3>Les autres blocs</h3>
   <ul>
     <li><strong>⚡ Actions rapides</strong> : Nouvelle vente, Ajouter un article, Voir le stock, Nouvel achat, Clients &amp; crédit.</li>
-    <li><strong>📈 Chiffre d'affaires</strong> : un graphique par jour. Choisissez la période dans la liste (14 jours par défaut). Le titre mène aux Rapports.</li>
+    <li><strong>📈 Chiffre d'affaires</strong> : un graphique par jour, en courbe ou en barres, avec le total de la période, le meilleur jour et la moyenne par jour. Choisissez la période dans la liste (14 jours par défaut). Le titre mène aux Rapports.</li>
     <li><strong>Meilleurs clients</strong> : les clients qui achètent le plus sur la période choisie (90 jours par défaut).</li>
     <li><strong>Alertes de rupture</strong> : les articles dont la quantité est descendue au seuil d'alerte ou en dessous, par dépôt.</li>
     <li><strong>Crédits en attente</strong> : les ventes à crédit non soldées, avec le client et le reste à payer.</li>
@@ -156,8 +158,8 @@
 
   <h3>Faire une vente</h3>
   <ol class="etapes">
-    <li><strong>Ajouter les articles</strong> : tapez le nom ou la référence dans « Rechercher un article ou scanner un code-barres… », ou scannez le code-barres. Le bouton « Ajouter des articles » ouvre la liste complète pour en cocher plusieurs à la fois, avec leur quantité disponible.</li>
-    <li><strong>Ajuster le panier</strong> : modifiez la quantité de chaque ligne, retirez une ligne, ou « Vider le panier ». Une remise globale peut être saisie.</li>
+    <li><strong>Ajouter les articles</strong> : tapez le nom ou la référence dans « Rechercher un article ou scanner un code-barres… », ou scannez le code-barres. Le bouton <strong>+</strong> (« Ajouter des articles ») ouvre la liste complète pour en choisir plusieurs à la fois, avec leur quantité disponible.</li>
+    <li><strong>Ajuster le panier</strong> : modifiez la quantité de chaque ligne, retirez une ligne, ou videz tout avec « Annuler la vente ». Une remise globale peut être saisie.</li>
     <li><strong>Associer un client</strong> (facultatif, obligatoire pour un crédit) :
       <ul>
         <li>onglet <strong>Clients réguliers</strong> : cherchez par nom ou téléphone (flèches ↑ ↓ puis Entrée) ;</li>
@@ -173,7 +175,7 @@
   <table>
     <thead><tr><th>Moyen</th><th>Fonctionnement</th></tr></thead>
     <tbody>
-      <tr><td>💵 Espèces</td><td>Tapez le montant reçu : la <strong>monnaie à rendre</strong> s'affiche.</td></tr>
+      <tr><td>💵 Espèces</td><td>Le montant à payer se remplit tout seul. Pour calculer la <strong>monnaie à rendre</strong>, ouvrez la liste des articles avec le bouton <strong>+</strong> et tapez le « Montant reçu ».</td></tr>
       <tr><td>📱 Mobile Money</td><td>Choisissez l'opérateur et le montant.</td></tr>
       <tr><td>👛 Compte</td><td>Utilise l'argent que le client a laissé d'avance. Proposé seulement s'il a un solde.</td></tr>
       <tr><td>📒 Crédit</td><td>Le reste non payé devient une dette du client, suivie dans Clients &amp; crédit.</td></tr>
@@ -203,9 +205,11 @@
     <li><strong>Prix de déstockage</strong> : si un article est en déstockage (chapitre 6), le prix réduit s'applique tout seul et la ligne porte la mention « Déstockage ».</li>
     <li><strong>Plus de paquets, mais des cartons</strong> : quand un article au détail est en rupture mais que son carton est en stock, la caisse propose de <strong>déballer</strong> un carton sans quitter la vente.</li>
     <li><strong>Commande client</strong> : au lieu de vendre tout de suite, le panier peut devenir une commande à livrer plus tard. Le stock ne bouge pas avant la livraison (chapitre 8).</li>
+    <li><strong>Vente faite pendant une coupure de courant</strong> : notez-la sur papier. Au retour du courant, cliquez sur « 📅 Aujourd'hui » dans la caisse et choisissez la vraie date et la vraie heure, 7 jours en arrière au plus. La vente compte pour ce jour-là dans les rapports. Le patron peut toujours le faire ; les autres ont besoin de la permission correspondante (chapitre 12).</li>
+    <li><strong>Vendeur rattaché à un dépôt</strong> : sa caisse vend le stock de ce dépôt.</li>
   </ul>
   <div class="encadre attention"><span class="titre">Attention</span>
-    <p>« Annuler la vente en cours » vide seulement le panier, sans rien enregistrer. Pour annuler une vente déjà confirmée, passez par l'Historique (chapitre 11).</p>
+    <p>Dans la caisse, « Annuler la vente » vide seulement le panier, sans rien enregistrer. Pour annuler une vente déjà confirmée, passez par l'Historique (chapitre 11).</p>
   </div>
 </section>
 
@@ -218,12 +222,14 @@
   <h3>🏷️ Articles</h3>
   <p>En haut, des chiffres résument le catalogue : nombre d'articles, stock total, valeur du stock (au prix d'achat), marge moyenne, articles en rupture ou stock bas, vendus sur 30 jours. La liste se filtre par recherche, par catégorie (ou « Sans catégorie »), par statut (Actifs, Inactifs, les deux) et par stock (« En rupture »). Elle se trie par nom, valeur de stock ou articles sous le seuil d'alerte.</p>
 
-  <h4>Créer un article — bouton « Nouvel article »</h4>
+  <h4>Créer des articles — bouton « Nouvel article »</h4>
   <ol class="etapes">
-    <li><strong>Informations</strong> : nom, catégorie, unité (pièce, kg, litre…), description, photo.</li>
-    <li><strong>Variantes</strong> : une ligne par article vendu, avec référence, code-barres, prix d'achat et de vente (la marge s'affiche), seuil d'alerte et attributs. Un produit simple n'a qu'une ligne.</li>
-    <li><strong>Stock initial</strong> : choisissez le dépôt et la quantité déjà en rayon, puis « Enregistrer ».</li>
+    <li><strong>Remplissez les cases</strong> : désignation, 📷 photo (facultative), catégorie, unité, code-barres, prix d'achat, prix de vente (la marge s'affiche) et seuil d'alerte.</li>
+    <li><strong>Stock de départ</strong> : la quantité que vous avez déjà, et surtout le <strong>dépôt</strong> où elle se trouve.</li>
+    <li><strong>« Ajouter à la liste »</strong>, puis passez à l'article suivant. Pour corriger une ligne de la liste, cliquez dessus.</li>
+    <li><strong>« Enregistrer la liste »</strong> : tous les articles sont créés d'un coup. Avant ce clic, rien n'est enregistré.</li>
   </ol>
+  <p>Deux articles ne peuvent pas avoir le même nom ni le même code-barres. Plusieurs tailles ou couleurs ? Créez un seul article, ouvrez sa fiche, puis « Ajouter une variante » : chaque variante a sa référence, son prix, son stock et, si vous voulez, sa photo.</p>
 
   <div>
   <h4>La fiche d'un article (clic sur une ligne)</h4>
@@ -238,7 +244,7 @@
   </table>
   </div>
 
-  <p>Le stock entre par les Achats ou par Stock → Entrée de stock ; <strong>depuis la fiche</strong>, seulement si la boutique fabrique elle-même (réglage « fabrication propre »).</p>
+  <p>Le stock entre par les Achats ou par Stock → Entrée de stock ; <strong>depuis la fiche</strong>, seulement si la boutique fabrique elle-même (réglage « Ma boutique fabrique ses propres produits »).</p>
   <div class="encadre attention"><span class="titre">Supprimer ou désactiver ?</span>
     <p><strong>Supprimer</strong> retire l'article du catalogue, sans retour possible depuis l'écran. Pour un article qui a déjà servi, préférez le rendre <strong>inactif</strong> : il disparaît de la caisse mais garde son historique.</p>
   </div>
@@ -263,8 +269,8 @@
     <tbody>
       <tr><td>Achat rapide</td><td>Marchandise achetée sans bon de commande</td><td>Coût, caisse et dette fournisseur suivis comme une réception. Paiement en espèces, Mobile Money, banque ou compte fournisseur.</td></tr>
       <tr><td>Stock d'ouverture</td><td>Articles créés sans stock initial</td><td>Complète la quantité que vous aviez déjà</td></tr>
-      <tr><td>Don / échantillon reçu</td><td>Marchandise reçue gratuitement</td><td>Entre au coût moyen actuel, qui ne change pas</td></tr>
-      <tr><td>Fabrication</td><td>Produits faits par la boutique (si le réglage est activé)</td><td>Entre à son coût de fabrication, moyenné avec le stock existant</td></tr>
+      <tr><td>Don / échantillon reçu</td><td>Marchandise reçue gratuitement</td><td>Entre à 0 : le coût moyen baisse d'autant, et le bénéfice reste juste. Indiquez le fournisseur qui l'offre</td></tr>
+      <tr><td>Fabrication</td><td>Produits faits par la boutique (si le réglage est activé)</td><td>Entre à son coût de fabrication, moyenné avec le stock existant. Avec une 🧪 recette, les ingrédients sortent du stock et le coût se calcule tout seul</td></tr>
     </tbody>
   </table>
   <p>Puis choisissez le dépôt, scannez ou cherchez les articles, saisissez les quantités (le stock avant → après s'affiche) et confirmez.</p>
@@ -311,7 +317,7 @@
   <p>Compare le stock compté à la main avec le stock de l'application.</p>
   <ol class="etapes">
     <li>« Démarrer un inventaire » sur un dépôt. Un seul inventaire peut être en cours par dépôt.</li>
-    <li>Comptez les articles et saisissez la quantité <strong>physique</strong>. Scanner un code-barres puis Entrée ajoute 1.</li>
+    <li>Comptez les articles et écrivez le nombre dans la colonne <strong>Compté</strong>. Il est enregistré avec la touche Entrée, ou dès que vous quittez la case. Scanner un code-barres ajoute 1.</li>
     <li>L'application calcule l'<strong>écart</strong> avec la quantité <strong>théorique</strong> et sa valeur : manquants et surplus.</li>
     <li>« Valider l'inventaire » : le stock est corrigé aux quantités comptées.</li>
   </ol>
@@ -339,7 +345,7 @@
   <ol class="etapes">
     <li>Choisissez le fournisseur (créez-le d'abord dans Fournisseurs).</li>
     <li>Cherchez les articles, saisissez quantités et prix d'achat. Le prix de vente s'affiche pour contrôle.</li>
-    <li>« Enregistrer en brouillon » pour la finir plus tard, ou « Enregistrer et commander » quand elle part chez le fournisseur.</li>
+    <li>« Enregistrer en brouillon » pour la finir plus tard, ou « Créer et commander » quand elle part chez le fournisseur.</li>
   </ol>
   <p>Le raccourci « Commander les produits en rupture » prépare d'un coup les commandes des articles en rupture, un fournisseur par article. La fiche d'une commande permet de la modifier, de la passer en commandée, de la réceptionner, de l'annuler, et montre son <strong>historique</strong> étape par étape.</p>
 
@@ -397,7 +403,7 @@
   </ul>
   <p>Seuls les rôles qui gèrent les clients peuvent enregistrer un règlement.</p>
 
-  <h3>📋 Commandes clients</h3>
+  <h3 style="break-before: page">📋 Commandes clients</h3>
   <p>Une commande client est une vente promise : le client commande aujourd'hui, la marchandise est livrée plus tard.</p>
   <div class="encadre retenir"><span class="titre">À retenir</span>
     <p><strong>Le stock ne bouge qu'à la livraison</strong>, mais le restant à livrer est réservé dans le dépôt : la page Stock l'affiche et la caisse avertit si on vend ce stock promis.</p>
@@ -492,9 +498,7 @@
     <li><strong>Dépenses</strong> : choisissez le dépôt, puis ajoutez une ou plusieurs lignes (type, description, montant). Types : Transport, Réparation, Achat de marchandise, Achat divers, Remboursement client, Autre. Avant de valider, l'application affiche la <strong>caisse après validation</strong>.</li>
     <li><strong>Historique</strong> : toutes les dépenses, filtrables par type et par période, avec le total, la dépense moyenne, le type le plus coûteux et qui a dépensé.</li>
   </ul>
-  <div class="encadre attention"><span class="titre">Attention</span>
-    <p>Le paiement d'un fournisseur à la réception n'est pas une dépense : il se fait dans Achats &amp; fournisseurs (chapitre 7).</p>
-  </div>
+  <p><strong>Attention :</strong> le paiement d'un fournisseur à la réception n'est pas une dépense : il se fait dans Achats &amp; fournisseurs (chapitre 7).</p>
 </section>
 
 <!-- =================== 11 =================== -->
@@ -523,7 +527,7 @@
   </table>
   <p>Chaque historique se filtre par période et s'exporte en CSV, Excel ou PDF.</p>
   <div class="encadre attention"><span class="titre">Annuler une vente</span>
-    <p>Ouvrez-la dans l'Historique des ventes, puis « Annuler cette vente ». Le stock revient, et la vente reste visible avec la mention « Annulée ». Une vente annulée ne se rétablit pas : refaites-la en caisse si besoin.</p>
+    <p>Ouvrez-la dans l'Historique des ventes, puis « Annuler la vente ». Le stock revient, et la vente reste visible avec la mention « Annulée ». Une vente annulée ne se rétablit pas : refaites-la en caisse si besoin.</p>
   </div>
 
   <h3>📈 Rapports</h3>
@@ -595,20 +599,36 @@
   <p>Ouvrez un message, vérifiez ou ajoutez le numéro WhatsApp du client, puis « Envoyer par WhatsApp » : WhatsApp s'ouvre avec le texte prêt. « Marquer comme traité » retire le message de la file. Les messages traités restent dans l'historique, filtrable par dépôt, caissier et type.</p>
 
   <h3>🏪 Informations boutique</h3>
-  <p>Les réglages de la boutique, en quatre boutons.</p>
-  <div class="boutons"><span>🏪 Informations boutique</span><span>👥 Utilisateurs &amp; rôles</span><span>⚙️ Paramètres</span><span>🔄 Synchronisation</span></div>
+  <p>Les réglages de la boutique, un bouton par sujet. Vous ne voyez que ceux que votre rôle permet ; un bouton grisé 🔒 est une option à demander à l'administrateur.</p>
+  <div class="boutons"><span>🏪 Informations boutique</span><span>👥 Utilisateurs &amp; rôles</span><span>⭐ Abonnement</span><span>⚙️ Paramètres</span><span>🔄 Synchronisation</span><span>📱 Appli mobile</span><span>📶 Réseau de la boutique</span><span>💾 Sauvegarde</span><span>⬆️ Mises à jour</span><span>♻️ Réinitialiser la boutique</span></div>
 
   <h4>🏪 Informations boutique</h4>
   <ul>
-    <li><strong>📇 Coordonnées</strong> : nom, adresse, téléphone, e-mail, logo, devise. Ils apparaissent sur les factures et les tickets.</li>
-    <li><strong>👤 Mon compte</strong> : vos informations et votre mot de passe.</li>
-    <li><strong>⭐ Abonnement</strong> : formule, date d'expiration et tarifs. Pour renouveler, payez par Mobile Money puis <strong>déclarez le paiement</strong> (opérateur, montant, référence reçue par SMS) ; l'administrateur le valide. Les paiements déclarés et l'historique s'affichent ici. Les autres utilisateurs préviennent le responsable.</li>
+    <li><strong>Coordonnées</strong> : nom, adresse, téléphone, e-mail, logo. Ils apparaissent sur les factures et les tickets.</li>
+    <li><strong>Vente</strong> : devise, taux de TVA et format du ticket (58 mm ou 80 mm).</li>
+    <li><strong>Mon compte</strong> : votre téléphone, votre e-mail et votre dépôt de vente.</li>
+  </ul>
+
+  <h4>⭐ Abonnement</h4>
+  <p>La fiche montre votre formule, la date de fin et les jours restants. « Tarifs » donne les prix pour 1, 3, 6 et 12 mois ; « Historique » garde les périodes et les paiements.</p>
+  <table class="court">
+    <thead><tr><th>Formule</th><th>Ce qu'elle comprend</th></tr></thead>
+    <tbody>
+      <tr><td>Essentiel</td><td>Caisse, stock, achats, clients, crédits et rapports, avec 2 comptes actifs au plus (le patron et une autre personne). Trois options se prennent à part : En ligne, Réseau, Mobile.</td></tr>
+      <tr><td>Pro</td><td>Tout l'Essentiel, avec les options En ligne, Réseau et Mobile comprises.</td></tr>
+    </tbody>
+  </table>
+  <p>Pour renouveler, selon ce que l'écran propose :</p>
+  <ul>
+    <li><strong>💳 Payer en ligne</strong>, quand ce moyen est disponible : Mobile Money ou carte bancaire. L'abonnement est prolongé dès que le paiement est confirmé.</li>
+    <li><strong>Déclarer un paiement Mobile Money</strong> : envoyez l'argent, puis indiquez l'opérateur, le montant et la référence reçue par SMS. L'administrateur vérifie et prolonge.</li>
+    <li><strong>Activer avec un code</strong>, sans internet : voir le chapitre 13.</li>
   </ul>
 
   <h4>👥 Utilisateurs &amp; rôles (réservé au responsable)</h4>
   <ul>
     <li><strong>Nouvel utilisateur</strong> : prénom et nom, nom d'utilisateur, rôle, dépôt de vente et <strong>code vendeur</strong> (3 lettres, ex. AKO). Le code vendeur entre dans les numéros de ses ventes et commandes (ex. VTE-20261002-AKO-0001), ce qui évite les doublons entre appareils hors ligne.</li>
-    <li><strong>Réinitialiser le mot de passe</strong> d'un utilisateur, ou le retirer.</li>
+    <li><strong>Réinitialiser le mot de passe</strong> d'un utilisateur, ou le retirer. Le bouton « Actif » met un compte en pause sans rien effacer.</li>
     <li><strong>Rôles</strong> : créez, renommez ou supprimez un rôle et cochez ses permissions. Le rôle Patron a toutes les permissions et ne se modifie pas ; un rôle encore attribué ne peut pas être supprimé.</li>
   </ul>
   <table>
@@ -627,6 +647,7 @@
       <tr><td>Voir les rapports complets</td><td>Tous les rapports</td></tr>
       <tr><td>Consulter la comptabilité</td><td>La page Comptabilité</td></tr>
       <tr><td>Gérer les utilisateurs et réglages</td><td>La page Informations boutique</td></tr>
+      <tr><td>Saisir une vente faite pendant une coupure</td><td>Choisir la vraie date d'une vente en caisse, 7 jours en arrière au plus</td></tr>
     </tbody>
   </table>
 
@@ -634,14 +655,28 @@
   <ul>
     <li><strong>Dépôts</strong> : créer, renommer, supprimer un dépôt vide, ou transférer tout son stock vers un autre dépôt.</li>
     <li><strong>Unités</strong> et <strong>attributs</strong> (taille, couleur…) utilisés par les articles.</li>
-    <li><strong>🧾 Vente</strong> : taux de TVA (ou non assujetti), format du ticket (58 mm ou 80 mm).</li>
-    <li><strong>Approvisionnement</strong> : cochez « fabrication propre » si la boutique fabrique ses produits ; l'entrée « Fabrication » devient alors disponible.</li>
+    <li><strong>Approvisionnement</strong> : cochez « Ma boutique fabrique ses propres produits » si c'est le cas ; l'entrée « Fabrication » devient alors disponible.</li>
     <li><strong>Thème</strong> : Clair, Sombre, Nuit, Bleu, Vert, Orange, Gris.</li>
     <li><strong>Verrouillage automatique</strong> : l'écran se verrouille seul après le délai choisi sans activité.</li>
+    <li><strong>Écran de veille</strong> : l'afficher ou non quand l'application est verrouillée.</li>
+    <li><strong>Mises à jour de l'application</strong> : montrer les nouvelles versions à tous, ou seulement au patron.</li>
   </ul>
 
   <h4>🔄 Synchronisation</h4>
-  <p>Montre les changements faits sur cet appareil et pas encore envoyés au serveur, par type de données. « Synchronisation » les envoie ; « Tout est sauvegardé en ligne » confirme que rien n'est en attente. Sans Internet, réessayez plus tard : rien n'est perdu, tout reste sur l'appareil.</p>
+  <p>Montre les changements faits sur cet appareil et pas encore envoyés au serveur, par type de données. « Synchroniser maintenant » les envoie ; « Tout est sauvegardé en ligne » confirme que rien n'est en attente. Sans Internet, réessayez plus tard : rien n'est perdu, tout reste sur l'appareil.</p>
+
+  <h4>⬆️ Mises à jour</h4>
+  <p>Quand une nouvelle version existe, un bandeau prévient le patron. Rien n'est obligatoire. Pour l'installer : « Télécharger », fermez Nafa Boutik, puis ouvrez le fichier. <strong>Installez par-dessus l'ancienne version, sans la désinstaller</strong> : vos données restent en place. Si Windows affiche « Windows a protégé votre ordinateur », cliquez sur « Informations complémentaires », puis « Exécuter quand même ». Le portail web se met à jour tout seul.</p>
+
+  <h4>♻️ Réinitialiser la boutique (patron seulement)</h4>
+  <p>Pour repartir de zéro, par exemple après une période d'essai :</p>
+  <ul>
+    <li><strong>Effacer l'activité</strong> : ventes, achats, stock, caisse, crédits et comptabilité. Les articles, les clients, les fournisseurs, les dépôts et les employés sont gardés.</li>
+    <li><strong>Tout effacer</strong> : la boutique redevient comme neuve. Restent son nom, l'abonnement, le compte du patron et le premier dépôt.</li>
+  </ul>
+  <div class="encadre attention"><span class="titre">Attention</span>
+    <p>C'est définitif, et les autres appareils de la boutique sont effacés aussi. Le mot de passe du patron est demandé.</p>
+  </div>
 </section>
 
 <!-- =================== 13 =================== -->
@@ -652,7 +687,7 @@
   <h3>Relier les appareils sans internet</h3>
   <p>Un ordinateur, une tablette ou un téléphone devient le <strong>poste principal</strong> : il garde la version commune des ventes et du stock. Les autres (les <strong>caisses</strong>) se branchent sur lui et voient les mêmes ventes et le même stock, toutes les 4 secondes. Une vente part au poste principal dès qu'elle est validée.</p>
   <div class="encadre attention"><span class="titre">Attention</span>
-    <p>Le réseau de la boutique est une option <strong>activée par votre administrateur</strong>. Tant qu'il ne l'est pas, Informations boutique → Réseau de la boutique propose « Demander l'activation » (et « Prévenir par WhatsApp ») ; « Vérifier l'activation » relit la réponse. L'envoi des données en ligne est réglé de la même façon : les deux réglages sont affichés dans la modale et en cliquant sur l'indicateur du haut.</p>
+    <p>Le réseau de la boutique est une option <strong>activée par votre administrateur</strong> (comprise dans la formule Pro). Tant qu'il ne l'est pas, Informations boutique → Réseau de la boutique propose « Demander l'activation » (et « Prévenir par WhatsApp ») ; « Vérifier l'activation » relit la réponse. L'envoi des données en ligne est réglé de la même façon : les deux réglages sont affichés dans la modale et en cliquant sur l'indicateur du haut.</p>
   </div>
   <ol class="etapes">
     <li>Sur l'ordinateur qui reste allumé toute la journée : Informations boutique → <strong>Réseau de la boutique</strong> → « Faire de cet ordinateur le poste principal ». Si Windows le demande, cliquez sur « Autoriser ».</li>
@@ -694,7 +729,7 @@
   </div>
 
   <h3>Renouveler l'abonnement sans internet</h3>
-  <p>Après le paiement, l'administrateur peut envoyer un <strong>code d'activation</strong> (par WhatsApp ou SMS). Sur le poste principal : « Gérer l'abonnement » → « 🔑 Code d'activation », collez le code puis « Activer ». Il se vérifie sans internet, ne fonctionne que pour votre boutique et ne peut pas être modifié ; les caisses branchées reçoivent la nouvelle date.</p>
+  <p>Après le paiement, l'administrateur peut envoyer un <strong>code d'activation</strong> (par WhatsApp ou SMS). Sur le poste principal : Informations boutique → Abonnement → « Activer avec un code », collez le code puis « Activer ». Il se vérifie sans internet, ne fonctionne que pour votre boutique et ne peut pas être modifié ; les caisses branchées reçoivent la nouvelle date.</p>
 
   <h3>La sauvegarde quotidienne</h3>
   <p>L'administrateur la paramètre sur place : chaque jour, à l'heure choisie, la base de la boutique est <strong>chiffrée</strong> et déposée dans le dossier Google Drive de la boutique, que Google envoie dès qu'internet est là. C'est le patron qui choisit et tape le mot de passe : il est imprimé sur une <strong>fiche de récupération</strong> à garder en lieu sûr. Sans ce mot de passe, personne ne peut ouvrir les sauvegardes, ni Google ni l'administrateur.</p>
@@ -708,9 +743,9 @@
 
   <h3>Installer l'appli</h3>
   <ol class="etapes">
-    <li>L'administrateur active l'appli mobile pour la boutique. Ensuite, Informations boutique → <strong>📱 Appli mobile</strong> affiche un QR code de téléchargement, un lien à envoyer par WhatsApp et une affiche à imprimer.</li>
+    <li>L'appli mobile est une option, comprise dans la formule Pro : l'administrateur l'active pour la boutique. Ensuite, Informations boutique → <strong>📱 Appli mobile</strong> affiche un QR code de téléchargement, un lien à envoyer par WhatsApp et une affiche à imprimer.</li>
     <li>Scannez le QR code avec le téléphone, téléchargez le fichier puis ouvrez-le. Si Android le demande, autorisez l'installation depuis cette source.</li>
-    <li>Ouvrez « Gestion Stock » et connectez-vous avec votre identifiant habituel (internet nécessaire la première fois), ou rejoignez le réseau de la boutique sans internet (ci-dessous).</li>
+    <li>Ouvrez « Nafa Boutik » et connectez-vous avec votre identifiant habituel (internet nécessaire la première fois), ou rejoignez le réseau de la boutique sans internet (ci-dessous).</li>
   </ol>
   <p>Les écrans sont les mêmes qu'au bureau, en cartes faciles à lire sur un petit écran. Le bouton « retour » d'Android ferme la fenêtre ouverte, puis revient à la page précédente ; en bas, l'onglet <strong>« 🏠 Accueil »</strong> ramène à la page d'accueil.</p>
   <div class="encadre retenir"><span class="titre">Pour l'administrateur : installer dans une zone sans réseau</span>
@@ -731,7 +766,7 @@
   <h3>Un téléphone ou une tablette en poste principal</h3>
   <p>Informations boutique → Réseau de la boutique → <strong>« Faire de cet appareil le poste principal »</strong>. L'appareil affiche son adresse et le code à 6 chiffres ; une notification <strong>« 🟢 Serveur de la boutique actif »</strong> reste affichée tant qu'il sert les caisses.</p>
   <div class="encadre attention"><span class="titre">Attention</span>
-    <p>Le poste principal doit rester <strong>allumé, sur chargeur, l'appli ouverte</strong>. Certaines marques (Tecno, Infinix, Itel, Xiaomi…) coupent les applis en arrière-plan pour économiser la batterie : touchez <strong>« 🔋 Régler la batterie »</strong> dans Réseau de la boutique et choisissez « Sans restriction » (ou « Ne pas optimiser ») pour Gestion Stock. Acceptez aussi l'autorisation des notifications.</p>
+    <p>Le poste principal doit rester <strong>allumé, sur chargeur, l'appli ouverte</strong>. Certaines marques (Tecno, Infinix, Itel, Xiaomi…) coupent les applis en arrière-plan pour économiser la batterie : touchez <strong>« 🔋 Régler la batterie »</strong> dans Réseau de la boutique et choisissez « Sans restriction » (ou « Ne pas optimiser ») pour Nafa Boutik. Acceptez aussi l'autorisation des notifications.</p>
   </div>
   <table class="serre">
     <thead><tr><th>Boutique</th><th>Montage conseillé</th></tr></thead>
@@ -765,10 +800,12 @@
       <tr><td>Internet est coupé, puis-je vendre ?</td><td>Oui, sur l'application de bureau et sur l'appli mobile. Les ventes partent au serveur au retour de la connexion ; l'indicateur en haut de l'écran montre ce qui attend (chapitre 13).</td></tr>
       <tr><td>Deux caisses sans internet doivent voir le même stock</td><td>Reliez-les par le réseau de la boutique : un poste principal, les caisses branchées dessus (chapitre 13).</td></tr>
       <tr><td>Je n'ai que des téléphones, pas d'ordinateur</td><td>Un téléphone ou une tablette sert de poste principal, les autres de caisses (chapitre 14).</td></tr>
-      <tr><td>Les caisses perdent le poste principal téléphone quand son écran s'éteint</td><td>Retirez Gestion Stock de l'économie de batterie (« 🔋 Régler la batterie », chapitre 14) et laissez-le sur chargeur.</td></tr>
-      <tr><td>Pas d'internet au moment de renouveler l'abonnement</td><td>Demandez un code d'activation à l'administrateur et collez-le dans Gérer l'abonnement (chapitre 13).</td></tr>
+      <tr><td>Les caisses perdent le poste principal téléphone quand son écran s'éteint</td><td>Retirez Nafa Boutik de l'économie de batterie (« 🔋 Régler la batterie », chapitre 14) et laissez-le sur chargeur.</td></tr>
+      <tr><td>Pas d'internet au moment de renouveler l'abonnement</td><td>Demandez un code d'activation à l'administrateur et collez-le dans Informations boutique → Abonnement (chapitre 13).</td></tr>
       <tr><td>Un bandeau dit que la sauvegarde ne marche plus</td><td>Vérifiez que Google Drive est connecté (ou la clé USB, la carte mémoire en place), puis prévenez l'administrateur.</td></tr>
       <tr><td>Je me suis trompé dans une vente confirmée</td><td>Annulez la vente dans Historique, puis refaites-la en caisse.</td></tr>
+      <tr><td>Le courant a été coupé pendant la journée</td><td>Notez les ventes sur papier, puis saisissez-les avec leur vraie date : bouton « 📅 Aujourd'hui » de la caisse (chapitre 4).</td></tr>
+      <tr><td>Une nouvelle version est annoncée</td><td>Installez-la par-dessus l'ancienne, sans désinstaller (chapitre 12).</td></tr>
       <tr><td>Le stock affiché ne correspond pas au rayon</td><td>Faites un inventaire (Stock → Inventaire) ; pour un seul article, un ajustement (Stock → Mouvements).</td></tr>
       <tr><td>Un article est cassé, périmé ou volé</td><td>Déclarez une perte (Stock → Pertes), pas un ajustement.</td></tr>
       <tr><td>J'ai reçu de la marchandise sans bon de commande</td><td>Stock → Entrée de stock → Achat rapide.</td></tr>
@@ -790,6 +827,15 @@
     <li><strong>Chaque mois</strong> : consulter les produits dormants et les rapports ; faire l'inventaire d'au moins un dépôt.</li>
     <li><strong>Toujours</strong> : verrouiller l'écran en s'absentant, ne jamais partager son mot de passe.</li>
   </ul>
+  </div>
+
+  <div class="bloc">
+  <h3>Besoin d'aide ?</h3>
+  <div class="contact">
+    <img src="logo.svg" alt="">
+    <div><strong>DIGIBA</strong><span>Une question, une panne, un abonnement à renouveler : appelez ou écrivez sur WhatsApp.</span></div>
+    <b>05 05 85 25 91</b>
+  </div>
   </div>
 </section>
 

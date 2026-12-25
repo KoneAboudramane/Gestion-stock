@@ -2,13 +2,13 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Gestion Stock — Guide d'utilisation</title>
+<title>Nafa Boutik — Guide d'utilisation</title>
 <style>
   :root {
-    --bleu: #2563eb;
-    --bleu-fonce: #1e3a8a;
-    --bleu-clair: #eff6ff;
-    --bleu-trait: #bfdbfe;
+    --bleu: #ea580c;
+    --bleu-fonce: #9a3412;
+    --bleu-clair: #fff7ed;
+    --bleu-trait: #fed7aa;
     --encre: #1f2937;
     --gris: #6b7280;
     --gris-clair: #f3f4f6;
@@ -20,9 +20,9 @@
   }
   @page {
     size: A4;
-    margin: 20mm 18mm 22mm 18mm;
+    margin: 14mm 17mm 16mm 17mm;
     @bottom-left {
-      content: "Gestion Stock — Guide d'utilisation";
+      content: "Nafa Boutik — Guide d'utilisation · DIGIBA, 05 05 85 25 91";
       font: 8.5pt "Segoe UI", sans-serif;
       color: #9ca3af;
     }
@@ -42,8 +42,8 @@
   body {
     margin: 0;
     font-family: "Segoe UI", "Segoe UI Emoji", Arial, sans-serif;
-    font-size: 10pt;
-    line-height: 1.5;
+    font-size: 9.7pt;
+    line-height: 1.4;
     color: var(--encre);
     background: #fff;
   }
@@ -55,23 +55,30 @@
     width: 210mm;
     position: relative;
     overflow: hidden;
-    background: linear-gradient(160deg, #1e3a8a 0%, #2563eb 62%, #3b82f6 100%);
+    background: linear-gradient(160deg, #9a3412 0%, #ea580c 62%, #f97316 100%);
     color: #fff;
     break-after: page;
   }
+  .contact { display: flex; align-items: center; gap: 5mm; padding: 5mm 6mm; margin-top: 3mm; border-radius: 3mm; background: var(--bleu-clair); border: 1px solid var(--bleu-trait); break-inside: avoid; }
+  .contact img { width: 15mm; height: 15mm; border-radius: 3mm; }
+  .contact div { flex: 1; }
+  .contact strong { display: block; font-size: 13pt; color: var(--bleu-fonce); }
+  .contact b { font-size: 17pt; color: var(--bleu); white-space: nowrap; }
   .couverture .cercle { position: absolute; border-radius: 50%; background: rgba(255,255,255,.07); }
   .couverture .c1 { width: 520px; height: 520px; right: -170px; top: -150px; }
   .couverture .c2 { width: 300px; height: 300px; left: -110px; bottom: 140px; }
   .couverture .c3 { width: 160px; height: 160px; right: 90px; bottom: 260px; background: rgba(255,255,255,.05); }
-  .couverture .contenu { position: absolute; left: 24mm; right: 24mm; top: 78mm; }
+  .couverture .contenu { position: absolute; left: 24mm; right: 24mm; top: 62mm; }
   .couverture .etiquette {
     display: inline-block; font-size: 10pt; letter-spacing: .18em; text-transform: uppercase;
     border: 1px solid rgba(255,255,255,.5); padding: 4px 12px; border-radius: 999px; margin-bottom: 26px;
   }
+  .couverture .logo { display: block; width: 34mm; height: 34mm; border-radius: 7mm; margin: 0 0 9mm; box-shadow: 0 0 0 1mm rgba(255,255,255,.35); }
   .couverture h1 { font-size: 46pt; line-height: 1.05; margin: 0 0 14px; font-weight: 700; letter-spacing: -.01em; }
   .couverture .sous-titre { font-size: 17pt; font-weight: 300; margin: 0 0 34px; opacity: .95; }
   .couverture .trait { width: 70px; height: 4px; background: #fff; border-radius: 2px; margin-bottom: 30px; }
   .couverture .resume { font-size: 11.5pt; max-width: 125mm; opacity: .92; line-height: 1.6; }
+  .couverture .pied strong { color: #fff; }
   .couverture .pied {
     position: absolute; left: 24mm; right: 24mm; bottom: 22mm;
     display: flex; justify-content: space-between; font-size: 10pt; opacity: .85;
@@ -94,7 +101,7 @@
   .chapitre { break-before: page; }
   .entete-chapitre {
     display: flex; align-items: center; gap: 5mm;
-    margin: 0 0 6mm; padding-bottom: 4mm; border-bottom: 2px solid var(--bleu);
+    margin: 0 0 4.5mm; padding-bottom: 3mm; border-bottom: 2px solid var(--bleu);
   }
   .entete-chapitre .numero {
     flex: none; width: 14mm; height: 14mm; border-radius: 3mm;
@@ -104,7 +111,7 @@
   .entete-chapitre h2 { margin: 0; border: none; padding: 0; }
   h2 { font-size: 21pt; color: var(--bleu-fonce); line-height: 1.15; font-weight: 700; }
   h3 {
-    font-size: 13pt; color: var(--bleu-fonce); margin: 6mm 0 2.2mm;
+    font-size: 13pt; color: var(--bleu-fonce); margin: 4.4mm 0 1.6mm;
     break-after: avoid; display: flex; align-items: center; gap: 2.5mm;
   }
   h3::before { content: ""; width: 3px; height: 13pt; background: var(--bleu); border-radius: 2px; flex: none; }
@@ -112,13 +119,13 @@
   p { margin: 0 0 2.6mm; }
   .chapo { font-size: 11.3pt; color: #374151; margin-bottom: 4mm; }
   ul, ol { margin: 0 0 3mm; padding-left: 6mm; }
-  li { margin-bottom: 1.2mm; }
+  li { margin-bottom: 0.9mm; }
   li > ul { margin-top: 1.2mm; margin-bottom: 0; }
   strong { color: #111827; }
 
   /* Étapes numérotées */
   ol.etapes { list-style: none; padding: 0; counter-reset: e; }
-  ol.etapes > li {
+  ol.etapes > li { min-height: 6.6mm;
     counter-increment: e; position: relative; padding: 0 0 0 10mm; margin-bottom: 2.6mm; break-inside: avoid;
   }
   ol.etapes > li::before {
@@ -130,7 +137,7 @@
 
   /* Tableaux */
   table {
-    width: 100%; border-collapse: separate; border-spacing: 0; margin: 2mm 0 4.5mm;
+    width: 100%; border-collapse: separate; border-spacing: 0; margin: 1.5mm 0 3.5mm;
     font-size: 9.6pt; border-top: 2px solid var(--bleu); border-bottom: 1px solid var(--trait);
   }
   thead { display: table-header-group; }
@@ -139,7 +146,7 @@
     background: var(--bleu-clair); color: var(--bleu-fonce); text-align: left; font-weight: 600;
     padding: 1.8mm 3mm; border-bottom: 1px solid var(--bleu-trait);
   }
-  td { padding: 1.6mm 3mm; border-bottom: 1px solid var(--trait); vertical-align: top; }
+  td { padding: 1.25mm 3mm; border-bottom: 1px solid var(--trait); vertical-align: top; }
   tr:last-child td { border-bottom: none; }
   tbody tr:nth-child(even) td { background: #fafafa; }
   td:first-child { font-weight: 600; color: #111827; width: 34%; }
@@ -147,15 +154,15 @@
 
   /* Encadrés */
   .encadre {
-    border-radius: 2mm; padding: 3mm 4mm; margin: 3mm 0 4.5mm; break-inside: avoid;
+    border-radius: 2mm; padding: 2.4mm 4mm; margin: 2.5mm 0 3.5mm; break-inside: avoid;
     border-left: 4px solid; font-size: 9.9pt;
   }
   .encadre .titre { font-weight: 700; display: block; margin-bottom: 1mm; }
   .encadre p:last-child, .encadre ul:last-child { margin-bottom: 0; }
-  .retenir { background: var(--bleu-clair); border-color: var(--bleu); }
-  .retenir .titre { color: var(--bleu-fonce); }
-  .attention { background: var(--ambre-clair); border-color: #f59e0b; }
-  .attention .titre { color: var(--ambre); }
+  .retenir { background: #f1f5f9; border-color: #475569; }
+  .retenir .titre { color: #1e293b; }
+  .attention { background: #fef2f2; border-color: #dc2626; }
+  .attention .titre { color: #b91c1c; }
   .astuce { background: var(--vert-clair); border-color: #10b981; }
   .astuce .titre { color: var(--vert); }
 
