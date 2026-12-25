@@ -44,7 +44,7 @@ export function ModaleUnitesCourantes({
   return (
     <div className="fond-modale" onClick={onFermer}>
       <div className="modale-confirmation modale-confirmation-large" onClick={(e) => e.stopPropagation()}>
-        <h3>➕ Unités courantes</h3>
+        <h3>Unités courantes</h3>
         {manquantes.length === 0 ? (
           <p className="note-aide">Vous avez déjà toutes les unités courantes.</p>
         ) : (
@@ -128,7 +128,7 @@ export function ModaleAttributsCourants({
   return (
     <div className="fond-modale" onClick={onFermer}>
       <div className="modale-confirmation modale-confirmation-large" onClick={(e) => e.stopPropagation()}>
-        <h3>➕ Attributs courants</h3>
+        <h3>Attributs courants</h3>
         {aAjouter.length === 0 ? (
           <p className="note-aide">Vous avez déjà tous les attributs courants et leurs valeurs.</p>
         ) : (

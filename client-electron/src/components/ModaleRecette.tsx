@@ -6,6 +6,7 @@ import { useDevise } from "../contexts/DeviseContext";
 import { formaterMontant } from "../lib/formatage";
 import ChampMontant from "./ChampMontant";
 import ModaleTousLesArticles from "./ModaleTousLesArticles";
+import Icone from "./Icone";
 
 // Recette d'un article fabriqué : les ingrédients pour un lot de N articles,
 // plus des frais par unité. Ouverte depuis la fiche article (Produits.tsx) et
@@ -129,7 +130,7 @@ export default function ModaleRecette({
     <div className="fond-modale" onClick={onFermer}>
       <div className="modale-selection-produits modale-recette" onClick={(e) => e.stopPropagation()}>
         <div className="modale-entete entete-fixe">
-          <h3>🧪 Recette — {nomArticle}</h3>
+          <h3>Recette — {nomArticle}</h3>
           <div className="actions-formulaire">
             {existante && (
               <button type="button" className="bouton-danger" onClick={supprimer} disabled={enCours}>
@@ -169,7 +170,7 @@ export default function ModaleRecette({
               <input
                 ref={champRecherche}
                 autoFocus
-                placeholder="🔍 Ajouter un ingrédient (nom, référence, code-barres)…"
+                placeholder="Ajouter un ingrédient (nom, référence, code-barres)…"
                 value={terme}
                 onChange={(e) => setTerme(e.target.value)}
                 onFocus={() => setListeOuverte(true)}
@@ -188,7 +189,7 @@ export default function ModaleRecette({
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => setVoirTout(true)}
               >
-                ☰ Voir tout
+                <Icone nom="liste" /> Voir tout
               </button>
               {cle && listeOuverte && (
                 <ul className="resultats-recherche">
@@ -270,7 +271,7 @@ export default function ModaleRecette({
                         title="Retirer l'ingrédient"
                         onClick={() => setLignes((actuelles) => actuelles.filter((x) => x.ingredientId !== l.ingredientId))}
                       >
-                        ✕
+                        <Icone nom="fermer" />
                       </button>
                     </td>
                   </tr>

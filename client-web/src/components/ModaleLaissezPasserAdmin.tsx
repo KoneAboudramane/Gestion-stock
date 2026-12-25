@@ -9,6 +9,7 @@ import {
   type LaissezPasserResume,
 } from "../services/laissezPasser";
 import BarreRubriques from "./BarreRubriques";
+import Icone from "./Icone";
 
 /**
  * Espace Admin de l'appli → « 🎫 Laissez-passer » (docs/plan_laissez_passer_admin.md) :
@@ -151,9 +152,9 @@ export default function ModaleLaissezPasserAdmin({
 
   const actifs = liste?.filter((lp) => lp.etat === "actif").length ?? null;
   const rubriques: { cle: Rubrique; label: string; compteur?: string }[] = [
-    { cle: "generer", label: "🎫 Générer" },
-    { cle: "liste", label: "📋 Mes laissez-passer", compteur: actifs ? String(actifs) : undefined },
-    { cle: "aide", label: "❓ Comment s'en servir" },
+    { cle: "generer", label: "Générer" },
+    { cle: "liste", label: "Mes laissez-passer", compteur: actifs ? String(actifs) : undefined },
+    { cle: "aide", label: "Comment s'en servir" },
   ];
 
   function contenu() {
@@ -161,7 +162,7 @@ export default function ModaleLaissezPasserAdmin({
       case "liste":
         return (
           <>
-            <h4 className="titre-rubrique-reseau">📋 Mes laissez-passer</h4>
+            <h4 className="titre-rubrique-reseau">Mes laissez-passer</h4>
             <p className="note-aide">
               Le code n'est gardé nulle part : seuls le numéro et l'état sont listés. Révoquer un laissez-passer coupe
               l'accès admin de l'appareil qui l'utilise, dès son retour sur internet.
@@ -227,7 +228,7 @@ export default function ModaleLaissezPasserAdmin({
                               </span>
                             ) : (
                               <button type="button" className="lien" onClick={() => setARevoquer(lp)}>
-                                ⛔ Révoquer
+                                <Icone nom="bloque" /> Révoquer
                               </button>
                             ))}
                         </td>
@@ -242,14 +243,14 @@ export default function ModaleLaissezPasserAdmin({
       case "aide":
         return (
           <>
-            <h4 className="titre-rubrique-reseau">❓ Comment s'en servir</h4>
+            <h4 className="titre-rubrique-reseau">Comment s'en servir</h4>
             <ol className="etapes-aide-lp">
               <li>
                 <strong>Avant de partir, avec internet</strong> : générez le laissez-passer ici et copiez-le (ou envoyez-le
                 vous par WhatsApp, ou imprimez-le).
               </li>
               <li>
-                <strong>Sur place, sans internet</strong>, sur l'appareil neuf : ⚙ Espace Admin → cochez « 🎫 J'ai un
+                <strong>Sur place, sans internet</strong>, sur l'appareil neuf : Espace Admin → cochez « J'ai un
                 laissez-passer » et collez le code.
               </li>
               <li>Tapez votre identifiant et votre mot de passe administrateur : le code seul ne suffit pas.</li>
@@ -263,7 +264,7 @@ export default function ModaleLaissezPasserAdmin({
       default:
         return (
           <>
-            <h4 className="titre-rubrique-reseau">🎫 Générer un laissez-passer</h4>
+            <h4 className="titre-rubrique-reseau">Générer un laissez-passer</h4>
             <p className="note-aide">
               Il ouvre l'Espace Admin d'un appareil <strong>qui n'a jamais vu internet</strong>. Générez-le avec internet,
               avant de partir. <button type="button" className="lien" onClick={() => aller("aide")}>Comment s'en servir ?</button>
@@ -287,7 +288,7 @@ export default function ModaleLaissezPasserAdmin({
                 </div>
                 {duree === null && (
                   <span className="note-aide">
-                    ⚠️ Illimité : il servira sur tous vos appareils neufs, aussi longtemps que vous voulez. Gardez-le en lieu
+                    Illimité : il servira sur tous vos appareils neufs, aussi longtemps que vous voulez. Gardez-le en lieu
                     sûr ; il reste protégé par votre mot de passe.
                   </span>
                 )}
@@ -299,7 +300,7 @@ export default function ModaleLaissezPasserAdmin({
                 <strong>Générer</strong>
                 <div className="actions-formulaire">
                   <button type="button" className="bouton-primaire" disabled={enCours} onClick={generer}>
-                    {enCours ? "Génération…" : genere ? "🎫 Générer un autre" : "🎫 Générer le laissez-passer"}
+                    {enCours ? "Génération…" : genere ? <><Icone nom="laissezPasser" /> Générer un autre</> : <><Icone nom="laissezPasser" /> Générer le laissez-passer</>}
                   </button>
                 </div>
               </div>
@@ -310,17 +311,17 @@ export default function ModaleLaissezPasserAdmin({
                   <strong>Votre laissez-passer · n° {genere.numero}</strong>
                   <span>{genere.illimite ? "Sans date de fin" : `Valable jusqu'au ${dateCourte(genere.date_fin)}`}</span>
                 </div>
-                <p className="alerte-code-lp">⚠️ Montré une seule fois : copiez-le maintenant, il n'est gardé nulle part.</p>
+                <p className="alerte-code-lp">Montré une seule fois : copiez-le maintenant, il n'est gardé nulle part.</p>
                 <textarea className="code-lp" rows={4} readOnly value={genere.code} onFocus={(e) => e.target.select()} />
                 <div className="actions-formulaire">
                   <button type="button" className="bouton-primaire" onClick={copier}>
-                    {copie ? "✓ Copié" : "📋 Copier le code"}
+                    {copie ? "✓ Copié" : <><Icone nom="copier" /> Copier le code</>}
                   </button>
                   <button type="button" onClick={envoyerWhatsapp}>
-                    💬 WhatsApp
+                    <Icone nom="messages" /> WhatsApp
                   </button>
                   <button type="button" onClick={imprimer}>
-                    🖨 Imprimer
+                    <Icone nom="imprimer" /> Imprimer
                   </button>
                 </div>
               </div>
@@ -334,7 +335,7 @@ export default function ModaleLaissezPasserAdmin({
     <div className="fond-modale" onClick={onFermer}>
       <div className="modale-selection-produits modale-abonnement-admin" onClick={(e) => e.stopPropagation()}>
         <div className="modale-entete">
-          <h3>🎫 Laissez-passer</h3>
+          <h3>Laissez-passer</h3>
           <button type="button" className="lien bouton-retour" onClick={onFermer}>
             ← Retour
           </button>

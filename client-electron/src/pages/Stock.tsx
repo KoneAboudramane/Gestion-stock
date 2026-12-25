@@ -49,6 +49,7 @@ import { DetailVente } from "./Ventes";
 import ModaleTousLesArticles from "../components/ModaleTousLesArticles";
 import { bornesPeriode, dansPeriode, jourLocal, type PeriodeHistorique } from "../lib/periode";
 import { tuileFiltre } from "../lib/tuileFiltre";
+import Icone from "../components/Icone";
 
 // --- Onglet Stock : niveaux par dépôt ---
 
@@ -64,16 +65,16 @@ function versLigneAchatInitiale(l: LigneStock): LigneAchatInitiale {
 }
 
 const SECTIONS = [
-  { cle: "stock", label: "Stock", icone: "📦" },
-  { cle: "entree", label: "Entrée de stock", icone: "➕" },
-  { cle: "mouvements", label: "Mouvements", icone: "🔄" },
-  { cle: "transferts", label: "Transferts", icone: "🚚" },
-  { cle: "pertes", label: "Pertes", icone: "🗑️" },
-  { cle: "detailler", label: "Déballage / Remballage", icone: "📦" },
-  { cle: "dormants", label: "Produits dormants", icone: "😴" },
-  { cle: "destockage", label: "Déstockage", icone: "🏷️" },
-  { cle: "historique", label: "Historique", icone: "🗂️" },
-  { cle: "inventaire", label: "Inventaire", icone: "📋" },
+  { cle: "stock", label: "Stock", icone: "stock" },
+  { cle: "entree", label: "Entrée de stock", icone: "ajouter" },
+  { cle: "mouvements", label: "Mouvements", icone: "mouvements" },
+  { cle: "transferts", label: "Transferts", icone: "achats" },
+  { cle: "pertes", label: "Pertes", icone: "supprimer" },
+  { cle: "detailler", label: "Déballage / Remballage", icone: "deballer" },
+  { cle: "dormants", label: "Produits dormants", icone: "dormant" },
+  { cle: "destockage", label: "Déstockage", icone: "articles" },
+  { cle: "historique", label: "Historique", icone: "historique" },
+  { cle: "inventaire", label: "Inventaire", icone: "commande" },
 ] as const;
 
 type Onglet = (typeof SECTIONS)[number]["cle"];
@@ -208,15 +209,15 @@ function OngletStockNiveau({
     <div className="liste-dettes-credits">
       <div className="tuiles-fiche">
         <div {...tuileFiltre(!seulementRuptures, () => setSeulementRuptures(false))}>
-          <span className="sous-info">📦 Articles</span>
+          <span className="sous-info">Articles</span>
           <strong>{lignesAffichees.length}</strong>
         </div>
         <div className="tuile-fiche">
-          <span className="sous-info">🔢 Quantité totale</span>
+          <span className="sous-info">Quantité totale</span>
           <strong>{formaterMontant(quantiteTotale)}</strong>
         </div>
         <div className="tuile-fiche">
-          <span className="sous-info">💰 Valeur du stock (prix d'achat)</span>
+          <span className="sous-info">Valeur du stock (prix d'achat)</span>
           <strong className="nowrap">
             {formaterMontant(valeurTotale)} {devise}
           </strong>
@@ -228,7 +229,7 @@ function OngletStockNiveau({
             rupturesAffichees.length > 0 ? "tuile-fiche--alerte" : "",
           )}
         >
-          <span className="sous-info">⚠️ En rupture</span>
+          <span className="sous-info">En rupture</span>
           <strong>{rupturesAffichees.length}</strong>
         </div>
       </div>
@@ -325,11 +326,11 @@ function OngletStockNiveau({
                         setOuverture({
                           varianteGrosId: l.grosVarianteId as string,
                           depotId: l.depotId,
-                          titre: `📦 Déballer — ${l.grosNom ?? ""} (${l.depotNom})`,
+                          titre: `Déballer — ${l.grosNom ?? ""} (${l.depotNom})`,
                         })
                       }
                     >
-                      📦 À déballer
+                      <Icone nom="deballer" /> À déballer
                     </button>
                   ) : (
                     <span className="badge-a-detailler" title="Il reste des cartons (ou sacs…) à déballer dans ce dépôt">
@@ -347,10 +348,10 @@ function OngletStockNiveau({
                     className="bouton-ouvrir-stock"
                     title={`Déballer pour vendre au détail (${l.detailNom})`}
                     onClick={() =>
-                      setOuverture({ varianteGrosId: l.varianteId, depotId: l.depotId, titre: `📦 Déballer — ${l.produitNom} (${l.depotNom})` })
+                      setOuverture({ varianteGrosId: l.varianteId, depotId: l.depotId, titre: `Déballer — ${l.produitNom} (${l.depotNom})` })
                     }
                   >
-                    📦 Déballer
+                    <Icone nom="deballer" /> Déballer
                   </button>
                 )}
                 {!!l.enRupture && (
@@ -623,7 +624,7 @@ function FormulaireMouvementGroupe({
 
             <div className="recherche-commande-combobox recherche-mouvement-groupe">
               <input
-                placeholder="🔍 Rechercher un article à ajouter…"
+                placeholder="Rechercher un article à ajouter…"
                 value={terme}
                 onChange={(e) => setTerme(e.target.value)}
                 onFocus={() => setDropdownOuvert(true)}
@@ -636,7 +637,7 @@ function FormulaireMouvementGroupe({
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={ouvrirTousLesArticles}
               >
-                ☰ Voir tout
+                <Icone nom="liste" /> Voir tout
               </button>
               {terme.trim() && dropdownOuvert && (
                 <ul className="resultats-recherche">
@@ -715,7 +716,7 @@ function FormulaireMouvementGroupe({
                         title="Retirer de la liste"
                         onClick={() => retirerLigne(l.varianteId)}
                       >
-                        ✕
+                        <Icone nom="fermer" />
                       </button>
                     </td>
                   </tr>
@@ -937,7 +938,7 @@ function FormulaireTransfert({
             </label>
             <div className="recherche-commande-combobox recherche-mouvement-groupe">
               <input
-                placeholder="🔍 Rechercher un article à transférer…"
+                placeholder="Rechercher un article à transférer…"
                 value={terme}
                 onChange={(e) => setTerme(e.target.value)}
                 onFocus={() => setDropdownOuvert(true)}
@@ -950,7 +951,7 @@ function FormulaireTransfert({
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={ouvrirTousLesArticles}
               >
-                ☰ Voir tout
+                <Icone nom="liste" /> Voir tout
               </button>
               {terme.trim() && dropdownOuvert && (
                 <ul className="resultats-recherche">
@@ -1030,7 +1031,7 @@ function FormulaireTransfert({
                           title="Retirer de la liste"
                           onClick={() => retirerLigne(l.varianteId)}
                         >
-                          ✕
+                          <Icone nom="fermer" />
                         </button>
                       </td>
                     </tr>
@@ -1148,16 +1149,16 @@ function OngletTransferts({ session }: { session: Session }) {
     <div className="onglet-transferts liste-dettes-credits">
       <div className="tuiles-fiche">
         <div className="tuile-fiche">
-          <span className="sous-info">🚚 Transferts</span>
+          <span className="sous-info">Transferts</span>
           <strong>{transfertsFiltres.length}</strong>
         </div>
         <div className="tuile-fiche">
-          <span className="sous-info">📦 Articles différents</span>
+          <span className="sous-info">Articles différents</span>
           <strong>{articlesDifferents}</strong>
         </div>
         {peutVoirCout && (
           <div className="tuile-fiche" title="Quantités déplacées × coût moyen actuel de chaque article">
-            <span className="sous-info">💰 Valeur déplacée</span>
+            <span className="sous-info">Valeur déplacée</span>
             <strong>
               ≈ {formaterMontant(valeurDeplacee)} {devise}
             </strong>
@@ -1170,7 +1171,7 @@ function OngletTransferts({ session }: { session: Session }) {
               )
             : { className: "tuile-fiche" })}
         >
-          <span className="sous-info">📤 Dépôt qui envoie le plus</span>
+          <span className="sous-info">Dépôt qui envoie le plus</span>
           <strong>
             {premierExpediteur
               ? `${premierExpediteur[0]} (${premierExpediteur[1]} transfert${premierExpediteur[1] > 1 ? "s" : ""})`
@@ -1200,7 +1201,7 @@ function OngletTransferts({ session }: { session: Session }) {
         <input
           type="search"
           className="champ-recherche-mouvements"
-          placeholder="🔍 Rechercher un article (nom ou référence)…"
+          placeholder="Rechercher un article (nom ou référence)…"
           value={terme}
           onChange={(e) => setTerme(e.target.value)}
         />
@@ -1772,15 +1773,15 @@ function OngletInventaire({ session }: { session: Session }) {
             enCoursListe.length > 0 ? "tuile-fiche--attention" : "",
           )}
         >
-          <span className="sous-info">📝 Inventaires en cours</span>
+          <span className="sous-info">Inventaires en cours</span>
           <strong>{enCoursListe.length}</strong>
         </div>
         <div className="tuile-fiche">
-          <span className="sous-info">✅ Dernier inventaire validé</span>
+          <span className="sous-info">Dernier inventaire validé</span>
           <strong>{dernierValide ? `${jour(dernierValide.dateValidation ?? dernierValide.dateCreation)} · ${dernierValide.depotNom}` : "—"}</strong>
         </div>
         <div className={`tuile-fiche${ecartValide < 0 ? " tuile-fiche--alerte" : ""}`}>
-          <span className="sous-info">⚖️ Écart des inventaires validés</span>
+          <span className="sous-info">Écart des inventaires validés</span>
           <strong className="nowrap">
             {ecartValide > 0 ? "+" : ""}
             {formaterMontant(ecartValide)} {devise}
@@ -2038,7 +2039,7 @@ function EntreeGroupeeDepuisSelection({
                   title="Retirer de la liste"
                   onClick={() => retirerLigne(l.varianteId)}
                 >
-                  ✕
+                  <Icone nom="fermer" />
                 </button>
               </td>
             </tr>
@@ -2259,7 +2260,7 @@ function FormulairePerte({
             </label>
             <div className="recherche-commande-combobox recherche-mouvement-groupe">
               <input
-                placeholder="🔍 Rechercher un article perdu…"
+                placeholder="Rechercher un article perdu…"
                 value={terme}
                 onChange={(e) => setTerme(e.target.value)}
                 onFocus={() => setDropdownOuvert(true)}
@@ -2272,7 +2273,7 @@ function FormulairePerte({
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={ouvrirTousLesArticles}
               >
-                ☰ Voir tout
+                <Icone nom="liste" /> Voir tout
               </button>
               {terme.trim() && dropdownOuvert && (
                 <ul className="resultats-recherche">
@@ -2387,7 +2388,7 @@ function FormulairePerte({
                           title="Retirer de la liste"
                           onClick={() => retirerLigne(l.varianteId)}
                         >
-                          ✕
+                          <Icone nom="fermer" />
                         </button>
                       </td>
                     </tr>
@@ -2515,15 +2516,15 @@ function OngletPertes({ session }: { session: Session }) {
     <div className="liste-dettes-credits">
       <div className="tuiles-fiche">
         <div className="tuile-fiche">
-          <span className="sous-info">🗑️ Pertes</span>
+          <span className="sous-info">Pertes</span>
           <strong>{pertesActives.length}</strong>
         </div>
         <div className="tuile-fiche">
-          <span className="sous-info">📦 Articles différents</span>
+          <span className="sous-info">Articles différents</span>
           <strong>{articlesDifferents}</strong>
         </div>
         <div className={`tuile-fiche${valeurTotale > 0 ? " tuile-fiche--alerte" : ""}`}>
-          <span className="sous-info">💸 Valeur perdue</span>
+          <span className="sous-info">Valeur perdue</span>
           <strong className="nowrap">
             {formaterMontant(valeurTotale)} {devise}
           </strong>
@@ -2535,7 +2536,7 @@ function OngletPertes({ session }: { session: Session }) {
               )
             : { className: "tuile-fiche" })}
         >
-          <span className="sous-info">🔎 Motif le plus fréquent</span>
+          <span className="sous-info">Motif le plus fréquent</span>
           <strong>{motifFrequent ? `${libelleMotifPerte(motifFrequent[0])} (${motifFrequent[1]})` : "—"}</strong>
         </div>
       </div>
@@ -2569,7 +2570,7 @@ function OngletPertes({ session }: { session: Session }) {
         <input
           type="search"
           className="champ-recherche-mouvements"
-          placeholder="🔍 Rechercher un article (nom ou référence)…"
+          placeholder="Rechercher un article (nom ou référence)…"
           value={terme}
           onChange={(e) => setTerme(e.target.value)}
         />
@@ -2930,7 +2931,7 @@ export function FormulaireDestockage({
         <section className="colonne-reglage-destockage">
           {selection.length === 0 ? (
             <div className="etat-vide-destockage">
-              <span className="icone-etat-vide-destockage">🏷️</span>
+              <span className="icone-etat-vide-destockage"><Icone nom="articles" /></span>
               <p>Cochez dans la liste le ou les articles à vendre moins cher.</p>
               <p className="note-aide">
                 Le prix réduit s'appliquera automatiquement en caisse, jusqu'à la date de fin, jusqu'à ce que le stock
@@ -3010,7 +3011,7 @@ export function FormulaireDestockage({
                             title="Retirer de la sélection"
                             onClick={() => basculerArticle(l.article)}
                           >
-                            ✕
+                            <Icone nom="fermer" />
                           </button>
                         </td>
                       </tr>
@@ -3055,7 +3056,7 @@ export function FormulaireDestockage({
                 </div>
                 {nombreAPerte > 0 && (
                   <p className="alerte-perte-destockage">
-                    ⚠ {nombreAPerte} article{nombreAPerte > 1 ? "s" : ""} vendu{nombreAPerte > 1 ? "s" : ""} à perte : c'est
+                    {nombreAPerte} article{nombreAPerte > 1 ? "s" : ""} vendu{nombreAPerte > 1 ? "s" : ""} à perte : c'est
                     permis en déstockage, pour récupérer au moins une partie de l'argent.
                   </p>
                 )}
@@ -3297,21 +3298,21 @@ function OngletDestockage({ session }: { session: Session }) {
     <div className="liste-dettes-credits">
       <div className="tuiles-fiche">
         <div {...tuileFiltre(filtreStatut === "en_cours", () => setFiltreStatut(filtreStatut === "en_cours" ? "tous" : "en_cours"))}>
-          <span className="sous-info">🏷️ Déstockages en cours</span>
+          <span className="sous-info">Déstockages en cours</span>
           <strong>{enCoursNombre}</strong>
         </div>
         <div className="tuile-fiche">
-          <span className="sous-info">🛒 Articles vendus</span>
+          <span className="sous-info">Articles vendus</span>
           <strong>{formaterMontant(vendus)}</strong>
         </div>
         <div className="tuile-fiche">
-          <span className="sous-info">💰 Chiffre d'affaires</span>
+          <span className="sous-info">Chiffre d'affaires</span>
           <strong className="nowrap">
             {formaterMontant(chiffreAffaires)} {devise}
           </strong>
         </div>
         <div className="tuile-fiche">
-          <span className="sous-info">📉 Manque à gagner</span>
+          <span className="sous-info">Manque à gagner</span>
           <strong className="nowrap">
             {formaterMontant(manqueAGagner)} {devise}
           </strong>
@@ -3362,7 +3363,7 @@ function OngletDestockage({ session }: { session: Session }) {
           {operationsEnCours.map((op) => (
             <div key={op.id} className="operation-destockage">
               <span>
-                🏷️ <strong>{op.nom}</strong>{" "}
+                <strong>{op.nom}</strong>{" "}
                 <span className="sous-info">
                   · {op.articles} article{op.articles > 1 ? "s" : ""} en déstockage
                 </span>
@@ -4033,7 +4034,7 @@ export function ModaleHistoriqueStock({
                 className={section === "mouvements" ? "actif" : ""}
                 onClick={() => setSection("mouvements")}
               >
-                <span className="icone-menu-modale">🔄</span>
+                <span className="icone-menu-modale"><Icone nom="synchroniser" /></span>
                 Tous les mouvements
                 <span className="compteur-menu-modale">{mouvementsFiltres.length}</span>
               </button>
@@ -4042,7 +4043,7 @@ export function ModaleHistoriqueStock({
                 className={section === "pertes" ? "actif" : ""}
                 onClick={() => setSection("pertes")}
               >
-                <span className="icone-menu-modale">🗑️</span>
+                <span className="icone-menu-modale"><Icone nom="supprimer" /></span>
                 Pertes
                 <span className="compteur-menu-modale">{pertesFiltrees.length}</span>
               </button>
@@ -4051,7 +4052,7 @@ export function ModaleHistoriqueStock({
                 className={section === "destockages" ? "actif" : ""}
                 onClick={() => setSection("destockages")}
               >
-                <span className="icone-menu-modale">🏷️</span>
+                <span className="icone-menu-modale"><Icone nom="articles" /></span>
                 Déstockages
                 <span className="compteur-menu-modale">{destockagesFiltres.length}</span>
               </button>
@@ -4060,7 +4061,7 @@ export function ModaleHistoriqueStock({
                 className={section === "transferts" ? "actif" : ""}
                 onClick={() => setSection("transferts")}
               >
-                <span className="icone-menu-modale">🔁</span>
+                <span className="icone-menu-modale"><Icone nom="transferer" /></span>
                 Transferts
                 <span className="compteur-menu-modale">{transfertsFiltres.length}</span>
               </button>
@@ -4069,7 +4070,7 @@ export function ModaleHistoriqueStock({
                 className={section === "inventaires" ? "actif" : ""}
                 onClick={() => setSection("inventaires")}
               >
-                <span className="icone-menu-modale">📋</span>
+                <span className="icone-menu-modale"><Icone nom="commande" /></span>
                 Inventaires
                 <span className="compteur-menu-modale">{inventairesFiltres.length}</span>
               </button>
@@ -4079,7 +4080,7 @@ export function ModaleHistoriqueStock({
                   className={section === "dormants" ? "actif" : ""}
                   onClick={() => setSection("dormants")}
                 >
-                  <span className="icone-menu-modale">😴</span>
+                  <span className="icone-menu-modale"><Icone nom="dormant" /></span>
                   Dormants
                   <span className="compteur-menu-modale">{sortiesFiltrees.length}</span>
                 </button>
@@ -4091,16 +4092,16 @@ export function ModaleHistoriqueStock({
               <>
                 <div className="tuiles-fiche">
                   <div {...tuileFiltre(!typeMouvement, () => setTypeMouvement(""))}>
-                    <span className="sous-info">🔄 Mouvements</span>
+                    <span className="sous-info">Mouvements</span>
                     <strong>{mouvementsFiltres.length}</strong>
                   </div>
                   <div {...tuileFiltre(typeMouvement === "entree", () => setTypeMouvement(typeMouvement === "entree" ? "" : "entree"))}>
-                    <span className="sous-info">📥 Entrées</span>
+                    <span className="sous-info">Entrées</span>
                     <strong>{nombreEntrees}</strong>
                     {peutVoirCout && <span className="sous-info">≈ {formaterMontant(valeurEntrees)} {devise}</span>}
                   </div>
                   <div {...tuileFiltre(typeMouvement === "sortie", () => setTypeMouvement(typeMouvement === "sortie" ? "" : "sortie"))}>
-                    <span className="sous-info">📤 Sorties</span>
+                    <span className="sous-info">Sorties</span>
                     <strong>{nombreSorties}</strong>
                     {peutVoirCout && <span className="sous-info">≈ {formaterMontant(valeurSorties)} {devise}</span>}
                   </div>
@@ -4109,7 +4110,7 @@ export function ModaleHistoriqueStock({
                       className={`tuile-fiche${valeurSolde < 0 ? " tuile-fiche--alerte" : ""}`}
                       title="Entrées − sorties (ajustements compris), au coût moyen actuel de chaque article"
                     >
-                      <span className="sous-info">⚖️ Solde en valeur</span>
+                      <span className="sous-info">Solde en valeur</span>
                       <strong>
                         {valeurSolde > 0 ? "+" : valeurSolde < 0 ? "−" : ""}
                         {formaterMontant(Math.abs(valeurSolde))} {devise}
@@ -4117,7 +4118,7 @@ export function ModaleHistoriqueStock({
                     </div>
                   ) : (
                     <div {...tuileFiltre(typeMouvement === "ajustement", () => setTypeMouvement(typeMouvement === "ajustement" ? "" : "ajustement"))}>
-                      <span className="sous-info">🔧 Ajustements</span>
+                      <span className="sous-info">Ajustements</span>
                       <strong>{nombreAjustements}</strong>
                     </div>
                   )}
@@ -4153,7 +4154,7 @@ export function ModaleHistoriqueStock({
                   <input
                     type="search"
                     className="champ-recherche-mouvements"
-                    placeholder="🔍 Rechercher un article (nom ou référence)…"
+                    placeholder="Rechercher un article (nom ou référence)…"
                     value={rechercheMouvement}
                     onChange={(e) => setRechercheMouvement(e.target.value)}
                   />
@@ -4516,7 +4517,7 @@ export function ModaleHistoriqueStock({
                 </div>
                 <div className="tuiles-dormance">
                   <div className="tuile-dormance tuile-dormance--dort">
-                    <span className="tuile-dormance-libelle">😴 Argent qui dort</span>
+                    <span className="tuile-dormance-libelle">Argent qui dort</span>
                     <strong>
                       {releveActuel ? `${formaterMontant(releveActuel.valeurImmobilisee)} ${devise}` : "—"}
                     </strong>
@@ -4534,9 +4535,9 @@ export function ModaleHistoriqueStock({
                   </div>
                   {(
                     [
-                      ["revendu", "💵 Revendus", "encaissés"],
-                      ["destockage", "🏷️ Mis en déstockage", "récupérés"],
-                      ["perte", "🗑️ Déclarés en perte", "perdus"],
+                      ["revendu", "Revendus", "encaissés"],
+                      ["destockage", "Mis en déstockage", "récupérés"],
+                      ["perte", "Déclarés en perte", "perdus"],
                     ] as const
                   ).map(([action, libelle, suffixe]) => {
                     const lignes = sortiesFiltrees.filter((s) => s.action === action);
@@ -4859,7 +4860,7 @@ export default function Stock({
             className="carte-document-comptable"
             onClick={() => setSectionOuverte(s.cle)}
           >
-            <span className="icone-document-comptable">{s.icone}</span>
+            <span className="icone-document-comptable"><Icone nom={s.icone} /></span>
             {s.label}
           </button>
         ))}

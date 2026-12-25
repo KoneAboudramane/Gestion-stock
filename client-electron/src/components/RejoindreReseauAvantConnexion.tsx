@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { api } from "../api/client";
 import type { PostePrincipalTrouve } from "../api/client";
+import Icone from "./Icone";
 
 type Etape = "preparer" | "poste" | "code" | "reception" | "fini";
 
@@ -100,7 +101,7 @@ export default function RejoindreReseauAvantConnexion({ onFermer, onRejoint }: {
     <div className="fond-modale" onClick={onFermer}>
       <div className="modale-selection-produits modale-auth-assistant" onClick={(e) => e.stopPropagation()}>
         <div className="modale-entete">
-          <h3>📶 Rejoindre le réseau de la boutique</h3>
+          <h3>Rejoindre le réseau de la boutique</h3>
           <button type="button" className="lien bouton-retour" onClick={onFermer}>
             ← Retour
           </button>
@@ -157,12 +158,12 @@ export default function RejoindreReseauAvantConnexion({ onFermer, onRejoint }: {
                     </ul>
                   </div>
                   <details className="details-abonnement">
-                    <summary>❓ Comment relier les ordinateurs sans internet ?</summary>
+                    <summary>Comment relier les ordinateurs sans internet ?</summary>
                     <ul className="verifications-reseau">
-                      <li className="verif-info">📡 Un petit routeur Wi-Fi : le plus fiable, sans abonnement internet.</li>
-                      <li className="verif-info">📱 Le point d'accès d'un téléphone (même sans forfait), allumé et sur chargeur.</li>
-                      <li className="verif-info">🔌 Un câble réseau entre deux ordinateurs.</li>
-                      <li className="verif-info">🛡️ Si Windows demande d'autoriser l'application sur le réseau : « Autoriser ».</li>
+                      <li className="verif-info">Un petit routeur Wi-Fi : le plus fiable, sans abonnement internet.</li>
+                      <li className="verif-info">Le point d'accès d'un téléphone (même sans forfait), allumé et sur chargeur.</li>
+                      <li className="verif-info">Un câble réseau entre deux ordinateurs.</li>
+                      <li className="verif-info">Si Windows demande d'autoriser l'application sur le réseau : « Autoriser ».</li>
                     </ul>
                   </details>
                   <div className="actions-assistant">
@@ -210,7 +211,7 @@ export default function RejoindreReseauAvantConnexion({ onFermer, onRejoint }: {
                             className={`carte-poste-trouve${adresse === t.adresse ? " choisi" : ""}`}
                             onClick={() => setAdresse(t.adresse)}
                           >
-                            <span className="icone-choix-reseau">🖥️</span>
+                            <span className="icone-choix-reseau"><Icone nom="poste" /></span>
                             <span>
                               <strong>{t.boutiqueNom}</strong>
                               <span className="sous-info ligne-detail-article">
@@ -298,7 +299,7 @@ export default function RejoindreReseauAvantConnexion({ onFermer, onRejoint }: {
                       ← Précédent
                     </button>
                     <button type="button" className="bouton-primaire" onClick={() => rejoindre()}>
-                      📶 Rejoindre
+                      <Icone nom="reseau" /> Rejoindre
                     </button>
                   </div>
                 </>
@@ -320,7 +321,7 @@ export default function RejoindreReseauAvantConnexion({ onFermer, onRejoint }: {
                 <>
                   <div className="carte-etat-serveur carte-etat-serveur--marche">
                     <div className="entete-vue-ensemble">
-                      <span className="icone-vue-ensemble">✅</span>
+                      <span className="icone-vue-ensemble"><Icone nom="marche" /></span>
                       <div>
                         <strong className="etat-serveur-titre">Relié à « {resultat.boutiqueNom} »</strong>
                         <span className="sous-info ligne-detail-article">
@@ -332,12 +333,12 @@ export default function RejoindreReseauAvantConnexion({ onFermer, onRejoint }: {
                   </div>
                   <div className="grille-cartes-reseau">
                     <div className="carte-info-reseau">
-                      <span className="titre-carte-reseau">👥 Comptes reçus</span>
+                      <span className="titre-carte-reseau">Comptes reçus</span>
                       <strong>{resultat.comptes}</strong>
                       <span className="sous-info">identifiants utilisables ici, même sans internet</span>
                     </div>
                     <div className="carte-info-reseau">
-                      <span className="titre-carte-reseau">🔄 Échanges</span>
+                      <span className="titre-carte-reseau">Échanges</span>
                       <strong>toutes les 4 secondes</strong>
                       <span className="sous-info">ventes et stock partagés avec le poste principal</span>
                     </div>

@@ -51,6 +51,7 @@ import { listerVentesParProduit, type LigneVenteHistorique } from "../services/v
 import { libelleStatutVente } from "../lib/libelles";
 import { useFabricationPropre } from "../hooks/useFabricationPropre";
 import { tuileFiltre } from "../lib/tuileFiltre";
+import Icone from "../components/Icone";
 
 /**
  * Port de client-electron/src/pages/Produits.tsx : gestion du catalogue
@@ -326,7 +327,7 @@ function LigneNouvelleVariante({
           />
           {sousPrixAchat && (
             <span className="badge-rupture" title="Le prix de vente est inférieur au prix d'achat">
-              ⚠
+              <Icone nom="attention" />
             </span>
           )}
         </td>
@@ -455,7 +456,7 @@ function LigneEditionVariante({
         />
         {sousPrixAchat && (
           <span className="badge-rupture" title="Le prix de vente est inférieur au prix d'achat">
-            ⚠
+            <Icone nom="attention" />
           </span>
         )}
       </td>
@@ -581,7 +582,7 @@ function DetailProduit({
               className={pageDetail === "details" ? "actif" : ""}
               onClick={() => setPageDetail("details")}
             >
-              <span className="icone-menu-modale">📝</span>
+              <span className="icone-menu-modale"><Icone nom="modifier" /></span>
               Détails
             </button>
             <button
@@ -589,7 +590,7 @@ function DetailProduit({
               className={pageDetail === "mouvements" ? "actif" : ""}
               onClick={() => setPageDetail("mouvements")}
             >
-              <span className="icone-menu-modale">🔄</span>
+              <span className="icone-menu-modale"><Icone nom="synchroniser" /></span>
               Mouvements de stock
               <span className="compteur-menu-modale">{mouvements.length}</span>
             </button>
@@ -598,7 +599,7 @@ function DetailProduit({
               className={pageDetail === "ventes" ? "actif" : ""}
               onClick={() => setPageDetail("ventes")}
             >
-              <span className="icone-menu-modale">🛒</span>
+              <span className="icone-menu-modale"><Icone nom="caisse" /></span>
               Ventes
               <span className="compteur-menu-modale">{ventesHistorique.length}</span>
             </button>
@@ -607,7 +608,7 @@ function DetailProduit({
               className={pageDetail === "detail" ? "actif" : ""}
               onClick={() => setPageDetail("detail")}
             >
-              <span className="icone-menu-modale">✂️</span>
+              <span className="icone-menu-modale"><Icone nom="couper" /></span>
               Vente au détail
             </button>
           </nav>
@@ -618,19 +619,19 @@ function DetailProduit({
             <div className="detail-produit-modale-scroll">
               <div className="tuiles-fiche">
                 <div className={`tuile-fiche${stockTotal <= 0 ? " tuile-fiche--alerte" : ""}`}>
-                  <span className="sous-info">📦 Stock total</span>
+                  <span className="sous-info">Stock total</span>
                   <strong>{formaterMontant(stockTotal)}</strong>
                 </div>
                 {peutVoirCout && (
                   <>
                     <div className="tuile-fiche">
-                      <span className="sous-info">💰 Valeur du stock</span>
+                      <span className="sous-info">Valeur du stock</span>
                       <strong className="nowrap">
                         {formaterMontant(valeurStockFiche)} {devise}
                       </strong>
                     </div>
                     <div className={`tuile-fiche${margeMin < 0 ? " tuile-fiche--alerte" : ""}`}>
-                      <span className="sous-info">📈 Marge unitaire</span>
+                      <span className="sous-info">Marge unitaire</span>
                       <strong className="nowrap">
                         {margeMin === margeMax
                           ? `${formaterMontant(margeMin)} ${devise} (${tauxMargeFiche} %)`
@@ -640,7 +641,7 @@ function DetailProduit({
                   </>
                 )}
                 <div className="tuile-fiche">
-                  <span className="sous-info">🛒 Vendus sur 30 jours</span>
+                  <span className="sous-info">Vendus sur 30 jours</span>
                   <strong>{formaterMontant(vendus30Jours)}</strong>
                 </div>
               </div>
@@ -718,7 +719,7 @@ function DetailProduit({
                   </div>
                   {peutGerer && (
                     <button type="button" onClick={() => setModifierInfos(true)}>
-                      ✎ Modifier
+                      <Icone nom="modifier" /> Modifier
                     </button>
                   )}
                 </div>
@@ -837,7 +838,7 @@ function DetailProduit({
                                       })
                                     }
                                   >
-                                    🧪 Recette
+                                    <Icone nom="recette" /> Recette
                                   </button>
                                 )}
                               </span>
@@ -1496,7 +1497,7 @@ function FormulaireProduitsGroupe({
                 )}
                 {sousPrixAchat && (
                   <span className="badge-rupture" title="Le prix de vente est inférieur au prix d'achat">
-                    ⚠
+                    <Icone nom="attention" />
                   </span>
                 )}
               </span>
@@ -1529,8 +1530,8 @@ function FormulaireProduitsGroupe({
               }}
             >
               {avecDetail
-                ? `✂️ 1 = ${detailQuantite} ${uniteDetailNom.toLowerCase() || "unité(s)"} · ${formaterMontant(Number(detailPrix) || 0)} ✎`
-                : "✂️ Vente au détail…"}
+                ? <><Icone nom="couper" /> {`1 = ${detailQuantite} ${uniteDetailNom.toLowerCase() || "unité(s)"} · ${formaterMontant(Number(detailPrix) || 0)} `}</>
+                : <><Icone nom="couper" /> Vente au détail…</>}
             </button>
             {fenetreDetail && (
               <div className="fond-modale" onClick={() => setFenetreDetail(false)}>
@@ -1544,7 +1545,7 @@ function FormulaireProduitsGroupe({
                     }
                   }}
                 >
-                  <h3>✂️ Vente au détail{nom.trim() ? ` — ${nom.trim()}` : ""}</h3>
+                  <h3>Vente au détail{nom.trim() ? ` — ${nom.trim()}` : ""}</h3>
                   <p className="note-aide">
                     Vous ouvrez le {nomGros} pour vendre ce qu'il contient à l'unité (paquet, bouteille, kilo…). L'article au détail
                     est créé et relié automatiquement : le stock passe de l'un à l'autre quand vous déballez.
@@ -1695,7 +1696,7 @@ function FormulaireProduitsGroupe({
               className={`champ-depot-initial${quantiteSansDepot ? " champ-depot-initial--alerte" : ""}`}
               title={quantiteSansDepot ? "Une quantité initiale est saisie : choisissez le dépôt où la mettre." : undefined}
             >
-              {quantiteSansDepot ? "⚠️ Dépôt (stock initial)" : "🏬 Dépôt (stock initial)"}
+              {quantiteSansDepot && <><Icone nom="attention" />{" "}</>}Dépôt (stock initial)
               <select value={depotId} onChange={(e) => setDepotId(e.target.value)}>
                 <option value="">Aucun</option>
                 {depots.map((d) => (
@@ -1707,11 +1708,11 @@ function FormulaireProduitsGroupe({
             </label>
             <div className="actions-ajout-produit-groupe">
               <button type="button" className="bouton-ajouter-produit-groupe" onClick={() => ajouterProduit()}>
-                {ligneEnModificationId ? "✔ Mettre à jour la ligne" : "+ Ajouter à la liste"}
+                {ligneEnModificationId ? "✓ Mettre à jour la ligne" : "+ Ajouter à la liste"}
               </button>
               {ligneEnModificationId && (
                 <button type="button" className="bouton-annuler-modification-groupe" onClick={viderFormulaire}>
-                  ✕ Annuler la modification
+                  <Icone nom="fermer" /> Annuler la modification
                 </button>
               )}
             </div>
@@ -1765,7 +1766,7 @@ function FormulaireProduitsGroupe({
                       {l.nom}
                       {l.detail && (
                         <span className="pastille-detail" title={`Article au détail créé avec : ${l.detail.nom}`}>
-                          ✂️ Détail : 1 = {l.detail.quantite} {l.detail.uniteNom.toLowerCase() || "unité(s)"} ·{" "}
+                          Détail : 1 = {l.detail.quantite} {l.detail.uniteNom.toLowerCase() || "unité(s)"} ·{" "}
                           {formaterMontant(l.detail.prixVente)}
                         </span>
                       )}
@@ -1787,7 +1788,7 @@ function FormulaireProduitsGroupe({
                           modifierLigne(l);
                         }}
                       >
-                        ✏️
+                        <Icone nom="modifier" />
                       </button>
                       <button
                         type="button"
@@ -1798,7 +1799,7 @@ function FormulaireProduitsGroupe({
                           retirerLigne(l.id);
                         }}
                       >
-                        ✕
+                        <Icone nom="fermer" />
                       </button>
                     </td>
                   </tr>
@@ -1935,8 +1936,8 @@ const CERCLES_FOND = [
 ] as const;
 
 const SECTIONS = [
-  { cle: "produits", label: "Articles", icone: "🏷️" },
-  { cle: "categories", label: "Catégories", icone: "🗂️" },
+  { cle: "produits", label: "Articles", icone: "articles" },
+  { cle: "categories", label: "Catégories", icone: "dossier" },
 ] as const;
 
 type Section = (typeof SECTIONS)[number]["cle"];
@@ -2139,19 +2140,19 @@ function OngletProduits({ session }: { session: Session }) {
               setDepotFiltre("");
             })}
           >
-            <span className="sous-info">🏷️ Articles</span>
+            <span className="sous-info">Articles</span>
             <strong>{produitsVisibles.length}</strong>
           </div>
           {peutVoirCout && (
             <>
               <div className="tuile-fiche">
-                <span className="sous-info">💰 Valeur du stock (prix d'achat)</span>
+                <span className="sous-info">Valeur du stock (prix d'achat)</span>
                 <strong className="nowrap">
                   {formaterMontant(valeurStock)} {devise}
                 </strong>
               </div>
               <div className="tuile-fiche">
-                <span className="sous-info">📈 Marge moyenne</span>
+                <span className="sous-info">Marge moyenne</span>
                 <strong>{margeMoyenne} %</strong>
               </div>
             </>
@@ -2242,7 +2243,7 @@ function OngletProduits({ session }: { session: Session }) {
                           : `Article vendu à l'unité : détail de « ${p.venteDetail.autreNom} »`
                       }
                     >
-                      {p.venteDetail.role === "gros" ? "✂️ au détail" : `↳ détail de « ${p.venteDetail.autreNom} »`}
+                      {p.venteDetail.role === "gros" ? "au détail" : `↳ détail de « ${p.venteDetail.autreNom} »`}
                     </span>
                   )}
                 </td>
@@ -2274,7 +2275,7 @@ function OngletProduits({ session }: { session: Session }) {
                   <td data-label="Actions" onClick={(e) => e.stopPropagation()}>
                     <span className="actions-ligne">
                       <button type="button" className="lien-icone" title="Modifier" onClick={() => setProduitSelectionneId(p.id)}>
-                        ✎
+                        <Icone nom="modifier" />
                       </button>
                       <button
                         type="button"
@@ -2282,7 +2283,7 @@ function OngletProduits({ session }: { session: Session }) {
                         title="Supprimer"
                         onClick={() => setProduitASupprimerId(p.id)}
                       >
-                        ×
+                        <Icone nom="supprimer" />
                       </button>
                       <button
                         type="button"
@@ -2466,11 +2467,11 @@ function OngletCategories({ session }: { session: Session }) {
     <div className="onglet-categories liste-dettes-credits">
       <div className="tuiles-fiche">
         <div className="tuile-fiche">
-          <span className="sous-info">🗂️ Catégories</span>
+          <span className="sous-info">Catégories</span>
           <strong>{categories.length}</strong>
         </div>
         <div className="tuile-fiche">
-          <span className="sous-info">🏷️ Articles rangés</span>
+          <span className="sous-info">Articles rangés</span>
           <strong>{somme(categories.map((c) => c.nombreArticles))}</strong>
         </div>
         <div
@@ -2480,11 +2481,11 @@ function OngletCategories({ session }: { session: Session }) {
             sansCategorie.produits > 0 ? "tuile-fiche--attention" : "",
           )}
         >
-          <span className="sous-info">📭 Sans catégorie</span>
+          <span className="sous-info">Sans catégorie</span>
           <strong>{sansCategorie.produits}</strong>
         </div>
         <div className="tuile-fiche">
-          <span className="sous-info">🏆 {peutVoirCout ? "Plus grosse valeur de stock" : "Plus d'articles"}</span>
+          <span className="sous-info">{peutVoirCout ? "Plus grosse valeur de stock" : "Plus d'articles"}</span>
           <strong>
             {!plusLourde
               ? "—"
@@ -2569,7 +2570,7 @@ function OngletCategories({ session }: { session: Session }) {
                     <td data-label="Actions" className="colonne-actions-categorie">
                       <span className="actions-ligne" onClick={(e) => e.stopPropagation()}>
                         <button type="button" className="lien-icone" title="Renommer" onClick={() => commencerEdition(c)}>
-                          ✎
+                          <Icone nom="modifier" />
                         </button>
                         <button
                           type="button"
@@ -2580,7 +2581,7 @@ function OngletCategories({ session }: { session: Session }) {
                             setASupprimer(c);
                           }}
                         >
-                          ×
+                          <Icone nom="supprimer" />
                         </button>
                       </span>
                     </td>
@@ -2762,7 +2763,7 @@ function ModaleNouvelleCategorie({
           valider(false);
         }}
       >
-        <h3>🗂️ Nouvelle catégorie</h3>
+        <h3>Nouvelle catégorie</h3>
         <label className="champ-formulaire">
           Nom de la catégorie
           <input
@@ -2842,23 +2843,23 @@ function ModaleArticlesCategorie({
         <div className="modale-corps">
           <div className="tuiles-fiche">
             <div className="tuile-fiche">
-              <span className="sous-info">🏷️ Articles</span>
+              <span className="sous-info">Articles</span>
               <strong>{new Set(articles.map((a) => a.produitId)).size}</strong>
             </div>
             <div className="tuile-fiche">
-              <span className="sous-info">📦 Stock total</span>
+              <span className="sous-info">Stock total</span>
               <strong>{formaterMontant(stockTotal)}</strong>
             </div>
             {peutVoirCout && (
               <div className="tuile-fiche">
-                <span className="sous-info">💰 Valeur du stock</span>
+                <span className="sous-info">Valeur du stock</span>
                 <strong className="nowrap">
                   {formaterMontant(valeur)} {devise}
                 </strong>
               </div>
             )}
             <div {...tuileFiltre(rupturesSeulement, () => setRupturesSeulement(!rupturesSeulement), ruptures > 0 ? "tuile-fiche--alerte" : "")}>
-              <span className="sous-info">⚠️ En rupture ou stock bas</span>
+              <span className="sous-info">En rupture ou stock bas</span>
               <strong>{ruptures}</strong>
             </div>
           </div>
@@ -3001,7 +3002,7 @@ export default function Produits({ session }: { session: Session }) {
             className="carte-document-comptable"
             onClick={() => setSectionOuverte(s.cle)}
           >
-            <span className="icone-document-comptable">{s.icone}</span>
+            <span className="icone-document-comptable"><Icone nom={s.icone} /></span>
             {s.label}
           </button>
         ))}

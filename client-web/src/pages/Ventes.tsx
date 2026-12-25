@@ -54,6 +54,7 @@ import {
 } from "../services/ventes";
 import { zoneAccessible } from "../lib/acces";
 import { tuileFiltre } from "../lib/tuileFiltre";
+import Icone, { type NomIcone } from "../components/Icone";
 
 /**
  * Port de client-electron/src/pages/Ventes.tsx : historique des ventes, local
@@ -260,7 +261,7 @@ export function DetailVente({
             className={page === "articles" ? "actif" : ""}
             onClick={() => setPage("articles")}
           >
-            <span className="icone-menu-modale">🧾</span>
+            <span className="icone-menu-modale"><Icone nom="facture" /></span>
             Articles
             <span className="compteur-menu-modale">{vente.lignes.length}</span>
           </button>
@@ -269,7 +270,7 @@ export function DetailVente({
             className={page === "paiements" ? "actif" : ""}
             onClick={() => setPage("paiements")}
           >
-            <span className="icone-menu-modale">💳</span>
+            <span className="icone-menu-modale"><Icone nom="carte" /></span>
             Paiements
             <span className="compteur-menu-modale">
               {vente.paiements.length}
@@ -281,7 +282,7 @@ export function DetailVente({
               className="bouton-menu-danger"
               onClick={() => setConfirmation(true)}
             >
-              <span className="icone-menu-modale">✕</span>
+              <span className="icone-menu-modale"><Icone nom="fermer" /></span>
               Annuler la vente
             </button>
           )}
@@ -289,19 +290,19 @@ export function DetailVente({
         <div className="modale-corps">
           <div className="tuiles-fiche">
             <div className="tuile-fiche">
-              <span className="sous-info">💰 Total net</span>
+              <span className="sous-info">Total net</span>
               <strong className="nowrap">
                 {formaterMontant(vente.totalNet)} {devise}
               </strong>
             </div>
             <div className="tuile-fiche">
-              <span className="sous-info">🏷️ Remise</span>
+              <span className="sous-info">Remise</span>
               <strong className="nowrap">
                 {formaterMontant(vente.remise)} {devise}
               </strong>
             </div>
             <div className="tuile-fiche">
-              <span className="sous-info">💵 Payé comptant</span>
+              <span className="sous-info">Payé comptant</span>
               <strong className="nowrap">
                 {formaterMontant(montantComptant)} {devise}
               </strong>
@@ -309,7 +310,7 @@ export function DetailVente({
             <div
               className={`tuile-fiche${montantCredit > 0 && !estAnnulee ? " tuile-fiche--attention" : ""}`}
             >
-              <span className="sous-info">💳 Reste en crédit</span>
+              <span className="sous-info">Reste en crédit</span>
               <strong className="nowrap">
                 {formaterMontant(montantCredit)} {devise}
               </strong>
@@ -320,7 +321,7 @@ export function DetailVente({
               <span className="sous-info">Date</span>
               <strong>
                 {new Date(vente.dateCreation).toLocaleString("fr-FR")}
-                {vente.saisieDifferee ? <span className="badge-saisie-apres-coupure">⚡ saisie après coupure</span> : null}
+                {vente.saisieDifferee ? <span className="badge-saisie-apres-coupure">saisie après coupure</span> : null}
               </strong>
               {vente.saisieDifferee && vente.dateSaisie ? (
                 <span className="sous-info">Saisie le {new Date(vente.dateSaisie).toLocaleString("fr-FR")}</span>
@@ -479,31 +480,31 @@ type CarteHistorique =
 const CARTES_HISTORIQUE: {
   cle: CarteHistorique;
   label: string;
-  icone: string;
+  icone: NomIcone;
   zone?: string;
 }[] = [
-  { cle: "ventes", label: "Historique des ventes", icone: "🧾" },
-  { cle: "achats", label: "Historique des achats", icone: "🚚", zone: "achats" },
-  { cle: "mouvements", label: "Mouvements de stock", icone: "📦", zone: "stock" },
-  { cle: "transferts", label: "Transferts de stock", icone: "🔁", zone: "stock" },
-  { cle: "pertes", label: "Pertes", icone: "🗑️", zone: "stock" },
-  { cle: "deballages", label: "Historique des déballages / remballages", icone: "📦", zone: "stock" },
-  { cle: "depenses", label: "Historique des dépenses", icone: "💸", zone: "depense" },
-  { cle: "caisse", label: "Historique de la caisse", icone: "💰", zone: "tresorerie" },
-  { cle: "mobileMoney", label: "Transferts Mobile Money", icone: "📱", zone: "tresorerie" },
+  { cle: "ventes", label: "Historique des ventes", icone: "facture" },
+  { cle: "achats", label: "Historique des achats", icone: "achats", zone: "achats" },
+  { cle: "mouvements", label: "Mouvements de stock", icone: "stock", zone: "stock" },
+  { cle: "transferts", label: "Transferts de stock", icone: "transferer", zone: "stock" },
+  { cle: "pertes", label: "Pertes", icone: "supprimer", zone: "stock" },
+  { cle: "deballages", label: "Historique des déballages / remballages", icone: "deballer", zone: "stock" },
+  { cle: "depenses", label: "Historique des dépenses", icone: "depenses", zone: "depense" },
+  { cle: "caisse", label: "Historique de la caisse", icone: "argent", zone: "tresorerie" },
+  { cle: "mobileMoney", label: "Transferts Mobile Money", icone: "telephone", zone: "tresorerie" },
   {
     cle: "remboursementsClients",
     label: "Remboursements clients",
-    icone: "💳",
+    icone: "carte",
     zone: "clients",
   },
   {
     cle: "remboursementsFournisseurs",
     label: "Remboursements fournisseurs",
-    icone: "🏦",
+    icone: "banque",
     zone: "achats",
   },
-  { cle: "messages", label: "Historique des messages", icone: "💬" },
+  { cle: "messages", label: "Historique des messages", icone: "messages" },
 ];
 
 const CERCLES_FOND = [
@@ -746,7 +747,7 @@ export default function Ventes({ session }: { session: Session }) {
                 : setCarteOuverte(c.cle)
             }
           >
-            <span className="icone-document-comptable">{c.icone}</span>
+            <span className="icone-document-comptable"><Icone nom={c.icone} /></span>
             {c.label}
           </button>
         ))}
@@ -835,11 +836,11 @@ export default function Ventes({ session }: { session: Session }) {
                 <div className="modale-corps">
                   <div className="tuiles-fiche">
                     <div {...tuileFiltre(!statut, () => setStatut(""))}>
-                      <span className="sous-info">🧾 Ventes</span>
+                      <span className="sous-info">Ventes</span>
                       <strong>{valides.length}</strong>
                     </div>
                     <div className="tuile-fiche">
-                      <span className="sous-info">💰 Chiffre d'affaires</span>
+                      <span className="sous-info">Chiffre d'affaires</span>
                       <strong className="nowrap">
                         {formaterMontant(chiffreAffaires)} {devise}
                       </strong>
@@ -851,13 +852,13 @@ export default function Ventes({ session }: { session: Session }) {
                         venduACredit > 0 ? "tuile-fiche--attention" : "",
                       )}
                     >
-                      <span className="sous-info">💳 Vendu à crédit</span>
+                      <span className="sous-info">Vendu à crédit</span>
                       <strong className="nowrap">
                         {formaterMontant(venduACredit)} {devise}
                       </strong>
                     </div>
                     <div className="tuile-fiche">
-                      <span className="sous-info">🧺 Panier moyen</span>
+                      <span className="sous-info">Panier moyen</span>
                       <strong className="nowrap">
                         {formaterMontant(panierMoyen)} {devise}
                       </strong>
@@ -947,7 +948,7 @@ export default function Ventes({ session }: { session: Session }) {
                                       : "Vente faite pendant une coupure, saisie après coup"
                                   }
                                 >
-                                  ⚡
+                                  <Icone nom="eclair" />
                                 </span>
                               ) : null}
                             </td>

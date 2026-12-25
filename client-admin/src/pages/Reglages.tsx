@@ -111,12 +111,12 @@ export default function Reglages() {
               setEnregistre(false);
             }}
           />
-          Proposer « 💳 Payer en ligne » aux commerçants
+          Proposer « Payer en ligne » aux commerçants
         </label>
         <p className="aide">
           {donnees.cinetpay_configure
             ? "✓ Compte CinetPay branché sur le serveur."
-            : "⚠ Aucun compte CinetPay branché sur le serveur (clés CINETPAY_APIKEY et CINETPAY_SITE_ID) : même coché, le bouton reste caché."}{" "}
+            : "Aucun compte CinetPay branché sur le serveur (clés CINETPAY_APIKEY et CINETPAY_SITE_ID) : même coché, le bouton reste caché."}{" "}
           Le montant est toujours calculé par le serveur ; l'abonnement n'est prolongé qu'après confirmation du paiement.
         </p>
       </section>
@@ -127,9 +127,9 @@ export default function Reglages() {
         <div className="grille-champs">
           {champ("prix_mensuel_essentiel", "Prix mensuel Essentiel (FCFA)", "Vide : tarif non affiché.", true)}
           {champ("prix_mensuel_pro", "Prix mensuel Pro (FCFA)", "Vide : tarif non affiché.", true)}
-          {champ("prix_mensuel_option_en_ligne", "🌐 Option En ligne, par mois (FCFA)", "Pour Essentiel ; comprise dans Pro.", true)}
-          {champ("prix_mensuel_option_reseau", "📶 Option Réseau, par mois (FCFA)", "Pour Essentiel ; comprise dans Pro.", true)}
-          {champ("prix_mensuel_option_mobile", "📱 Option Mobile, par mois (FCFA)", "Pour Essentiel ; comprise dans Pro.", true)}
+          {champ("prix_mensuel_option_en_ligne", "Option En ligne, par mois (FCFA)", "Pour Essentiel ; comprise dans Pro.", true)}
+          {champ("prix_mensuel_option_reseau", "Option Réseau, par mois (FCFA)", "Pour Essentiel ; comprise dans Pro.", true)}
+          {champ("prix_mensuel_option_mobile", "Option Mobile, par mois (FCFA)", "Pour Essentiel ; comprise dans Pro.", true)}
           {champ("remise_3_mois", "Remise sur 3 mois (%)", undefined, true)}
           {champ("remise_6_mois", "Remise sur 6 mois (%)", undefined, true)}
           {champ("remise_12_mois", "Remise sur 12 mois (%)", undefined, true)}

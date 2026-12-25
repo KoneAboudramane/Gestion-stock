@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 import type { Session } from "../api/auth";
 import { obtenirEtatAbonnement, type EtatAbonnement } from "../services/abonnement";
+import Icone from "./Icone";
 
 /**
  * Bandeau en haut de l'appli quand l'abonnement approche de sa fin (7 derniers
@@ -93,7 +94,7 @@ export default function BandeauAbonnement({
   return (
     <div className={`bandeau-abonnement bandeau-abonnement--${niveau}`} role="status">
       <span className="bandeau-abonnement-icone">
-        {essai ? "🎁" : etat.niveau === "bientot" ? "⏳" : etat.niveau === "grace" ? "⚠️" : "⛔"}
+        <Icone nom={essai ? "cadeau" : etat.niveau === "bientot" ? "sablier" : etat.niveau === "grace" ? "attention" : "bloque"} />
       </span>
       <span className="bandeau-abonnement-texte">
         {texte} <strong>{conseil}</strong>
@@ -117,7 +118,7 @@ export default function BandeauAbonnement({
             setMasque(true);
           }}
         >
-          ×
+          <Icone nom="fermer" />
         </button>
       )}
     </div>

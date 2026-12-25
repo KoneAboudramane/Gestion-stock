@@ -7,6 +7,7 @@ import { ecranVeilleActif } from "../lib/ecranVeille";
 
 import { api } from "../api";
 import type { Session } from "../api";
+import Icone from "./Icone";
 
 /**
  * Écran de verrouillage automatique (voir hooks/useInactivite.ts et
@@ -156,7 +157,7 @@ export default function EcranVerrouillage({
           </div>
           <div className="veille-date">{formaterDate(maintenant)}</div>
         </div>
-        <div className="veille-indication">🔒 Touchez l'écran ou appuyez sur une touche pour déverrouiller</div>
+        <div className="veille-indication"><Icone nom="verrou" /> Touchez l'écran ou appuyez sur une touche pour déverrouiller</div>
       </div>
     );
   }
@@ -165,7 +166,7 @@ export default function EcranVerrouillage({
     <div className="ecran-verrouillage">
       <form onSubmit={soumettre} className="carte-auth carte-verrouillage">
         <span className="icone-verrouillage" aria-hidden="true">
-          🔒
+          <Icone nom="verrou" />
         </span>
         <h1>Session verrouillée</h1>
         <p className="sous-titre">
@@ -180,7 +181,7 @@ export default function EcranVerrouillage({
           Mot de passe
           <div className="champ-mot-de-passe champ-avec-icone">
             <span className="icone-champ" aria-hidden="true">
-              🔒
+              <Icone nom="verrou" />
             </span>
             <input
               type={afficherMotDePasse ? "text" : "password"}
@@ -197,7 +198,7 @@ export default function EcranVerrouillage({
               aria-label={afficherMotDePasse ? "Masquer le mot de passe" : "Afficher le mot de passe"}
               tabIndex={-1}
             >
-              {afficherMotDePasse ? "🙈" : "👁"}
+              <Icone nom={afficherMotDePasse ? "oeilBarre" : "oeil"} />
             </button>
           </div>
         </label>

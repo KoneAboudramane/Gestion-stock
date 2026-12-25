@@ -24,6 +24,7 @@ import { formaterMontant } from "../lib/formatage";
 import BoutonsExport from "../components/BoutonsExport";
 import { useDevise } from "../contexts/DeviseContext";
 import type { ColonneExport } from "../lib/export";
+import Icone from "../components/Icone";
 
 /**
  * Page Comptabilité : deux sources au choix (voir services/comptabilite.ts
@@ -352,23 +353,23 @@ function ModaleJournal({ donnees, onFermer }: { donnees: DonneesCompta; onFermer
             <>
               <div className="tuiles-fiche">
                 <div className="tuile-fiche">
-                  <span className="sous-info">📖 Écritures</span>
+                  <span className="sous-info">Écritures</span>
                   <strong>{ecritures.length}</strong>
                 </div>
                 <div className="tuile-fiche">
-                  <span className="sous-info">⬅️ Total débit</span>
+                  <span className="sous-info">Total débit</span>
                   <strong className="nowrap">
                     {formaterMontant(totalDebit)} {devise}
                   </strong>
                 </div>
                 <div className="tuile-fiche">
-                  <span className="sous-info">➡️ Total crédit</span>
+                  <span className="sous-info">Total crédit</span>
                   <strong className="nowrap">
                     {formaterMontant(totalCredit)} {devise}
                   </strong>
                 </div>
                 <div className="tuile-fiche">
-                  <span className="sous-info">⚖️ Contrôle</span>
+                  <span className="sous-info">Contrôle</span>
                   <strong>
                     <BadgeEquilibre ecart={totalDebit - totalCredit} devise={devise} libelle="Journal" />
                   </strong>
@@ -526,25 +527,25 @@ function ModaleGrandLivre({
             <>
               <div className="tuiles-fiche">
                 <div className="tuile-fiche">
-                  <span className="sous-info">📚 Compte</span>
+                  <span className="sous-info">Compte</span>
                   <strong>
                     {compte} · {libelleCompte}
                   </strong>
                 </div>
                 <div className="tuile-fiche">
-                  <span className="sous-info">⬅️ Total débit</span>
+                  <span className="sous-info">Total débit</span>
                   <strong className="nowrap">
                     {formaterMontant(totalDebit)} {devise}
                   </strong>
                 </div>
                 <div className="tuile-fiche">
-                  <span className="sous-info">➡️ Total crédit</span>
+                  <span className="sous-info">Total crédit</span>
                   <strong className="nowrap">
                     {formaterMontant(totalCredit)} {devise}
                   </strong>
                 </div>
                 <div className="tuile-fiche">
-                  <span className="sous-info">⚖️ Solde final</span>
+                  <span className="sous-info">Solde final</span>
                   <strong className="nowrap">
                     {formaterMontant(Math.abs(soldeFinal))} {devise}{" "}
                     <span className="sous-info">{soldeFinal > 0 ? "débiteur" : soldeFinal < 0 ? "créditeur" : "soldé"}</span>
@@ -667,23 +668,23 @@ function ModaleBalance({
             <>
               <div className="tuiles-fiche">
                 <div className="tuile-fiche">
-                  <span className="sous-info">📒 Comptes mouvementés</span>
+                  <span className="sous-info">Comptes mouvementés</span>
                   <strong>{lignes.length}</strong>
                 </div>
                 <div className="tuile-fiche">
-                  <span className="sous-info">⬅️ Total débit</span>
+                  <span className="sous-info">Total débit</span>
                   <strong className="nowrap">
                     {formaterMontant(totaux.totalDebit)} {devise}
                   </strong>
                 </div>
                 <div className="tuile-fiche">
-                  <span className="sous-info">➡️ Total crédit</span>
+                  <span className="sous-info">Total crédit</span>
                   <strong className="nowrap">
                     {formaterMontant(totaux.totalCredit)} {devise}
                   </strong>
                 </div>
                 <div className="tuile-fiche">
-                  <span className="sous-info">⚖️ Contrôle</span>
+                  <span className="sous-info">Contrôle</span>
                   <strong>
                     <BadgeEquilibre ecart={totaux.totalDebit - totaux.totalCredit} devise={devise} libelle="Balance" />
                   </strong>
@@ -856,25 +857,25 @@ function ModaleCompteDeResultat({ donnees, onFermer }: { donnees: DonneesCompta;
             <>
               <div className="tuiles-fiche">
                 <div className="tuile-fiche">
-                  <span className="sous-info">📥 Produits</span>
+                  <span className="sous-info">Produits</span>
                   <strong className="nowrap">
                     {formaterMontant(totaux.totalProduits)} {devise}
                   </strong>
                 </div>
                 <div className="tuile-fiche">
-                  <span className="sous-info">📤 Charges</span>
+                  <span className="sous-info">Charges</span>
                   <strong className="nowrap">
                     {formaterMontant(totaux.totalCharges)} {devise}
                   </strong>
                 </div>
                 <div className={`tuile-fiche${benefice ? "" : " tuile-fiche--alerte"}`}>
-                  <span className="sous-info">{benefice ? "📈 Bénéfice" : "📉 Perte"}</span>
+                  <span className="sous-info">{benefice ? "Bénéfice" : "Perte"}</span>
                   <strong className={`nowrap ${benefice ? "montant-entree" : "texte-erreur"}`}>
                     {formaterMontant(totaux.resultatNet)} {devise}
                   </strong>
                 </div>
                 <div className="tuile-fiche">
-                  <span className="sous-info">🧮 Marge nette</span>
+                  <span className="sous-info">Marge nette</span>
                   <strong>
                     {totaux.totalProduits > 0 ? Math.round((totaux.resultatNet / totaux.totalProduits) * 100) : 0} %
                   </strong>
@@ -979,25 +980,25 @@ function ModaleBilan({ donnees, onFermer }: { donnees: DonneesCompta; onFermer: 
             <>
               <div className="tuiles-fiche">
                 <div className="tuile-fiche">
-                  <span className="sous-info">🏦 Total actif</span>
+                  <span className="sous-info">Total actif</span>
                   <strong className="nowrap">
                     {formaterMontant(totaux.totalActif)} {devise}
                   </strong>
                 </div>
                 <div className="tuile-fiche">
-                  <span className="sous-info">📑 Total passif</span>
+                  <span className="sous-info">Total passif</span>
                   <strong className="nowrap">
                     {formaterMontant(totaux.totalPassif)} {devise}
                   </strong>
                 </div>
                 <div className={`tuile-fiche${resultat < 0 ? " tuile-fiche--alerte" : ""}`}>
-                  <span className="sous-info">{resultat >= 0 ? "📈 Résultat (bénéfice)" : "📉 Résultat (perte)"}</span>
+                  <span className="sous-info">{resultat >= 0 ? "Résultat (bénéfice)" : "Résultat (perte)"}</span>
                   <strong className={`nowrap ${resultat >= 0 ? "montant-entree" : "texte-erreur"}`}>
                     {formaterMontant(resultat)} {devise}
                   </strong>
                 </div>
                 <div className="tuile-fiche">
-                  <span className="sous-info">⚖️ Contrôle</span>
+                  <span className="sous-info">Contrôle</span>
                   <strong>
                     <BadgeEquilibre ecart={totaux.totalActif - totaux.totalPassif} devise={devise} libelle="Bilan" />
                   </strong>
@@ -1073,11 +1074,11 @@ const CERCLES_FOND = [
 ] as const;
 
 const DOCUMENTS = [
-  { cle: "journal", label: "Journal", icone: "📖" },
-  { cle: "grandLivre", label: "Grand livre", icone: "📚" },
-  { cle: "balance", label: "Balance générale", icone: "⚖️" },
-  { cle: "resultat", label: "Compte de résultat", icone: "📈" },
-  { cle: "bilan", label: "Bilan", icone: "🧾" },
+  { cle: "journal", label: "Journal", icone: "comptabilite" },
+  { cle: "grandLivre", label: "Grand livre", icone: "grandLivre" },
+  { cle: "balance", label: "Balance générale", icone: "balance" },
+  { cle: "resultat", label: "Compte de résultat", icone: "rapports" },
+  { cle: "bilan", label: "Bilan", icone: "facture" },
 ] as const;
 
 type DocumentCompta = (typeof DOCUMENTS)[number]["cle"];
@@ -1128,7 +1129,7 @@ export default function Comptabilite({ session }: { session: Session }) {
             className="carte-document-comptable"
             onClick={() => setDocumentOuvert(d.cle)}
           >
-            <span className="icone-document-comptable">{d.icone}</span>
+            <span className="icone-document-comptable"><Icone nom={d.icone} /></span>
             {d.label}
           </button>
         ))}

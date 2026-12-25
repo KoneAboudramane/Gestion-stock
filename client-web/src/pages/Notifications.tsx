@@ -13,6 +13,7 @@ import {
   type TypeNotification,
 } from "../services/notifications";
 import { tuileFiltre } from "../lib/tuileFiltre";
+import Icone, { type NomIcone } from "../components/Icone";
 
 /**
  * Port de client-electron/src/pages/Notifications.tsx : alertes (ruptures,
@@ -22,40 +23,40 @@ import { tuileFiltre } from "../lib/tuileFiltre";
  */
 
 /** Présentation et suite logique de chaque type d'alerte. */
-const INFOS_TYPE: Record<TypeNotification, { titre: string; icone: string; retard: boolean; actions: { libelle: string; cible: string }[] }> = {
-  alerte_rupture: { titre: "Rupture de stock", icone: "📦", retard: false, actions: [{ libelle: "Voir dans le Stock", cible: "stock:rupture" }] },
+const INFOS_TYPE: Record<TypeNotification, { titre: string; icone: NomIcone; retard: boolean; actions: { libelle: string; cible: string }[] }> = {
+  alerte_rupture: { titre: "Rupture de stock", icone: "stock", retard: false, actions: [{ libelle: "Voir dans le Stock", cible: "stock:rupture" }] },
   alerte_dormants: {
     titre: "Produits dormants",
-    icone: "😴",
+    icone: "dormant",
     retard: false,
     actions: [{ libelle: "Voir les produits dormants", cible: "rapports:dormants" }],
   },
-  fin_destockage: { titre: "Fin de déstockage", icone: "🏷️", retard: false, actions: [{ libelle: "Voir les déstockages", cible: "rapports:destockages" }] },
-  echeance_proche: { titre: "Échéance fournisseur proche", icone: "🚚", retard: false, actions: [{ libelle: "Ouvrir Achats → Dettes", cible: "achats" }] },
-  echeance_retard: { titre: "Échéance fournisseur en retard", icone: "🚚", retard: true, actions: [{ libelle: "Ouvrir Achats → Dettes", cible: "achats" }] },
-  credit_proche: { titre: "Échéance de crédit client proche", icone: "💳", retard: false, actions: [{ libelle: "Ouvrir les crédits clients", cible: "clients:credits" }] },
-  credit_retard: { titre: "Crédit client en retard", icone: "💳", retard: true, actions: [{ libelle: "Ouvrir les crédits clients", cible: "clients:credits" }] },
-  commande_proche: { titre: "Livraison de commande proche", icone: "📋", retard: false, actions: [{ libelle: "Ouvrir les commandes clients", cible: "clients:commandes" }] },
-  commande_retard: { titre: "Commande client en retard", icone: "📋", retard: true, actions: [{ libelle: "Ouvrir les commandes clients", cible: "clients:commandes" }] },
-  abonnement_proche: { titre: "Fin d'abonnement proche", icone: "⭐", retard: false, actions: [{ libelle: "Voir l'abonnement", cible: "abonnement" }] },
-  abonnement_expire: { titre: "Abonnement expiré", icone: "⭐", retard: true, actions: [{ libelle: "Voir l'abonnement", cible: "abonnement" }] },
-  doublon_article: { titre: "Article en double", icone: "👯", retard: false, actions: [{ libelle: "Ouvrir les Articles", cible: "produits" }] },
+  fin_destockage: { titre: "Fin de déstockage", icone: "articles", retard: false, actions: [{ libelle: "Voir les déstockages", cible: "rapports:destockages" }] },
+  echeance_proche: { titre: "Échéance fournisseur proche", icone: "achats", retard: false, actions: [{ libelle: "Ouvrir Achats → Dettes", cible: "achats" }] },
+  echeance_retard: { titre: "Échéance fournisseur en retard", icone: "achats", retard: true, actions: [{ libelle: "Ouvrir Achats → Dettes", cible: "achats" }] },
+  credit_proche: { titre: "Échéance de crédit client proche", icone: "carte", retard: false, actions: [{ libelle: "Ouvrir les crédits clients", cible: "clients:credits" }] },
+  credit_retard: { titre: "Crédit client en retard", icone: "carte", retard: true, actions: [{ libelle: "Ouvrir les crédits clients", cible: "clients:credits" }] },
+  commande_proche: { titre: "Livraison de commande proche", icone: "commande", retard: false, actions: [{ libelle: "Ouvrir les commandes clients", cible: "clients:commandes" }] },
+  commande_retard: { titre: "Commande client en retard", icone: "commande", retard: true, actions: [{ libelle: "Ouvrir les commandes clients", cible: "clients:commandes" }] },
+  abonnement_proche: { titre: "Fin d'abonnement proche", icone: "etoile", retard: false, actions: [{ libelle: "Voir l'abonnement", cible: "abonnement" }] },
+  abonnement_expire: { titre: "Abonnement expiré", icone: "etoile", retard: true, actions: [{ libelle: "Voir l'abonnement", cible: "abonnement" }] },
+  doublon_article: { titre: "Article en double", icone: "copier", retard: false, actions: [{ libelle: "Ouvrir les Articles", cible: "produits" }] },
 };
 
-const CATEGORIES: { cle: string; label: string; icone: string; types: TypeNotification[] | null }[] = [
-  { cle: "toutes", label: "Toutes", icone: "🔔", types: null },
-  { cle: "rupture", label: "Ruptures de stock", icone: "📦", types: ["alerte_rupture"] },
-  { cle: "echeances", label: "Échéances fournisseurs", icone: "🚚", types: ["echeance_proche", "echeance_retard"] },
-  { cle: "credits", label: "Crédits clients", icone: "💳", types: ["credit_proche", "credit_retard"] },
-  { cle: "commandes", label: "Commandes clients", icone: "📋", types: ["commande_proche", "commande_retard"] },
-  { cle: "abonnement", label: "Abonnement", icone: "⭐", types: ["abonnement_proche", "abonnement_expire"] },
-  { cle: "destockage", label: "Déstockages", icone: "🏷️", types: ["fin_destockage"] },
-  { cle: "dormants", label: "Produits dormants", icone: "😴", types: ["alerte_dormants"] },
-  { cle: "doublons", label: "Articles en double", icone: "👯", types: ["doublon_article"] },
+const CATEGORIES: { cle: string; label: string; icone: NomIcone; types: TypeNotification[] | null }[] = [
+  { cle: "toutes", label: "Toutes", icone: "notifications", types: null },
+  { cle: "rupture", label: "Ruptures de stock", icone: "stock", types: ["alerte_rupture"] },
+  { cle: "echeances", label: "Échéances fournisseurs", icone: "achats", types: ["echeance_proche", "echeance_retard"] },
+  { cle: "credits", label: "Crédits clients", icone: "carte", types: ["credit_proche", "credit_retard"] },
+  { cle: "commandes", label: "Commandes clients", icone: "commande", types: ["commande_proche", "commande_retard"] },
+  { cle: "abonnement", label: "Abonnement", icone: "etoile", types: ["abonnement_proche", "abonnement_expire"] },
+  { cle: "destockage", label: "Déstockages", icone: "articles", types: ["fin_destockage"] },
+  { cle: "dormants", label: "Produits dormants", icone: "dormant", types: ["alerte_dormants"] },
+  { cle: "doublons", label: "Articles en double", icone: "copier", types: ["doublon_article"] },
 ];
 
 function infosType(type: string) {
-  return INFOS_TYPE[type as TypeNotification] ?? { titre: "Notification", icone: "🔔", retard: false, actions: [] };
+  return INFOS_TYPE[type as TypeNotification] ?? { titre: "Notification", icone: "notifications", retard: false, actions: [] };
 }
 
 /** « il y a 5 min », « il y a 2 h », « hier », puis la date. */
@@ -107,7 +108,7 @@ function DetailNotification({
     <div className="fond-modale" onClick={onFermer}>
       <div className="modale-confirmation modale-detail-notification" onClick={(e) => e.stopPropagation()}>
         <h3>
-          {infos.icone} {infos.titre}
+          <Icone nom={infos.icone} /> {infos.titre}
         </h3>
         <p className="sous-info">
           {notification.depotNom ?? "Tous les dépôts"} · {new Date(notification.dateCreation).toLocaleString("fr-FR")}
@@ -125,7 +126,7 @@ function DetailNotification({
             ))}
           {onCommander && ligneStock && (
             <button type="button" className="bouton-primaire" onClick={() => onCommander([ligneStock])}>
-              🛒 Commander
+              <Icone nom="caisse" /> Commander
             </button>
           )}
         </div>
@@ -174,15 +175,15 @@ function ModaleListeNotifications({
         <div className="modale-corps">
           <div className="tuiles-fiche">
             <div {...tuileFiltre(carte === null, () => setCarte(null))}>
-              <span className="sous-info">🔔 Notifications</span>
+              <span className="sous-info">Notifications</span>
               <strong>{filtrees.length}</strong>
             </div>
             <div {...tuileFiltre(carte === "nouvelles", () => basculerCarte("nouvelles"), nouvelles > 0 ? "tuile-fiche--attention" : "")}>
-              <span className="sous-info">✨ Nouvelles depuis votre dernière visite</span>
+              <span className="sous-info">Nouvelles depuis votre dernière visite</span>
               <strong>{nouvelles}</strong>
             </div>
             <div {...tuileFiltre(carte === "retard", () => basculerCarte("retard"), enRetard > 0 ? "tuile-fiche--alerte" : "")}>
-              <span className="sous-info">⏰ En retard</span>
+              <span className="sous-info">En retard</span>
               <strong>{enRetard}</strong>
             </div>
           </div>
@@ -224,7 +225,7 @@ function ModaleListeNotifications({
                     <tr key={n.id} onClick={() => onOuvrir(n)} className={n.lu ? undefined : "ligne-non-lue"} title="Voir le détail">
                       <td data-label="Type" className="nowrap">
                         <span className={infos.retard ? "badge-annulee" : "badge-brouillon"}>
-                          {infos.icone} {infos.titre}
+                          <Icone nom={infos.icone} /> {infos.titre}
                         </span>
                       </td>
                       <td data-label="Message">
@@ -240,7 +241,7 @@ function ModaleListeNotifications({
                 {affichees.length === 0 && (
                   <tr>
                     <td colSpan={4} className="liste-vide">
-                      {notifications.length === 0 ? "Aucune notification : tout va bien 👍" : "Aucune notification pour ces filtres."}
+                      {notifications.length === 0 ? "Aucune notification : tout va bien" : "Aucune notification pour ces filtres."}
                     </td>
                   </tr>
                 )}
@@ -340,7 +341,7 @@ export default function Notifications({
           const nouvelles = liste.filter((n) => !n.lu).length;
           return (
             <button key={c.cle} type="button" className="carte-document-comptable" onClick={() => setCategorieOuverte(c.cle)}>
-              <span className="icone-document-comptable">{c.icone}</span>
+              <span className="icone-document-comptable"><Icone nom={c.icone} /></span>
               {c.label}
               <span className={`compteur-carte${nouvelles > 0 ? " compteur-carte--nouveau" : ""}`} title={`${nouvelles} nouvelle(s)`}>
                 {liste.length}

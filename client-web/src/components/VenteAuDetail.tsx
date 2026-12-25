@@ -58,6 +58,7 @@ import { useNomsUtilisateurs } from "../hooks/useNomsUtilisateurs";
 import { formaterMontant } from "../lib/formatage";
 import { bornesPeriode, dansPeriode, jourLocal, type PeriodeHistorique } from "../lib/periode";
 import { tuileFiltre } from "../lib/tuileFiltre";
+import Icone from "./Icone";
 
 export type { GrosDisponible };
 
@@ -213,7 +214,7 @@ export function ContenuDeballage({
       <div className="bloc-hors-ligne">
         <span>
           Aucun article ne se vend encore au détail dans ce dépôt. Reliez un carton, un sac… à son article de détail dans
-          « 🔗 Articles à déballer », ou dans la fiche de l'article (rubrique « Vente au détail »).
+          « Articles à déballer », ou dans la fiche de l'article (rubrique « Vente au détail »).
         </span>
       </div>
     );
@@ -226,10 +227,10 @@ export function ContenuDeballage({
           {choixArticle && (
             <div className="bascule-vue" role="group" aria-label="Opération">
               <button type="button" className={detailler ? "actif" : ""} onClick={() => changerType("detailler")}>
-                📦 Déballer
+                <Icone nom="deballer" /> Déballer
               </button>
               <button type="button" className={!detailler ? "actif" : ""} onClick={() => changerType("regrouper")}>
-                🔁 Remballer
+                <Icone nom="transferer" /> Remballer
               </button>
             </div>
           )}
@@ -396,8 +397,8 @@ export function ContenuDeballage({
             : !article
               ? "Déballer"
               : detailler
-                ? `📦 Déballer ${quantiteUnite(n, uniteGros)} → ${quantiteUnite(obtenus, uniteDetail)}`
-                : `🔁 Remballer ${quantiteUnite(obtenus, uniteDetail)} → ${quantiteUnite(n, uniteGros)}`}
+                ? <><Icone nom="deballer" /> {`Déballer ${quantiteUnite(n, uniteGros)} → ${quantiteUnite(obtenus, uniteDetail)}`}</>
+                : <><Icone nom="transferer" /> {`Remballer ${quantiteUnite(obtenus, uniteDetail)} → ${quantiteUnite(n, uniteGros)}`}</>}
         </button>
       </div>
     </div>
@@ -504,20 +505,20 @@ export function HistoriqueDetaillages({
     <>
       <div className="tuiles-fiche">
         <div {...tuileFiltre(type === "detailler", () => setType(type === "detailler" ? "" : "detailler"))}>
-          <span className="sous-info">📦 Déballages</span>
+          <span className="sous-info">Déballages</span>
           <strong>{deballages.length}</strong>
         </div>
         <div {...tuileFiltre(type === "regrouper", () => setType(type === "regrouper" ? "" : "regrouper"))}>
-          <span className="sous-info">🔁 Remballages</span>
+          <span className="sous-info">Remballages</span>
           <strong>{remballages.length}</strong>
         </div>
         <div className="tuile-fiche">
-          <span className="sous-info">🧩 Obtenus au détail</span>
+          <span className="sous-info">Obtenus au détail</span>
           <strong className="nowrap">{memeUnite ? quantiteUnite(obtenus, uniteObtenue) : nombre(obtenus)}</strong>
         </div>
         {peutVoirCout ? (
           <div className="tuile-fiche">
-            <span className="sous-info">💰 Valeur déballée (coût)</span>
+            <span className="sous-info">Valeur déballée (coût)</span>
             <strong className="nowrap">
               {formaterMontant(Math.round(valeurDeballee))} {devise}
             </strong>
@@ -530,7 +531,7 @@ export function HistoriqueDetaillages({
               annulees > 0 ? "tuile-fiche--attention" : "",
             )}
           >
-            <span className="sous-info">↩️ Annulées</span>
+            <span className="sous-info">Annulées</span>
             <strong>{annulees}</strong>
           </div>
         )}
@@ -550,17 +551,17 @@ export function HistoriqueDetaillages({
             Tous
           </button>
           <button type="button" className={type === "detailler" ? "actif" : ""} onClick={() => setType("detailler")}>
-            📦 Déballés
+            <Icone nom="deballer" /> Déballés
           </button>
           <button type="button" className={type === "regrouper" ? "actif" : ""} onClick={() => setType("regrouper")}>
-            🔁 Remballés
+            <Icone nom="transferer" /> Remballés
           </button>
         </div>
         {!varianteId && (
           <input
             type="search"
             className="champ-recherche-deballages"
-            placeholder="🔍 Rechercher un article…"
+            placeholder="Rechercher un article…"
             value={terme}
             onChange={(e) => setTerme(e.target.value)}
           />
@@ -613,7 +614,7 @@ export function HistoriqueDetaillages({
                   </td>
                   <td data-label="Opération" className="nowrap">
                     <span className={o.type === "detailler" ? "badge-deballe" : "badge-remballe"}>
-                      {o.type === "detailler" ? "📦 Déballé" : "🔁 Remballé"}
+                      {o.type === "detailler" ? "Déballé" : "Remballé"}
                     </span>
                     {o.annulee && (
                       <span className="sous-info ligne-detail-article">
@@ -782,11 +783,11 @@ function ArticlesADetailler({ session }: { session: Session }) {
             setSeulementEnStock(false);
           })}
         >
-          <span className="sous-info">🔗 Articles reliés</span>
+          <span className="sous-info">Articles reliés</span>
           <strong>{articles.length}</strong>
         </div>
         <div {...tuileFiltre(seulementEnStock, () => setSeulementEnStock(!seulementEnStock))}>
-          <span className="sous-info">📦 En stock (gros)</span>
+          <span className="sous-info">En stock (gros)</span>
           <strong>{nombre(stockGrosTotal)}</strong>
         </div>
         <div
@@ -796,12 +797,12 @@ function ArticlesADetailler({ session }: { session: Session }) {
             nombreADeballer > 0 ? "tuile-fiche--attention" : "",
           )}
         >
-          <span className="sous-info">⚠️ À déballer</span>
+          <span className="sous-info">À déballer</span>
           <strong>{nombreADeballer}</strong>
         </div>
         {peutVoirCout && (
           <div className="tuile-fiche">
-            <span className="sous-info">💰 Valeur au détail</span>
+            <span className="sous-info">Valeur au détail</span>
             <strong className="nowrap">
               {formaterMontant(Math.round(valeurAuDetail))} {devise}
             </strong>
@@ -832,7 +833,7 @@ function ArticlesADetailler({ session }: { session: Session }) {
             Tous
           </button>
           <button type="button" className={seulementADeballer ? "actif" : ""} onClick={() => setSeulementADeballer(true)}>
-            ⚠️ À déballer ({nombreADeballer})
+            <Icone nom="attention" /> À déballer ({nombreADeballer})
           </button>
         </div>
         {peutGerer && (
@@ -844,7 +845,7 @@ function ArticlesADetailler({ session }: { session: Session }) {
               setChoixLien(true);
             }}
           >
-            🔗 Relier un article
+            <Icone nom="lier" /> Relier un article
           </button>
         )}
       </div>
@@ -895,7 +896,7 @@ function ArticlesADetailler({ session }: { session: Session }) {
                           title={a.stockGros <= 0 ? "Plus rien à déballer dans ce dépôt" : undefined}
                           onClick={() => setArticleOuvert(a.varianteGrosId)}
                         >
-                          📦 Déballer
+                          <Icone nom="deballer" /> Déballer
                         </button>
                         <button
                           type="button"
@@ -903,10 +904,10 @@ function ArticlesADetailler({ session }: { session: Session }) {
                           title="Modifier le lien"
                           onClick={() => setEnEdition({ id: a.varianteGrosId, nom: a.grosNom })}
                         >
-                          ✎
+                          <Icone nom="modifier" />
                         </button>
                         <button type="button" className="lien-icone lien-icone-danger" title="Retirer le lien" onClick={() => setARetirer(a)}>
-                          🗑
+                          <Icone nom="supprimer" />
                         </button>
                       </span>
                     </td>
@@ -918,7 +919,7 @@ function ArticlesADetailler({ session }: { session: Session }) {
               <tr>
                 <td colSpan={peutGerer ? 5 : 4} className="liste-vide">
                   {articles.length === 0
-                    ? "Aucun article relié. Utilisez « 🔗 Relier un article » pour indiquer ce que contient un carton, un sac…"
+                    ? "Aucun article relié. Utilisez « Relier un article » pour indiquer ce que contient un carton, un sac…"
                     : seulementADeballer
                       ? "Rien à déballer : tous les articles de détail ont du stock."
                       : "Aucun article ne correspond."}
@@ -932,7 +933,7 @@ function ArticlesADetailler({ session }: { session: Session }) {
       {choixLien && (
         <div className="fond-modale" onClick={() => setChoixLien(false)}>
           <div className="modale-confirmation modale-confirmation-large" onClick={(e) => e.stopPropagation()}>
-            <h3>🔗 Relier un article</h3>
+            <h3>Relier un article</h3>
             <p className="note-aide">Choisissez l'article de gros (carton, sac, boîte…) à vendre aussi au détail.</p>
             <input
               type="search"
@@ -969,7 +970,7 @@ function ArticlesADetailler({ session }: { session: Session }) {
       {enEdition && (
         <div className="fond-modale" onClick={() => setEnEdition(null)}>
           <div className="modale-confirmation modale-confirmation-large" onClick={(e) => e.stopPropagation()}>
-            <h3>🔗 {enEdition.nom}</h3>
+            <h3>{enEdition.nom}</h3>
             <PanneauVenteAuDetail session={session} varianteId={enEdition.id} nomArticle={enEdition.nom} onModifie={rafraichir} />
             <div className="actions-formulaire">
               <button type="button" className="lien" onClick={() => setEnEdition(null)}>
@@ -1031,15 +1032,15 @@ export function ModaleDetaillerRegrouper({ session, onFermer }: { session: Sessi
         <div className="modale-avec-menu">
           <nav className="menu-modale">
             <button type="button" className={page === "operer" ? "actif" : ""} onClick={() => setPage("operer")}>
-              <span className="icone-menu-modale">📦</span>
+              <span className="icone-menu-modale"><Icone nom="stock" /></span>
               Déballer / remballer
             </button>
             <button type="button" className={page === "articles" ? "actif" : ""} onClick={() => setPage("articles")}>
-              <span className="icone-menu-modale">🔗</span>
+              <span className="icone-menu-modale"><Icone nom="lier" /></span>
               Articles à déballer
             </button>
             <button type="button" className={page === "historique" ? "actif" : ""} onClick={() => setPage("historique")}>
-              <span className="icone-menu-modale">🕘</span>
+              <span className="icone-menu-modale"><Icone nom="historique" /></span>
               Historique
             </button>
           </nav>
@@ -1176,7 +1177,7 @@ export function PanneauVenteAuDetail({
       {info.gros && (
         <div className="bloc-hors-ligne">
           <span>
-            📦 Cet article est le <strong>détail</strong> de « {info.gros.nom} » :{" "}
+            Cet article est le <strong>détail</strong> de « {info.gros.nom} » :{" "}
             {info.gros.unite ? `1 ${info.gros.unite.toLowerCase()}` : "1"} = {quantiteUnite(info.gros.quantite, uniteArticle)}.
           </span>
         </div>
@@ -1193,13 +1194,13 @@ export function PanneauVenteAuDetail({
           {peutGerer && (
             <div className="actions-ligne">
               <button type="button" className="bouton-primaire" onClick={() => setOperation("detailler")}>
-                📦 {libelleOuvrir(uniteArticle)}
+                <Icone nom="stock" /> {libelleOuvrir(uniteArticle)}
               </button>
               <button type="button" onClick={() => setOperation("regrouper")}>
-                🔁 Remballer
+                <Icone nom="transferer" /> Remballer
               </button>
               <button type="button" className="lien" onClick={ouvrirEdition}>
-                ✎ Modifier le lien
+                <Icone nom="modifier" /> Modifier le lien
               </button>
               <button type="button" className="lien lien-danger" onClick={retirerLien}>
                 Retirer le lien
@@ -1217,7 +1218,7 @@ export function PanneauVenteAuDetail({
           </p>
           {peutGerer && (
             <button type="button" className="bouton-primaire" onClick={ouvrirEdition}>
-              ✂️ Vendre aussi au détail
+              <Icone nom="couper" /> Vendre aussi au détail
             </button>
           )}
         </div>
@@ -1364,7 +1365,13 @@ export function ModaleDetaillerEnCaisse({
             Annuler
           </button>
           <button type="button" className="bouton-valider" disabled={enCours} onClick={ouvrir}>
-            {enCours ? "…" : `📦 Déballer 1 ${uniteGros} et vendre`}
+            {enCours ? (
+              "…"
+            ) : (
+              <>
+                <Icone nom="deballer" /> Déballer 1 {uniteGros} et vendre
+              </>
+            )}
           </button>
         </div>
       </div>
@@ -1416,7 +1423,7 @@ export function ModaleOuvrir({
       <div className="modale-selection-produits" onClick={(e) => e.stopPropagation()}>
         <div className="modale-entete">
           <h3>
-            📦 {article?.grosNom ?? "Déballage"}
+            {article?.grosNom ?? "Déballage"}
             {article && (
               <span className="sous-titre-entete">
                 {" "}
@@ -1439,7 +1446,7 @@ export function ModaleOuvrir({
                 setPage("operer");
               }}
             >
-              <span className="icone-menu-modale">📦</span>
+              <span className="icone-menu-modale"><Icone nom="stock" /></span>
               Déballer
             </button>
             <button
@@ -1450,11 +1457,11 @@ export function ModaleOuvrir({
                 setPage("operer");
               }}
             >
-              <span className="icone-menu-modale">🔁</span>
+              <span className="icone-menu-modale"><Icone nom="transferer" /></span>
               Remballer
             </button>
             <button type="button" className={page === "historique" ? "actif" : ""} onClick={() => setPage("historique")}>
-              <span className="icone-menu-modale">🕘</span>
+              <span className="icone-menu-modale"><Icone nom="historique" /></span>
               Historique
               <span className="compteur-menu-modale">{nombreOperations}</span>
             </button>

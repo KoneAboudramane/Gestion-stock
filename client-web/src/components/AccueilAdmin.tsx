@@ -13,6 +13,7 @@ import { lireBoutiqueLocaleEnAttente } from "../services/inscriptionLocale";
 import { estAppliMobile } from "../lib/appliAndroid";
 import { etatReseauComplet, type EtatReseau } from "../services/reseau";
 import { etatSauvegarde, type EtatSauvegarde } from "../services/sauvegarde";
+import Icone, { type NomIcone } from "./Icone";
 
 export type CarteAdmin =
   | "inscription"
@@ -120,25 +121,25 @@ export default function AccueilAdmin({
             carte: "abonnement",
             ton: !boutique.dateExpirationAbonnement ? "ok" : niveau === "bloque" || niveau === "grace" ? "alerte" : niveau === "bientot" ? "attention" : "ok",
             texte: !boutique.dateExpirationAbonnement
-              ? "♾️ sans limite"
+              ? "sans limite"
               : niveau === "bloque"
-                ? "🔴 vente bloquée"
+                ? "vente bloquée"
                 : niveau === "grace"
-                  ? "🟠 délai de grâce"
-                  : `✅ actif ${etat.abonnement?.joursRestants ?? "?"} j`,
+                  ? "délai de grâce"
+                  : `actif ${etat.abonnement?.joursRestants ?? "?"} j`,
           },
-          { cle: "synchro", carte: "options", ton: "neutre", texte: boutique.synchroAutorisee ? "🌐 en ligne" : "🔒 100 % local" },
+          { cle: "synchro", carte: "options", ton: "neutre", texte: boutique.synchroAutorisee ? "en ligne" : "100 % local" },
           {
             cle: "reseau",
             carte: "reseau",
             ton: "neutre",
             texte: !boutique.reseauAutorise
-              ? "📶 réseau non activé"
+              ? "réseau non activé"
               : etat.reseau?.role === "principal"
-                ? `🖥️ poste principal · ${etat.reseau.appareils.length} caisse(s)`
+                ? `poste principal · ${etat.reseau.appareils.length} caisse(s)`
                 : etat.reseau?.role === "caisse"
-                  ? "📶 caisse branchée"
-                  : "📶 réseau activé",
+                  ? "caisse branchée"
+                  : "réseau activé",
           },
           ...(estAppliMobile
             ? [
@@ -153,15 +154,15 @@ export default function AccueilAdmin({
                       ? "ok"
                       : "alerte") as Ton,
                   texte: !etat.sauvegarde?.configuree
-                    ? "💾 pas de sauvegarde"
-                    : `💾 ${etat.sauvegarde.alerte === "aucune" ? "à jour" : "en retard"} (${dateCourte(etat.sauvegarde.derniereSauvegarde)})`,
+                    ? "pas de sauvegarde"
+                    : `${etat.sauvegarde.alerte === "aucune" ? "à jour" : "en retard"} (${dateCourte(etat.sauvegarde.derniereSauvegarde)})`,
                 },
               ]
             : []),
           {
             cle: "internet",
             ton: enLigne ? "ok" : "attention",
-            texte: etat.activationEnAttente ? "⏳ pas encore en ligne" : enLigne ? "🛰️ serveur joint" : "🛰️ serveur injoignable",
+            texte: etat.activationEnAttente ? "pas encore en ligne" : enLigne ? "serveur joint" : "serveur injoignable",
           },
         ]
       : [{ cle: "aucune", ton: "neutre", texte: "Aucune boutique sur cet ordinateur" }]
@@ -171,7 +172,7 @@ export default function AccueilAdmin({
   const aFaire: { cle: string; ton: Ton; texte: ReactNode; action?: { libelle: string; carte: CarteAdmin } }[] = [];
   if (etat) {
     if (!boutique) {
-      aFaire.push({ cle: "creer", ton: "neutre", texte: "Cet ordinateur n'a pas encore de boutique.", action: { libelle: "🚀 Créer", carte: "inscription" } });
+      aFaire.push({ cle: "creer", ton: "neutre", texte: "Cet ordinateur n'a pas encore de boutique.", action: { libelle: "Créer", carte: "inscription" } });
     } else {
       if (etat.paiementsEnAttente) {
         aFaire.push({
@@ -234,9 +235,9 @@ export default function AccueilAdmin({
   }
 
   // --- Cartes groupées ---
-  const carte = (cle: CarteAdmin, icone: string, titre: string, description: string, etatCarte?: string, desactivee?: string) => (
+  const carte = (cle: CarteAdmin, icone: NomIcone, titre: string, description: string, etatCarte?: string, desactivee?: string) => (
     <button key={cle} type="button" className="carte-accueil-admin" onClick={() => ouvrir(cle)} disabled={!!desactivee} title={desactivee}>
-      <span className="icone-carte-accueil">{icone}</span>
+      <span className="icone-carte-accueil"><Icone nom={icone} /></span>
       <span className="textes-carte-accueil">
         <strong>{titre}</strong>
         <span className="sous-info">{description}</span>
@@ -253,12 +254,12 @@ export default function AccueilAdmin({
           <span className="sous-info">Connecté : {username} · verrouillage automatique après 5 min sans activité</span>
         </div>
         <button type="button" onClick={onDeconnexion}>
-          🔒 Se déconnecter
+          <Icone nom="verrou" /> Se déconnecter
         </button>
       </header>
 
       <div className="bandeau-etat-admin">
-        {boutique && <strong className="nom-boutique-admin">🏪 {boutique.boutiqueNom}</strong>}
+        {boutique && <strong className="nom-boutique-admin">{boutique.boutiqueNom}</strong>}
         {!etat && <span className="sous-info">Chargement…</span>}
         {pastilles.map((p) =>
           p.carte ? (
@@ -297,7 +298,7 @@ export default function AccueilAdmin({
             <div className="grille-cartes-accueil">
               {carte(
                 "abonnement",
-                "💳",
+                "carte",
                 "Abonnement",
                 "Renouveler, essai gratuit, options payantes, paiements déclarés, historique, code d'activation.",
                 boutique ? (boutique.dateExpirationAbonnement ? `jusqu'au ${dateCourte(boutique.dateExpirationAbonnement)}` : "sans limite") : undefined,
@@ -305,7 +306,7 @@ export default function AccueilAdmin({
               )}
               {carte(
                 "options",
-                "🌐",
+                "enLigne",
                 "Envoi en ligne",
                 "Allumer ou couper l'envoi des données au serveur (option En ligne).",
                 boutique ? (boutique.synchroAutorisee ? "allumé" : "100 % local") : undefined,
@@ -313,7 +314,7 @@ export default function AccueilAdmin({
               )}
               {carte(
                 "reseau",
-                "📶",
+                "reseau",
                 "Réseau de la boutique",
                 "Activer ou désactiver, demandes de la boutique, rôle de cet ordinateur.",
                 boutique ? (boutique.reseauAutorise ? "activé" : "non activé") : undefined,
@@ -321,7 +322,7 @@ export default function AccueilAdmin({
               )}
               {carte(
                 "sauvegarde",
-                "💾",
+                "sauvegarde",
                 "Sauvegarde",
                 "Sauvegarde chiffrée quotidienne, copies, restauration, clé de secours.",
                 etat?.sauvegarde?.configuree ? `dernière : ${dateCourte(etat.sauvegarde.derniereSauvegarde)}` : "non paramétrée",
@@ -334,21 +335,21 @@ export default function AccueilAdmin({
             <div className="grille-cartes-accueil">
               {carte(
                 "reinitialiserMotDePasse",
-                "🔑",
+                "cle",
                 "Mots de passe",
                 "Réinitialiser le mot de passe de n'importe quel compte, de toutes vos boutiques.",
                 etat?.aRefaire.length ? `${etat.aRefaire.length} à refaire en ligne` : undefined,
               )}
               {carte(
                 "inscription",
-                "🚀",
+                "boutique",
                 "Créer une boutique",
                 "Assistant en 4 étapes : boutique, patron, options, récapitulatif.",
                 boutique ? "cet ordinateur en a déjà une" : "sur cet ordinateur",
               )}
               {carte(
                 "laissezPasser",
-                "🎫",
+                "laissezPasser",
                 "Laissez-passer",
                 "Générer (avec internet) le code qui ouvrira l'Espace Admin d'un appareil sans internet.",
                 enLigne === false ? "internet nécessaire" : undefined,

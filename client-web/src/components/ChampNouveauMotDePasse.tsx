@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { genererMotDePasse, soliditeMotDePasse } from "../lib/motDePasse";
+import Icone from "./Icone";
 
 /**
  * Nouveau mot de passe tapé deux fois, avec 👁, « 🎲 Générer », barre de
@@ -45,7 +46,7 @@ export default function ChampNouveauMotDePasse({
             aria-label={afficher ? "Masquer le mot de passe" : "Afficher le mot de passe"}
             tabIndex={-1}
           >
-            {afficher ? "🙈" : "👁"}
+            {afficher ? <Icone nom="oeilBarre" /> : <Icone nom="oeil" />}
           </button>
         </div>
       </label>
@@ -60,7 +61,7 @@ export default function ChampNouveauMotDePasse({
               onChange(nouveau, nouveau);
             }}
           >
-            🎲 Générer un mot de passe
+            <Icone nom="hasard" /> Générer un mot de passe
           </button>
         </div>
       )}

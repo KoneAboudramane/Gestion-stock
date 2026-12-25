@@ -28,6 +28,7 @@ import {
   libelleTypeMouvementCaisse,
 } from "../lib/libelles";
 import { tuileFiltre } from "../lib/tuileFiltre";
+import Icone, { type NomIcone } from "../components/Icone";
 
 /**
  * Suivi de trésorerie (solde de caisse, séparé de l'écran de vente "Caisse").
@@ -104,25 +105,25 @@ type CategorieActionCaisse = "retrait" | "apport" | "ajustement";
 
 const SECTIONS_ACTION_CAISSE: Record<
   CategorieActionCaisse,
-  { bouton: string; icone: string; modaleTitre: string; historiqueTitre: string; vide: string }
+  { bouton: string; icone: NomIcone; modaleTitre: string; historiqueTitre: string; vide: string }
 > = {
   retrait: {
     bouton: "Retrait",
-    icone: "➖",
+    icone: "retirer",
     modaleTitre: "Retrait de caisse",
     historiqueTitre: "Historique des retraits",
     vide: "Aucun retrait.",
   },
   apport: {
     bouton: "Mise de fonds",
-    icone: "➕",
+    icone: "ajouter",
     modaleTitre: "Mise de fonds en caisse",
     historiqueTitre: "Historique des mises de fonds",
     vide: "Aucune mise de fonds.",
   },
   ajustement: {
     bouton: "Ajustement",
-    icone: "⚖️",
+    icone: "balance",
     modaleTitre: "Ajustement de caisse",
     historiqueTitre: "Historique des ajustements",
     vide: "Aucun ajustement.",
@@ -246,18 +247,18 @@ function ModaleMouvementCategorie({
             </div>
             <div className="tuiles-fiche">
               <div className="tuile-fiche">
-                <span className="sous-info">🧾 Opérations</span>
+                <span className="sous-info">Opérations</span>
                 <strong>{filtres.length}</strong>
               </div>
               <div className="tuile-fiche">
-                <span className="sous-info">💰 Total</span>
+                <span className="sous-info">Total</span>
                 <strong className="nowrap">
                   {total > 0 ? "+" : ""}
                   {formaterMontant(total)} {devise}
                 </strong>
               </div>
               <div className="tuile-fiche">
-                <span className="sous-info">🕘 Dernière opération</span>
+                <span className="sous-info">Dernière opération</span>
                 <strong>{mouvements[0] ? new Date(mouvements[0].dateCreation).toLocaleDateString("fr-FR") : "—"}</strong>
               </div>
             </div>
@@ -369,26 +370,26 @@ function ModaleHistoriqueSolde({
         <div className="modale-corps">
           <div className="tuiles-fiche">
             <div {...tuileFiltre(sens === "entree", () => setSens(sens === "entree" ? "" : "entree"))}>
-              <span className="sous-info">📥 Entrées</span>
+              <span className="sous-info">Entrées</span>
               <strong className="nowrap montant-entree">
                 +{formaterMontant(entrees)} {devise}
               </strong>
             </div>
             <div {...tuileFiltre(sens === "sortie", () => setSens(sens === "sortie" ? "" : "sortie"))}>
-              <span className="sous-info">📤 Sorties</span>
+              <span className="sous-info">Sorties</span>
               <strong className="nowrap texte-erreur">
                 −{formaterMontant(sorties)} {devise}
               </strong>
             </div>
             <div className={`tuile-fiche${net < 0 ? " tuile-fiche--alerte" : ""}`}>
-              <span className="sous-info">⚖️ Variation nette</span>
+              <span className="sous-info">Variation nette</span>
               <strong className="nowrap">
                 {net > 0 ? "+" : ""}
                 {formaterMontant(net)} {devise}
               </strong>
             </div>
             <div {...tuileFiltre(!sens, () => setSens(""))}>
-              <span className="sous-info">🧾 Opérations</span>
+              <span className="sous-info">Opérations</span>
               <strong>{filtres.length}</strong>
             </div>
           </div>
@@ -628,23 +629,23 @@ function ModaleHistoriqueTransferts({
         <div className="modale-corps">
           <div className="tuiles-fiche">
             <div className="tuile-fiche">
-              <span className="sous-info">🔁 Transferts</span>
+              <span className="sous-info">Transferts</span>
               <strong>{filtres.length}</strong>
             </div>
             <div className="tuile-fiche">
-              <span className="sous-info">💰 Total vers la caisse</span>
+              <span className="sous-info">Total vers la caisse</span>
               <strong className="nowrap">
                 {formaterMontant(total)} {devise}
               </strong>
             </div>
             <div className="tuile-fiche">
-              <span className="sous-info">📊 Transfert moyen</span>
+              <span className="sous-info">Transfert moyen</span>
               <strong className="nowrap">
                 {formaterMontant(filtres.length > 0 ? Math.round(total / filtres.length) : 0)} {devise}
               </strong>
             </div>
             <div className="tuile-fiche">
-              <span className="sous-info">🕘 Dernier transfert</span>
+              <span className="sous-info">Dernier transfert</span>
               <strong>{transferts[0] ? new Date(transferts[0].dateCreation).toLocaleDateString("fr-FR") : "—"}</strong>
             </div>
           </div>
@@ -832,10 +833,10 @@ function OngletHistorique({
     <div className={`onglet-solde${modeJour ? " onglet-solde--jour" : ""}`}>
       <div className="bascule-vue bascule-mode-tresorerie" role="group" aria-label="Affichage">
         <button type="button" className={!modeJour ? "actif" : ""} onClick={() => changerModeAffichage("solde")}>
-          💰 Solde
+          <Icone nom="argent" /> Solde
         </button>
         <button type="button" className={modeJour ? "actif" : ""} onClick={() => changerModeAffichage("jour")}>
-          📅 Aujourd'hui
+          <Icone nom="calendrier" /> Aujourd'hui
         </button>
       </div>
       <div className="disposition-solde">
@@ -852,7 +853,7 @@ function OngletHistorique({
             </span>
             {modeJour && aujourdhui && selection === "caisse" && (
               <span className="rappel-solde-jour">
-                🧾 {aujourdhui.nombreVentes} vente{aujourdhui.nombreVentes > 1 ? "s" : ""} · CA{" "}
+                {aujourdhui.nombreVentes} vente{aujourdhui.nombreVentes > 1 ? "s" : ""} · CA{" "}
                 {formaterMontant(aujourdhui.chiffreAffaires)} {devise}
                 {aujourdhui.credit > 0 && ` · dont ${formaterMontant(aujourdhui.credit)} à crédit`}
                 <br />
@@ -869,7 +870,7 @@ function OngletHistorique({
           {selection !== "caisse" && depotId && (
             <div className="grille-documents-comptables">
               <button type="button" className="carte-document-comptable" onClick={() => setModaleOuverte("transfert")}>
-                <span className="icone-document-comptable">🔁</span>
+                <span className="icone-document-comptable"><Icone nom="transferer" /></span>
                 Transfert
               </button>
               <button
@@ -877,7 +878,7 @@ function OngletHistorique({
                 className="carte-document-comptable"
                 onClick={() => setModaleOuverte("historiqueTransfert")}
               >
-                <span className="icone-document-comptable">🕘</span>
+                <span className="icone-document-comptable"><Icone nom="historique" /></span>
                 Historique
               </button>
             </div>
@@ -886,7 +887,7 @@ function OngletHistorique({
           {selection === "caisse" && depotId && (
             <div className="grille-documents-comptables">
               <button type="button" className="carte-document-comptable" onClick={() => setModaleOuverte("journee")}>
-                <span className="icone-document-comptable">📅</span>
+                <span className="icone-document-comptable"><Icone nom="calendrier" /></span>
                 Journée
               </button>
               {peutGererTresorerie &&
@@ -897,7 +898,7 @@ function OngletHistorique({
                     className="carte-document-comptable"
                     onClick={() => setModaleOuverte(categorie)}
                   >
-                    <span className="icone-document-comptable">{SECTIONS_ACTION_CAISSE[categorie].icone}</span>
+                    <span className="icone-document-comptable"><Icone nom={SECTIONS_ACTION_CAISSE[categorie].icone} /></span>
                     {SECTIONS_ACTION_CAISSE[categorie].bouton}
                   </button>
                 ))}
@@ -906,7 +907,7 @@ function OngletHistorique({
                 className="carte-document-comptable"
                 onClick={() => setModaleOuverte("historique")}
               >
-                <span className="icone-document-comptable">🕘</span>
+                <span className="icone-document-comptable"><Icone nom="historique" /></span>
                 Historique
               </button>
             </div>
@@ -1141,7 +1142,7 @@ function ModaleClotureCaisse({
             <h4>Historique des clôtures</h4>
             <div className="tuiles-fiche">
               <div {...tuileFiltre(!avecEcartSeulement, () => setAvecEcartSeulement(false))}>
-                <span className="sous-info">🔒 Clôtures</span>
+                <span className="sous-info">Clôtures</span>
                 <strong>{clotures.length}</strong>
               </div>
               <div
@@ -1151,14 +1152,14 @@ function ModaleClotureCaisse({
                   ecartCumule < 0 ? "tuile-fiche--alerte" : "",
                 )}
               >
-                <span className="sous-info">⚖️ Écart cumulé</span>
+                <span className="sous-info">Écart cumulé</span>
                 <strong className="nowrap">
                   {ecartCumule > 0 ? "+" : ""}
                   {formaterMontant(ecartCumule)} {devise}
                 </strong>
               </div>
               <div className="tuile-fiche">
-                <span className="sous-info">🕘 Dernière clôture</span>
+                <span className="sous-info">Dernière clôture</span>
                 <strong>{clotures[0] ? new Date(clotures[0].dateCreation).toLocaleDateString("fr-FR") : "—"}</strong>
               </div>
             </div>

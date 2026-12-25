@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import Icone from "./Icone";
 
 /**
  * Caisse → vente faite pendant une coupure de courant (notée sur papier), saisie
@@ -101,7 +102,7 @@ export function ChampDateVente({
         title={`Date de la vente : choisir une date passée (coupure, oubli…), ${JOURS_SAISIE_DIFFEREE} jours au plus. Comptée ce jour-là dans les rapports ; le numéro suit la date de saisie.`}
         onClick={ouvrirCalendrier}
       >
-        📅 {choisie ? libelleDateVente(valeur).replace(" à ", " ") : "Aujourd'hui"}
+        <Icone nom="calendrier" /> {choisie ? libelleDateVente(valeur).replace(" à ", " ") : "Aujourd'hui"}
       </button>
       <input
         ref={champRef}
@@ -124,7 +125,7 @@ export function ChampDateVente({
           aria-label="Revenir à aujourd'hui"
           onClick={() => onValeur("")}
         >
-          ✕
+          <Icone nom="fermer" />
         </button>
       )}
     </div>

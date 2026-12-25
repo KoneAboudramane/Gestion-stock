@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import QRCode from "qrcode";
 import { api } from "../api/client";
 import { useNomBoutique } from "../contexts/NomBoutiqueContext";
+import Icone from "./Icone";
 
 /**
  * Réglages > carte « 📱 Appli mobile » : modale du QR code de téléchargement
@@ -46,7 +47,7 @@ export default function ModaleAppliMobile({ nomBoutique: nomSession, onFermer }:
     <div className="fond-modale" onClick={onFermer}>
       <div className="modale-selection-produits" onClick={(e) => e.stopPropagation()}>
         <div className="modale-entete">
-          <h3>📱 Appli mobile</h3>
+          <h3>Appli mobile</h3>
           <button type="button" className="lien bouton-retour" onClick={onFermer}>
             ← Retour
           </button>
@@ -64,13 +65,13 @@ export default function ModaleAppliMobile({ nomBoutique: nomSession, onFermer }:
               disabled={!url}
               onClick={() => api.systeme.ouvrirExterne(`https://wa.me/?text=${encodeURIComponent(texteWhatsapp)}`)}
             >
-              💬 WhatsApp
+              <Icone nom="messages" /> WhatsApp
             </button>
             <button type="button" disabled={!url} onClick={copierLien}>
-              {copie ? "✓ Copié" : "📋 Copier le lien"}
+              {copie ? "✓ Copié" : <><Icone nom="copier" /> Copier le lien</>}
             </button>
             <button type="button" className="bouton-primaire" disabled={!qr} onClick={imprimer}>
-              🖨️ Imprimer une affiche
+              <Icone nom="imprimer" /> Imprimer une affiche
             </button>
           </div>
         </div>
@@ -79,7 +80,7 @@ export default function ModaleAppliMobile({ nomBoutique: nomSession, onFermer }:
         createPortal(
           <div className="zone-impression-affiche-appli">
             <h1>{nomBoutique}</h1>
-            <h2>📱 Téléchargez notre appli</h2>
+            <h2>Téléchargez notre appli</h2>
             <img src={qr} alt="" />
             <ol>
               <li>Ouvrez l'appareil photo de votre téléphone Android et visez ce code.</li>

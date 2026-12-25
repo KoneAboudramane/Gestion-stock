@@ -38,23 +38,24 @@ import { BandeauSauvegarde, ModaleEtatSauvegarde } from "../components/EtatSauve
 import IndicateurSynchro from "../components/IndicateurSynchro";
 import ModaleAbonnement from "../components/ModaleAbonnement";
 import logoNafaBoutik from "../assets/logo-nafa-boutik.svg";
+import Icone from "../components/Icone";
 
 const ZONES = [
-  { cle: "tableauDeBord", label: "Tableau de bord", icone: "📊" },
-  { cle: "caisse", label: "Caisse / Vente", icone: "🧾" },
-  { cle: "produits", label: "Articles", icone: "🏷️" },
-  { cle: "stock", label: "Stock", icone: "📦" },
-  { cle: "ventes", label: "Historique", icone: "📜" },
-  { cle: "achats", label: "Achats & fournisseurs", icone: "🚚" },
-  { cle: "clients", label: "Clients & crédit", icone: "👤" },
-  { cle: "comptes", label: "Comptes", icone: "👛" },
-  { cle: "tresorerie", label: "Trésorerie", icone: "💰" },
-  { cle: "depense", label: "Dépenses", icone: "💸" },
-  { cle: "rapports", label: "Rapports", icone: "📈" },
-  { cle: "comptabilite", label: "Comptabilité", icone: "📒" },
-  { cle: "notifications", label: "Notifications", icone: "🔔" },
-  { cle: "messages", label: "Messages", icone: "💬" },
-  { cle: "reglages", label: "Informations boutique", icone: "🏪" },
+  { cle: "tableauDeBord", label: "Tableau de bord", icone: "tableauDeBord" },
+  { cle: "caisse", label: "Caisse / Vente", icone: "caisse" },
+  { cle: "produits", label: "Articles", icone: "articles" },
+  { cle: "stock", label: "Stock", icone: "stock" },
+  { cle: "ventes", label: "Historique", icone: "historique" },
+  { cle: "achats", label: "Achats & fournisseurs", icone: "achats" },
+  { cle: "clients", label: "Clients & crédit", icone: "clients" },
+  { cle: "comptes", label: "Comptes", icone: "comptes" },
+  { cle: "tresorerie", label: "Trésorerie", icone: "tresorerie" },
+  { cle: "depense", label: "Dépenses", icone: "depenses" },
+  { cle: "rapports", label: "Rapports", icone: "rapports" },
+  { cle: "comptabilite", label: "Comptabilité", icone: "comptabilite" },
+  { cle: "notifications", label: "Notifications", icone: "notifications" },
+  { cle: "messages", label: "Messages", icone: "messages" },
+  { cle: "reglages", label: "Informations boutique", icone: "boutique" },
 ] as const;
 
 export type Zone = (typeof ZONES)[number]["cle"] | "accueil";
@@ -258,7 +259,7 @@ export default function Shell({
           {/* Affichage mobile : le logo (retour à l'Accueil) est masqué, la barre du bas le remplace. */}
           <button type="button" className="item-nav item-nav-accueil-mobile" onClick={() => setZone("accueil")}>
             <span className="item-nav-libelle">
-              <span className="icone-nav">🏠</span>
+              <span className="icone-nav"><Icone nom="accueil" /></span>
               <span className="texte-nav">Accueil</span>
             </span>
           </button>
@@ -272,11 +273,13 @@ export default function Shell({
               <span className="item-nav-libelle">
                 {z.cle === "notifications" ? (
                   <span className={`cloche ${notificationsNonLues > 0 ? "cloche-agitee" : ""}`}>
-                    🔔
+                    <Icone nom="notifications" />
                     {notificationsNonLues > 0 && <span className="badge-cloche">{notificationsNonLues}</span>}
                   </span>
                 ) : (
-                  <span className="icone-nav">{z.icone}</span>
+                  <span className="icone-nav">
+                    <Icone nom={z.icone} />
+                  </span>
                 )}
                 <span className="texte-nav">{z.label}</span>
               </span>
@@ -302,7 +305,7 @@ export default function Shell({
               onClick={onVerrouiller}
               title="Verrouiller la session"
             >
-              <span className="icone-deconnexion">🔒</span>
+              <span className="icone-deconnexion"><Icone nom="verrou" /></span>
               <span className="texte-deconnexion">Verrouiller</span>
             </button>
             <button
@@ -311,7 +314,7 @@ export default function Shell({
               title="Déconnexion"
               aria-label="Déconnexion"
             >
-              <span className="icone-deconnexion">🚪</span>
+              <span className="icone-deconnexion"><Icone nom="deconnexion" /></span>
               <span className="texte-deconnexion">Déconnexion</span>
             </button>
           </div>
@@ -325,7 +328,9 @@ export default function Shell({
           {abonnementOuvert && <ModaleAbonnement session={session} onFermer={() => setAbonnementOuvert(false)} />}
           {zoneAffichee === "interdite" && (
             <div className="detail-produit acces-reserve">
-              <h4>🔒 Accès réservé</h4>
+              <h4>
+                <Icone nom="verrou" /> Accès réservé
+              </h4>
               <p className="note-aide">Votre rôle ne donne pas accès à cette partie. Demandez au responsable de la boutique.</p>
             </div>
           )}

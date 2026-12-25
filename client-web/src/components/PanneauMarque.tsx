@@ -2,11 +2,12 @@ import type { CSSProperties } from "react";
 import { useEffect, useState } from "react";
 
 import logoNafaBoutik from "../assets/logo-nafa-boutik.svg";
+import Icone, { type NomIcone } from "./Icone";
 
-const ATOUTS = [
-  { icone: "📦", texte: "Stock à jour en temps réel, dépôt par dépôt" },
-  { icone: "🧾", texte: "Caisse rapide, même sans connexion internet" },
-  { icone: "📊", texte: "Rapports clairs sur vos ventes et bénéfices" },
+const ATOUTS: { icone: NomIcone; texte: string }[] = [
+  { icone: "stock", texte: "Stock à jour en temps réel, dépôt par dépôt" },
+  { icone: "facture", texte: "Caisse rapide, même sans connexion internet" },
+  { icone: "diagramme", texte: "Rapports clairs sur vos ventes et bénéfices" },
 ];
 
 const INTERVALLE_ROTATION_MS = 4500;
@@ -18,15 +19,15 @@ const INTERVALLE_ROTATION_MS = 4500;
  * pas un seul et même défilé, certaines montent, d'autres descendent ou
  * traversent en sens inverse.
  */
-const ICONES_FLOTTANTES = [
-  { icone: "📦", taille: 46, duree: 24, delai: -3, depart: ["-8vw", "10vh"], arrivee: ["38vw", "55vh"] },
-  { icone: "🏷️", taille: 34, duree: 19, delai: -11, depart: ["40vw", "75vh"], arrivee: ["-8vw", "20vh"] },
-  { icone: "🧾", taille: 40, duree: 27, delai: -6, depart: ["15vw", "105vh"], arrivee: ["30vw", "-15vh"] },
-  { icone: "📊", taille: 30, duree: 21, delai: -16, depart: ["35vw", "-12vh"], arrivee: ["5vw", "110vh"] },
-  { icone: "💰", taille: 38, duree: 25, delai: -8, depart: ["-8vw", "85vh"], arrivee: ["42vw", "25vh"] },
-  { icone: "🛍️", taille: 44, duree: 30, delai: -19, depart: ["42vw", "40vh"], arrivee: ["-10vw", "70vh"] },
-  { icone: "🔖", taille: 28, duree: 18, delai: -2, depart: ["10vw", "-10vh"], arrivee: ["25vw", "108vh"] },
-  { icone: "📦", taille: 36, duree: 23, delai: -14, depart: ["44vw", "95vh"], arrivee: ["8vw", "-12vh"] },
+const ICONES_FLOTTANTES: { icone: NomIcone; taille: number; duree: number; delai: number; depart: [string, string]; arrivee: [string, string] }[] = [
+  { icone: "stock", taille: 46, duree: 24, delai: -3, depart: ["-8vw", "10vh"], arrivee: ["38vw", "55vh"] },
+  { icone: "articles", taille: 34, duree: 19, delai: -11, depart: ["40vw", "75vh"], arrivee: ["-8vw", "20vh"] },
+  { icone: "facture", taille: 40, duree: 27, delai: -6, depart: ["15vw", "105vh"], arrivee: ["30vw", "-15vh"] },
+  { icone: "diagramme", taille: 30, duree: 21, delai: -16, depart: ["35vw", "-12vh"], arrivee: ["5vw", "110vh"] },
+  { icone: "argent", taille: 38, duree: 25, delai: -8, depart: ["-8vw", "85vh"], arrivee: ["42vw", "25vh"] },
+  { icone: "sac", taille: 44, duree: 30, delai: -19, depart: ["42vw", "40vh"], arrivee: ["-10vw", "70vh"] },
+  { icone: "marquePage", taille: 28, duree: 18, delai: -2, depart: ["10vw", "-10vh"], arrivee: ["25vw", "108vh"] },
+  { icone: "stock", taille: 36, duree: 23, delai: -14, depart: ["44vw", "95vh"], arrivee: ["8vw", "-12vh"] },
 ] as const;
 
 /**
@@ -70,7 +71,7 @@ export default function PanneauMarque() {
             } as CSSProperties
           }
         >
-          {f.icone}
+          <Icone nom={f.icone} />
         </span>
       ))}
       <h2 className="marque-titre">Pilotez votre boutique en toute simplicité.</h2>
@@ -78,7 +79,7 @@ export default function PanneauMarque() {
         Stock, ventes, achats et clients réunis dans une seule application, pensée pour fonctionner même hors-ligne.
       </p>
       <div className="marque-carrousel" key={index}>
-        <span className="icone-atout icone-atout-grande">{atout.icone}</span>
+        <span className="icone-atout icone-atout-grande"><Icone nom={atout.icone} /></span>
         <p className="marque-carrousel-texte">{atout.texte}</p>
       </div>
       <div className="marque-carrousel-puces">

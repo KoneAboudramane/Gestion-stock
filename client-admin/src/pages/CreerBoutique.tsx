@@ -8,6 +8,7 @@ import FicheAcces from "../composants/FicheAcces";
 import { date, motDePasseProvisoire } from "../format";
 import { PAYS } from "../pays";
 import type { ResumeBoutique } from "../types";
+import Icone, { type NomIcone } from "../composants/Icone";
 
 /**
  * Créer une boutique depuis le site, au même design que l'assistant de l'Espace
@@ -19,11 +20,11 @@ import type { ResumeBoutique } from "../types";
 
 type Etape = 1 | 2 | 3 | 4;
 
-const ETAPES: { numero: Etape; libelle: string; icone: string }[] = [
-  { numero: 1, libelle: "Boutique", icone: "🏪" },
-  { numero: 2, libelle: "Patron", icone: "👤" },
-  { numero: 3, libelle: "Options", icone: "⚙️" },
-  { numero: 4, libelle: "Récapitulatif", icone: "✅" },
+const ETAPES: { numero: Etape; libelle: string; icone: NomIcone }[] = [
+  { numero: 1, libelle: "Boutique", icone: "boutique" },
+  { numero: 2, libelle: "Patron", icone: "personne" },
+  { numero: 3, libelle: "Options", icone: "reglages" },
+  { numero: 4, libelle: "Récapitulatif", icone: "marche" },
 ];
 const DUREES_ESSAI = [7, 15, 30];
 const LIBELLES_FORMULE: Record<string, string> = { essentiel: "Essentiel", pro: "Pro" };
@@ -95,7 +96,7 @@ export default function CreerBoutique() {
       if (!champs.username.trim()) return "Choisissez l'identifiant du patron.";
       if (disponible === false) return "Cet identifiant est déjà pris : choisissez-en un autre.";
       if (!emailValide(champs.email)) return "Adresse e-mail du patron invalide.";
-      if (champs.password.length < 8) return "Mot de passe : 8 caractères au moins (ou « 🎲 Générer »).";
+      if (champs.password.length < 8) return "Mot de passe : 8 caractères au moins (ou « Générer »).";
     }
     return null;
   }
@@ -147,7 +148,7 @@ export default function CreerBoutique() {
       <div className="ecran-admin-commun pile">
         <div className="carte-etat-serveur carte-etat-serveur--marche">
           <div className="entete-vue-ensemble">
-            <span className="icone-vue-ensemble">🎉</span>
+            <span className="icone-vue-ensemble"><Icone nom="marche" /></span>
             <div>
               <strong className="etat-serveur-titre">« {creee.boutique.nom} » est prête</strong>
               <span className="sous-info ligne-detail-article">
@@ -181,7 +182,7 @@ export default function CreerBoutique() {
                 Ouvrir sa fiche
               </a>
               <button type="button" onClick={() => setCreee(null)}>
-                🚀 Créer une autre boutique
+                <Icone nom="boutique" /> Créer une autre boutique
               </button>
             </>
           }
@@ -210,15 +211,15 @@ export default function CreerBoutique() {
         etiquette="Nouvelle boutique"
         etat={champs.boutique_nom.trim() || "sans nom"}
         details={[
-          champs.username.trim() ? `👤 ${champs.username.trim()}` : null,
-          `🎁 essai ${LIBELLES_FORMULE[champs.formule]} ${champs.essai_jours} j`,
+          champs.username.trim() ? champs.username.trim() : null,
+          `essai ${LIBELLES_FORMULE[champs.formule]} ${champs.essai_jours} j`,
         ]}
         rubriques={ETAPES.map((e) => ({
           cle: String(e.numero),
           label: (
             <>
               <span className={`numero-etape-nav${e.numero < etape ? " fait" : ""}`}>{e.numero < etape ? "✓" : e.numero}</span>
-              {e.icone} {e.libelle}
+              <Icone nom={e.icone} /> {e.libelle}
             </>
           ),
         }))}
@@ -230,7 +231,7 @@ export default function CreerBoutique() {
 
         {etape === 1 && (
           <>
-            <h4 className="titre-rubrique-reseau">🏪 La boutique</h4>
+            <h4 className="titre-rubrique-reseau">La boutique</h4>
             <p className="note-aide">
               Pour un commerçant rencontré sur le terrain. Pour une demande faite depuis l'appli, passez plutôt par «
               Inscriptions ».
@@ -259,7 +260,7 @@ export default function CreerBoutique() {
 
         {etape === 2 && (
           <>
-            <h4 className="titre-rubrique-reseau">👤 Le patron</h4>
+            <h4 className="titre-rubrique-reseau">Le patron</h4>
             <div className="grille-champs">
               {champ("first_name", "Prénom")}
               {champ("last_name", "Nom")}
@@ -282,7 +283,7 @@ export default function CreerBoutique() {
                 <span className="champ-avec-bouton">
                   <input value={champs.password} onChange={(e) => maj("password", e.target.value)} autoComplete="new-password" />
                   <button type="button" onClick={() => maj("password", motDePasseProvisoire())}>
-                    🎲 Générer
+                    <Icone nom="hasard" /> Générer
                   </button>
                 </span>
                 {erreurs.password && <small className="erreur-champ">{erreurs.password}</small>}
@@ -304,7 +305,7 @@ export default function CreerBoutique() {
 
         {etape === 3 && (
           <>
-            <h4 className="titre-rubrique-reseau">⚙️ Les options</h4>
+            <h4 className="titre-rubrique-reseau">Les options</h4>
             <div className="etape-reseau">
               <span className="numero-etape-reseau">1</span>
               <div className="champ-etape-reseau">
@@ -340,17 +341,17 @@ export default function CreerBoutique() {
                     </button>
                   ))}
                 </div>
-                <span className="note-aide">Ensuite, renouvelez depuis la fiche de la boutique (💳 Abonnement).</span>
+                <span className="note-aide">Ensuite, renouvelez depuis la fiche de la boutique (Abonnement).</span>
               </div>
             </div>
             <strong>Accès de la boutique</strong>
             <p className="note-aide">
               Accès accordés sans paiement. Pour les vendre comme options payantes : après la création, fiche de la boutique →
-              « 🧩 Options ». En Pro (essai compris), le réseau et l'appli mobile sont compris.
+              « Options ». En Pro (essai compris), le réseau et l'appli mobile sont compris.
             </p>
             <div className="grille-options-admin">
               <CarteOption
-                icone="🌐"
+                icone="enLigne"
                 titre="Envoi des données en ligne"
                 actif={champs.synchro_autorisee}
                 libelleOui="Autorisé"
@@ -359,7 +360,7 @@ export default function CreerBoutique() {
                 onBasculer={(v) => maj("synchro_autorisee", v)}
               />
               <CarteOption
-                icone="📶"
+                icone="reseau"
                 titre="Réseau de la boutique"
                 actif={champs.reseau_autorise}
                 libelleOui="Activé"
@@ -368,7 +369,7 @@ export default function CreerBoutique() {
                 onBasculer={(v) => maj("reseau_autorise", v)}
               />
               <CarteOption
-                icone="📱"
+                icone="telephone"
                 titre="Appli mobile"
                 actif={champs.appli_mobile_autorisee}
                 libelleOui="Activée"
@@ -382,17 +383,17 @@ export default function CreerBoutique() {
 
         {etape === 4 && (
           <>
-            <h4 className="titre-rubrique-reseau">✅ Récapitulatif</h4>
+            <h4 className="titre-rubrique-reseau">Récapitulatif</h4>
             <div className="grille-cartes-reseau">
               <button type="button" className="carte-info-reseau carte-info-reseau--lien" onClick={() => aller(1)}>
-                <span className="titre-carte-reseau">🏪 Boutique ›</span>
+                <span className="titre-carte-reseau">Boutique ›</span>
                 <strong>{champs.boutique_nom.trim()}</strong>
                 <span className="sous-info">
                   {[champs.boutique_telephone, champs.boutique_adresse, champs.boutique_devise].filter((v) => v.trim()).join(" · ")}
                 </span>
               </button>
               <button type="button" className="carte-info-reseau carte-info-reseau--lien" onClick={() => aller(2)}>
-                <span className="titre-carte-reseau">👤 Patron ›</span>
+                <span className="titre-carte-reseau">Patron ›</span>
                 <strong>{champs.username.trim()}</strong>
                 <span className="sous-info">
                   {[[champs.first_name, champs.last_name].filter(Boolean).join(" "), champs.email, champs.telephone].filter(Boolean).join(" · ")}
@@ -402,13 +403,13 @@ export default function CreerBoutique() {
                 </span>
               </button>
               <button type="button" className="carte-info-reseau carte-info-reseau--lien" onClick={() => aller(3)}>
-                <span className="titre-carte-reseau">⚙️ Options ›</span>
+                <span className="titre-carte-reseau">Options ›</span>
                 <strong>
                   Essai {LIBELLES_FORMULE[champs.formule]} de {champs.essai_jours} jours
                 </strong>
                 <span className="sous-info">
-                  {champs.synchro_autorisee ? "🌐 en ligne" : "🔒 100 % local"} · {champs.reseau_autorise ? "📶 réseau" : "pas de réseau"} ·{" "}
-                  {champs.appli_mobile_autorisee ? "📱 appli mobile" : "pas d'appli mobile"}
+                  {champs.synchro_autorisee ? <><Icone nom="enLigne" /> en ligne</> : <><Icone nom="verrou" /> 100 % local</>} · {champs.reseau_autorise ? <><Icone nom="reseau" /> réseau</> : "pas de réseau"} ·{" "}
+                  {champs.appli_mobile_autorisee ? <><Icone nom="telephone" /> appli mobile</> : "pas d'appli mobile"}
                 </span>
               </button>
             </div>
@@ -429,7 +430,7 @@ export default function CreerBoutique() {
             </button>
           ) : (
             <button type="button" className="bouton-primaire" disabled={enCours || disponible === false} onClick={creer}>
-              {enCours ? "Création…" : "🚀 Créer la boutique"}
+              {enCours ? "Création…" : <><Icone nom="boutique" /> Créer la boutique</>}
             </button>
           )}
         </div>

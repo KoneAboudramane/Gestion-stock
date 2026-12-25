@@ -103,7 +103,7 @@ export function assemblerReleveClient(
     operations.push({
       id: `vente-${v.id}`,
       date: v.dateCreation,
-      operation: "🛒 Achat",
+      operation: "Achat",
       detail: v.numero,
       montant: Number(v.totalNet),
       mode: v.paiements.length
@@ -135,7 +135,7 @@ export function assemblerReleveClient(
     operations.push({
       id: `reglement-${p.id}`,
       date: p.dateCreation,
-      operation: "💳 Règlement de crédit",
+      operation: "Règlement de crédit",
       detail: p.venteNumero ?? "",
       montant: Number(p.montant),
       mode: libelleModeReleve(p.mode),
@@ -148,7 +148,7 @@ export function assemblerReleveClient(
     operations.push({
       id: `compte-${m.id}`,
       date: m.dateCreation,
-      operation: m.type === "depot" ? "⬇️ Dépôt sur le compte" : "↩️ Argent rendu",
+      operation: m.type === "depot" ? "Dépôt sur le compte" : "Argent rendu",
       detail: m.motif,
       montant: Number(m.montant),
       mode: libelleModeReleve(m.mode, m.operateur),
@@ -224,7 +224,7 @@ export function assemblerReleveFournisseur(
     operations.push({
       id: `commande-${c.id}`,
       date: c.dateCreation,
-      operation: c.statut === "annulee" ? "📝 Commande (annulée)" : "📝 Commande",
+      operation: c.statut === "annulee" ? "Commande (annulée)" : "Commande",
       detail: c.numero,
       montant: Number(c.total),
       mode: "—",
@@ -238,7 +238,7 @@ export function assemblerReleveFournisseur(
     operations.push({
       id: `reception-${r.id}`,
       date: r.dateCreation,
-      operation: "📥 Réception",
+      operation: "Réception",
       detail: r.commandeNumero,
       montant: valeur,
       mode:
@@ -267,7 +267,7 @@ export function assemblerReleveFournisseur(
     operations.push({
       id: `retour-${r.id}`,
       date: r.dateCreation,
-      operation: "📦 Retour de marchandise",
+      operation: "Retour de marchandise",
       detail: [r.commandeNumero, r.motif].filter(Boolean).join(" · "),
       montant: Number(r.montant),
       mode: avoir > 0 ? `dont avoir ${formater(avoir)}` : "—",
@@ -279,7 +279,7 @@ export function assemblerReleveFournisseur(
     operations.push({
       id: `paiement-${p.id}`,
       date: p.dateCreation,
-      operation: "💰 Paiement de dette",
+      operation: "Paiement de dette",
       detail: p.commandeNumero ?? "",
       montant: Number(p.montant),
       mode: libelleModeReleve(p.mode),
@@ -302,7 +302,7 @@ export function assemblerReleveFournisseur(
     operations.push({
       id: `compte-${m.id}`,
       date: m.dateCreation,
-      operation: m.type === "avance" ? "⬆️ Avance versée" : "↩️ Remboursement reçu",
+      operation: m.type === "avance" ? "Avance versée" : "Remboursement reçu",
       detail: m.motif,
       montant: Number(m.montant),
       mode: libelleModeReleve(m.mode, m.operateur),
@@ -314,7 +314,7 @@ export function assemblerReleveFournisseur(
     operations.push({
       id: `don-${d.id}`,
       date: d.dateCreation,
-      operation: "🎁 Don reçu",
+      operation: "Don reçu",
       detail: [`${formater(d.quantite)} × ${d.produitNom}`, d.motif].filter(Boolean).join(" · "),
       montant: 0,
       mode: "Gratuit",

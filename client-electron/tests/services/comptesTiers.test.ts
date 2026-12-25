@@ -231,6 +231,6 @@ describe("relevé « Toutes les opérations » : la position finale égale compt
     );
     const ops = releveCompletFournisseur(fournisseurId);
     expect(position(ops)).toBe(soldeCompteFournisseur(fournisseurId) - du);
-    expect(ops.map((o) => o.operation)).toContain("⬆️ Avance versée");
+    expect(ops.map((o) => o.operation)).toContain("Avance versée");
   });
 });

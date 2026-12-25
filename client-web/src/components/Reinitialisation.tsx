@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { api } from "../api";
 import type { Session } from "../api";
 import { lireConfigReseau } from "../services/reseauConfig";
+import Icone from "./Icone";
 
 /**
  * Réinitialisation de la boutique (docs/plan_reinitialisation_boutique.md) : la fenêtre
@@ -94,7 +95,7 @@ export function ModaleReinitialisation({ session, onFermer }: { session: Session
     <div className="fond-modale" onClick={termine ? undefined : onFermer}>
       <div className="modale-selection-produits modale-reinitialisation" onClick={(e) => e.stopPropagation()}>
         <div className="modale-entete">
-          <h3>⚠️ Réinitialiser la boutique</h3>
+          <h3>Réinitialiser la boutique</h3>
           {!termine && (
             <button type="button" className="lien bouton-retour" onClick={onFermer}>
               ← Retour
@@ -104,7 +105,7 @@ export function ModaleReinitialisation({ session, onFermer }: { session: Session
 
         {termine ? (
           <div className="reinit-termine">
-            <p className="reinit-titre-ok">✅ La boutique a été réinitialisée sur cet appareil.</p>
+            <p className="reinit-titre-ok">La boutique a été réinitialisée sur cet appareil.</p>
             {termine.copie ? (
               <p>
                 Une copie des anciennes données a été faite avant d'effacer : <strong>{termine.copie}</strong>
@@ -154,13 +155,13 @@ export function ModaleReinitialisation({ session, onFermer }: { session: Session
                   <span className="reinit-liste reinit-liste-efface">
                     <strong>Effacé :</strong>
                     {n.efface.map((e) => (
-                      <span key={e}>✖ {e}</span>
+                      <span key={e}>✕ {e}</span>
                     ))}
                   </span>
                   <span className="reinit-liste reinit-liste-garde">
                     <strong>Gardé :</strong>
                     {n.garde.map((g) => (
-                      <span key={g}>✔ {g}</span>
+                      <span key={g}>✓ {g}</span>
                     ))}
                   </span>
                 </button>
@@ -245,16 +246,16 @@ export function BandeauReinitialisation({ session }: { session: Session }) {
     <>
       {message && (
         <div className="bandeau-abonnement bandeau-abonnement--essai" role="status">
-          <span className="bandeau-abonnement-icone">♻️</span>
+          <span className="bandeau-abonnement-icone"><Icone nom="recommencer" /></span>
           <span className="bandeau-abonnement-texte">{message}</span>
           <button type="button" className="lien-icone bandeau-abonnement-fermer" onClick={fermer} aria-label="Fermer">
-            ×
+            <Icone nom="fermer" />
           </button>
         </div>
       )}
       {attente && (
         <div className="bandeau-abonnement bandeau-abonnement--bientot" role="status">
-          <span className="bandeau-abonnement-icone">⏳</span>
+          <span className="bandeau-abonnement-icone"><Icone nom="sablier" /></span>
           <span className="bandeau-abonnement-texte">
             Réinitialisation pas encore envoyée au serveur : connectez cet appareil à internet pour que le serveur et vos
             autres appareils soient réinitialisés aussi.

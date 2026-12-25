@@ -4,7 +4,7 @@ export interface RubriqueBarre<C extends string> {
   cle: C;
   label: ReactNode;
   /** Pastille de nombre (ex. demandes en attente). */
-  compteur?: string | number;
+  compteur?: ReactNode;
 }
 
 /**

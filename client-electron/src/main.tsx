@@ -7,6 +7,8 @@ import EcranBienvenue from "./components/EcranBienvenue";
 import { initialiserTheme } from "./lib/theme";
 import "./index.css";
 import "../../partage/styles/admin.css";
+import "../../partage/styles/caisse-photos.css";
+import "../../partage/styles/apparence.css";
 
 initialiserTheme();
 

@@ -14,6 +14,7 @@ import { etatReseauComplet } from "../services/reseau";
 import type { EtatReseau } from "../services/reseauConfig";
 import CarteOption from "./CarteOption";
 import BarreRubriques from "./BarreRubriques";
+import Icone from "./Icone";
 
 /**
  * Espace Admin → « 📶 Réseau de la boutique » (l'appli mobile peut aussi être poste
@@ -111,8 +112,8 @@ export default function ModaleReseauAdmin({
       });
       setMessage(
         statut === "synchronise"
-          ? `${activer ? "✅ Réseau activé" : "Réseau désactivé"} (sur ce poste et sur le serveur).`
-          : `${activer ? "✅ Réseau activé" : "Réseau désactivé"} sur ce poste. Pas de connexion : le serveur sera prévenu au retour d'internet (Réglages → Synchronisation).`,
+          ? `${activer ? "Réseau activé" : "Réseau désactivé"} (sur ce poste et sur le serveur).`
+          : `${activer ? "Réseau activé" : "Réseau désactivé"} sur ce poste. Pas de connexion : le serveur sera prévenu au retour d'internet (Réglages → Synchronisation).`,
       );
       await charger();
     } catch (e) {
@@ -142,14 +143,14 @@ export default function ModaleReseauAdmin({
   const sourceDroit = serveur?.source_reseau ?? (active ? "exception" : null);
   const texteDroit =
     sourceDroit === "pro"
-      ? "✅ compris dans la formule Pro"
+      ? "compris dans la formule Pro"
       : sourceDroit === "suit"
-        ? "✅ option Réseau liée à l'abonnement"
+        ? "option Réseau liée à l'abonnement"
         : sourceDroit === "payee"
-          ? `✅ option Réseau prise jusqu'au ${dateCourte(serveur?.fin_reseau ?? null)}`
+          ? `option Réseau prise jusqu'au ${dateCourte(serveur?.fin_reseau ?? null)}`
           : sourceDroit === "exception"
-            ? "✅ accordé sans paiement"
-            : "🔒 option Réseau non prise";
+            ? "accordé sans paiement"
+            : "option Réseau non prise";
   const demande = serveur?.demandes.find((d) => d.statut === "en_attente") ?? null;
   const ecartPoste = !!(serveur && boutique && serveur.reseau_autorise !== boutique.reseauAutorise);
   const changementEnAttente = enAttente?.champs.reseauAutorise !== undefined;
@@ -157,10 +158,10 @@ export default function ModaleReseauAdmin({
   const roleCourt = !reseau
     ? "—"
     : reseau.role === "principal"
-      ? `🖥️ poste principal`
+      ? "poste principal"
       : reseau.role === "caisse"
-        ? "📶 caisse branchée"
-        : `💻 ${appels.motAppareil} seul`;
+        ? "caisse branchée"
+        : `${appels.motAppareil} seul`;
 
   const accord = horsLigne
     ? { ton: "neutre", titre: "Sans connexion au serveur", texte: "Les demandes ne peuvent pas être lues. Activer ou désactiver reste possible : appliqué sur ce poste tout de suite, transmis au serveur au retour d'internet." }
@@ -172,12 +173,12 @@ export default function ModaleReseauAdmin({
             titre: "Pas encore à jour sur ce poste",
             texte: `Le serveur dit « ${serveur!.reseau_autorise ? "activé" : "non activé"} » : le poste le recevra à la prochaine vérification (Réseau de la boutique → « Vérifier l'activation »).`,
           }
-        : { ton: "ok", titre: "Serveur et poste", texte: "✅ Le serveur et ce poste sont d'accord." };
+        : { ton: "ok", titre: "Serveur et poste", texte: "Le serveur et ce poste sont d'accord." };
 
   const blocDemande = demande && !droit && (
     <div className="prochaine-etape prochaine-etape--attention">
       <div>
-        <span className="libelle-prochaine-etape">📨 Demande de la boutique</span>
+        <span className="libelle-prochaine-etape">Demande de la boutique</span>
         <p>
           Le {dateCourte(demande.date)}
           {demande.demandeur ? ` par ${demande.demandeur}` : ""}
@@ -198,17 +199,17 @@ export default function ModaleReseauAdmin({
   function carteInterrupteur() {
     return (
       <CarteOption
-        icone="🎁"
+        icone="cadeau"
         titre="Réseau accordé sans paiement (exception)"
         actif={active}
         libelleOui="Accordé"
         libelleNon="Non accordé"
         detail={
           sourceDroit === "pro" || sourceDroit === "payee" || sourceDroit === "suit"
-            ? "Inutile ici : la boutique a déjà droit au réseau. Pour une option payante : « 💳 Abonnement → 🧩 Options »."
+            ? "Inutile ici : la boutique a déjà droit au réseau. Pour une option payante : « Abonnement → Options »."
             : active
               ? "Accordé par l'administrateur, sans paiement : les appareils de la boutique peuvent se relier sans internet."
-              : "Pour vendre l'option : « 💳 Abonnement → 🧩 Options ». Ou accordez-la ici sans paiement (geste commercial)."
+              : "Pour vendre l'option : « Abonnement → Options ». Ou accordez-la ici sans paiement (geste commercial)."
         }
         confirmation={(valeur) =>
           valeur
@@ -232,7 +233,7 @@ export default function ModaleReseauAdmin({
         <>
           <div className={`carte-etat-serveur carte-etat-serveur--${reseau.enMarche && !reseau.enPause ? "marche" : "arrete"}`}>
             <div className="entete-vue-ensemble">
-              <span className="icone-vue-ensemble">🖥️</span>
+              <span className="icone-vue-ensemble"><Icone nom="poste" /></span>
               <div>
                 <strong className="etat-serveur-titre">Poste principal « {reseau.nomPoste} »</strong>
                 <span className="sous-info ligne-detail-article">
@@ -280,7 +281,7 @@ export default function ModaleReseauAdmin({
                       <td data-label="Caisse">{a.nom}</td>
                       <td data-label="État">
                         <span className={`pastille-etat-reseau${a.relie ? " pastille-etat-reseau--relie" : ""}`}>
-                          {a.relie ? "🟢 reliée" : "⚪ hors ligne"}
+                          {a.relie ? <><Icone nom="point" className="icone-etat icone-etat--ok" /> reliée</> : <><Icone nom="point" className="icone-etat icone-etat--neutre" /> hors ligne</>}
                         </span>
                       </td>
                       <td data-label="Dernière activité" className="nowrap">
@@ -304,10 +305,10 @@ export default function ModaleReseauAdmin({
         <>
           <div className={`carte-etat-serveur carte-etat-serveur--${c.relie ? "marche" : "arrete"}`}>
             <div className="entete-vue-ensemble">
-              <span className="icone-vue-ensemble">📶</span>
+              <span className="icone-vue-ensemble"><Icone nom="reseau" /></span>
               <div>
                 <strong className="etat-serveur-titre">Caisse branchée sur « {c.nomPostePrincipal} »</strong>
-                <span className="sous-info ligne-detail-article">{c.relie ? "🟢 reliée au poste principal" : "⚪ poste principal injoignable"}</span>
+                <span className="sous-info ligne-detail-article">{c.relie ? <><Icone nom="point" className="icone-etat icone-etat--ok" /> reliée au poste principal</> : <><Icone nom="point" className="icone-etat icone-etat--neutre" /> poste principal injoignable</>}</span>
               </div>
             </div>
           </div>
@@ -332,7 +333,7 @@ export default function ModaleReseauAdmin({
     return (
       <div className="carte-etat-serveur carte-etat-serveur--neutre">
         <div className="entete-vue-ensemble">
-          <span className="icone-vue-ensemble">💻</span>
+          <span className="icone-vue-ensemble"><Icone nom="ordinateur" /></span>
           <div>
             <strong className="etat-serveur-titre">{appels.cetAppareilMaj} travaille seul</strong>
             <span className="sous-info ligne-detail-article">
@@ -352,7 +353,7 @@ export default function ModaleReseauAdmin({
       case "demandes":
         return (
           <>
-            <h4 className="titre-rubrique-reseau">📨 Demandes de la boutique</h4>
+            <h4 className="titre-rubrique-reseau">Demandes de la boutique</h4>
             {blocDemande}
             {serveur && serveur.demandes.length > 0 ? (
               <div className="zone-tableau-scroll zone-appareils-reseau">
@@ -396,7 +397,7 @@ export default function ModaleReseauAdmin({
         return (
           <>
             <div className="entete-rubrique-appareil">
-              <h4 className="titre-rubrique-reseau">💻 {appels.cetAppareilMaj}</h4>
+              <h4 className="titre-rubrique-reseau">{appels.cetAppareilMaj}</h4>
               <button type="button" className="lien" onClick={actualiserAppareil}>
                 ⟳ Actualiser
               </button>
@@ -407,7 +408,7 @@ export default function ModaleReseauAdmin({
       case "aide":
         return (
           <>
-            <h4 className="titre-rubrique-reseau">❓ À savoir</h4>
+            <h4 className="titre-rubrique-reseau">À savoir</h4>
             <ul className="verifications-reseau">
               <li className="verif-info">
                 Activé : dans la boutique, Réglages → Informations boutique → Réseau de la boutique permet de faire d'un appareil
@@ -417,7 +418,7 @@ export default function ModaleReseauAdmin({
                 Désactivé : le poste principal arrête son serveur dans la minute qui suit ; les caisses continuent de vendre
                 seules, sans rien perdre. Réactivé, il redémarre de lui-même.
               </li>
-              <li className="verif-info">La boutique peut demander l'activation depuis l'appli : la demande arrive dans « 📨 Demandes ».</li>
+              <li className="verif-info">La boutique peut demander l'activation depuis l'appli : la demande arrive dans « Demandes ».</li>
               <li className="verif-info">Le même réglage existe sur le site d'administration et dans l'admin Django.</li>
             </ul>
           </>
@@ -425,7 +426,7 @@ export default function ModaleReseauAdmin({
       default:
         return (
           <>
-            <h4 className="titre-rubrique-reseau">🧭 Vue d'ensemble</h4>
+            <h4 className="titre-rubrique-reseau">Vue d'ensemble</h4>
             <div className={`prochaine-etape prochaine-etape--${accord.ton}`}>
               <div>
                 <span className="libelle-prochaine-etape">{accord.titre}</span>
@@ -447,7 +448,7 @@ export default function ModaleReseauAdmin({
             {carteInterrupteur()}
             <div className="grille-cartes-reseau">
               <button type="button" className="carte-info-reseau carte-info-reseau--lien" onClick={() => aller("appareil")}>
-                <span className="titre-carte-reseau">💻 {appels.cetAppareilMaj}</span>
+                <span className="titre-carte-reseau">{appels.cetAppareilMaj}</span>
                 <strong>{roleCourt}</strong>
                 {reseau?.role === "principal" && (
                   <span className="sous-info">
@@ -456,16 +457,16 @@ export default function ModaleReseauAdmin({
                   </span>
                 )}
                 {reseau?.role === "caisse" && reseau.caisse && (
-                  <span className="sous-info">{reseau.caisse.relie ? "🟢 reliée" : "⚪ poste principal injoignable"}</span>
+                  <span className="sous-info">{reseau.caisse.relie ? <><Icone nom="point" className="icone-etat icone-etat--ok" /> reliée</> : <><Icone nom="point" className="icone-etat icone-etat--neutre" /> poste principal injoignable</>}</span>
                 )}
               </button>
               <div className="carte-info-reseau">
-                <span className="titre-carte-reseau">🌐 Envoi en ligne</span>
-                <strong>{boutique.synchroAutorisee ? "Autorisé" : "🔒 100 % local"}</strong>
-                <span className="sous-info">réglé dans « ⚙️ Options de la boutique »</span>
+                <span className="titre-carte-reseau">Envoi en ligne</span>
+                <strong>{boutique.synchroAutorisee ? "Autorisé" : "100 % local"}</strong>
+                <span className="sous-info">réglé dans « Options de la boutique »</span>
               </div>
               <button type="button" className="carte-info-reseau carte-info-reseau--lien" onClick={() => aller("demandes")}>
-                <span className="titre-carte-reseau">📨 Demandes</span>
+                <span className="titre-carte-reseau">Demandes</span>
                 <strong>{horsLigne ? "—" : demande ? "1 en attente" : "aucune en attente"}</strong>
                 <span className="sous-info">{serveur ? `${serveur.demandes.length} au total` : "serveur injoignable"}</span>
               </button>
@@ -476,17 +477,17 @@ export default function ModaleReseauAdmin({
   }
 
   const rubriques: { cle: Rubrique; label: string; compteur?: string }[] = [
-    { cle: "apercu", label: "🧭 Vue d'ensemble" },
-    { cle: "demandes", label: "📨 Demandes", compteur: demande ? "1" : undefined },
-    { cle: "appareil", label: `💻 ${appels.cetAppareilMaj}` },
-    { cle: "aide", label: "❓ À savoir" },
+    { cle: "apercu", label: "Vue d'ensemble" },
+    { cle: "demandes", label: "Demandes", compteur: demande ? "1" : undefined },
+    { cle: "appareil", label: appels.cetAppareilMaj },
+    { cle: "aide", label: "À savoir" },
   ];
 
   return (
     <div className="fond-modale" onClick={onFermer}>
       <div className="modale-selection-produits modale-abonnement-admin" onClick={(e) => e.stopPropagation()}>
         <div className="modale-entete">
-          <h3>📶 Réseau de la boutique{boutique ? ` — ${boutique.boutiqueNom}` : ""}</h3>
+          <h3>Réseau de la boutique{boutique ? ` — ${boutique.boutiqueNom}` : ""}</h3>
           <button type="button" className="lien bouton-retour" onClick={onFermer}>
             ← Retour
           </button>
@@ -500,7 +501,7 @@ export default function ModaleReseauAdmin({
             <div className="disposition-parametres">
               <BarreRubriques
                 etiquette="Réseau"
-                etat={droit ? "✅ activé" : "🔒 non activé"}
+                etat={droit ? "activé" : "non activé"}
                 details={[roleCourt]}
                 ton={droit ? "ok" : "alerte"}
                 rubriques={rubriques}

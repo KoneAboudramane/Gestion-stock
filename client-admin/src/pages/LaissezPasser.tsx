@@ -6,6 +6,7 @@ import OngletsRubriques from "../composants/OngletsRubriques";
 import { Chargement, Erreur } from "../composants/Commun";
 import { date, dateHeure } from "../format";
 import { useChargement } from "../useChargement";
+import Icone from "../composants/Icone";
 
 /**
  * Laissez-passer admin (docs/plan_laissez_passer_admin.md), au même design que
@@ -137,14 +138,14 @@ export default function LaissezPasser() {
     if (rubrique === "aide") {
       return (
         <>
-          <h4 className="titre-rubrique-reseau">❓ Comment s'en servir</h4>
+          <h4 className="titre-rubrique-reseau">Comment s'en servir</h4>
           <ol className="etapes-aide-lp">
             <li>
               <strong>Avant de partir, avec internet</strong> : générez le laissez-passer ici et copiez-le (ou envoyez-le vous
               par WhatsApp, ou imprimez-le).
             </li>
             <li>
-              <strong>Sur place, sans internet</strong>, sur l'appareil neuf : ⚙ Espace Admin → cochez « 🎫 J'ai un
+              <strong>Sur place, sans internet</strong>, sur l'appareil neuf : Espace Admin → cochez « J'ai un
               laissez-passer » et collez le code.
             </li>
             <li>Tapez votre identifiant et votre mot de passe administrateur : le code seul ne suffit pas.</li>
@@ -159,7 +160,7 @@ export default function LaissezPasser() {
     if (rubrique === "liste") {
       return (
         <>
-          <h4 className="titre-rubrique-reseau">📋 Laissez-passer</h4>
+          <h4 className="titre-rubrique-reseau">Laissez-passer</h4>
           <p className="note-aide">
             Le code n'est gardé nulle part : seuls le numéro et l'état sont listés. Révoquer coupe l'accès admin de l'appareil
             qui l'utilise, dès son retour sur internet.
@@ -210,7 +211,7 @@ export default function LaissezPasser() {
                             </span>
                           ) : (
                             <button type="button" className="lien" onClick={() => setARevoquer(lp.id)}>
-                              ⛔ Révoquer
+                              <Icone nom="bloque" /> Révoquer
                             </button>
                           ))}
                       </td>
@@ -225,7 +226,7 @@ export default function LaissezPasser() {
     }
     return (
       <>
-        <h4 className="titre-rubrique-reseau">🎫 Générer un laissez-passer</h4>
+        <h4 className="titre-rubrique-reseau">Générer un laissez-passer</h4>
         <p className="note-aide">
           Il ouvre l'Espace Admin d'un appareil <strong>qui n'a jamais vu internet</strong> (zone sans réseau). Générez-le
           avant de partir.{" "}
@@ -252,7 +253,7 @@ export default function LaissezPasser() {
             </div>
             {duree === null && (
               <span className="note-aide">
-                ⚠️ Illimité : il servira sur tous vos appareils neufs. Gardez-le en lieu sûr ; il reste protégé par votre mot
+                Illimité : il servira sur tous vos appareils neufs. Gardez-le en lieu sûr ; il reste protégé par votre mot
                 de passe, et vous pouvez le révoquer.
               </span>
             )}
@@ -271,7 +272,7 @@ export default function LaissezPasser() {
             />
             <div className="actions-formulaire">
               <button type="button" className="bouton-primaire" disabled={enCours || !motDePasse} onClick={generer}>
-                {enCours ? "Génération…" : nouveau ? "🎫 Générer un autre" : "🎫 Générer le laissez-passer"}
+                {enCours ? "Génération…" : nouveau ? <><Icone nom="laissezPasser" /> Générer un autre</> : <><Icone nom="laissezPasser" /> Générer le laissez-passer</>}
               </button>
             </div>
           </div>
@@ -282,17 +283,17 @@ export default function LaissezPasser() {
               <strong>Votre laissez-passer · n° {nouveau.numero}</strong>
               <span>{nouveau.illimite ? "Sans date de fin" : `Valable jusqu'au ${date(nouveau.date_fin)}`}</span>
             </div>
-            <p className="alerte-code-lp">⚠️ Montré une seule fois : copiez-le maintenant, il n'est gardé nulle part.</p>
+            <p className="alerte-code-lp">Montré une seule fois : copiez-le maintenant, il n'est gardé nulle part.</p>
             <textarea className="code-lp" rows={4} readOnly value={nouveau.code} onFocus={(e) => e.target.select()} />
             <div className="actions-formulaire">
               <button type="button" className="bouton-primaire" onClick={copier}>
-                {copie ? "✓ Copié" : "📋 Copier le code"}
+                {copie ? "✓ Copié" : <><Icone nom="copier" /> Copier le code</>}
               </button>
               <button type="button" onClick={partagerWhatsapp}>
-                💬 WhatsApp
+                <Icone nom="messages" /> WhatsApp
               </button>
               <button type="button" onClick={imprimer}>
-                🖨 Imprimer
+                <Icone nom="imprimer" /> Imprimer
               </button>
             </div>
           </div>
@@ -308,9 +309,9 @@ export default function LaissezPasser() {
         etat={actifs === null ? "…" : `${actifs} actif(s)`}
         details={[liste ? `${liste.length} au total` : null]}
         rubriques={[
-          { cle: "generer" as const, label: "🎫 Générer" },
-          { cle: "liste" as const, label: "📋 Laissez-passer", compteur: actifs ?? undefined },
-          { cle: "aide" as const, label: "❓ Comment s'en servir" },
+          { cle: "generer" as const, label: "Générer" },
+          { cle: "liste" as const, label: "Laissez-passer", compteur: actifs ?? undefined },
+          { cle: "aide" as const, label: "Comment s'en servir" },
         ]}
         active={rubrique}
         onChoisir={aller}

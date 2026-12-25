@@ -359,7 +359,7 @@ class FicheBoutiqueView(APIView):
                     "option_en_ligne_offerte": "option_exception_accordee" if b.option_en_ligne_offerte else "option_exception_retiree",
                     "pays": "pays_modifie",
                 }[champ]
-                detail = {"option_en_ligne_offerte": "🌐 En ligne", "pays": f"{b.get_pays_display()} ({b.devise_abonnement})"}
+                detail = {"option_en_ligne_offerte": "En ligne", "pays": f"{b.get_pays_display()} ({b.devise_abonnement})"}
                 journaliser(request, request.user, action, boutique=b, detail=detail.get(champ, ""))
         return self.get(request, pk)
 

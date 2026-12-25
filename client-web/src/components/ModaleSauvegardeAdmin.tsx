@@ -4,6 +4,7 @@ import { api } from "../api/sauvegardeBoutique";
 import type { AbonnementBoutique, CopieSauvegarde, EtatSauvegarde, ListeSauvegardes } from "../api/sauvegardeBoutique";
 import { imprimer } from "../lib/impression";
 import { libelleDossier } from "../services/sauvegarde";
+import Icone, { type NomIcone } from "./Icone";
 
 // Copie de client-electron/src/components/ModaleSauvegardeAdmin.tsx (docs/plan_mobile_complet.md,
 // lot 4) : seuls les appels (api/sauvegardeBoutique.ts), le dossier (choisi dans Android) et
@@ -208,7 +209,7 @@ export function ModaleSauvegarde({
     const resultat = await api.sauvegarde.modifierReglages({ dossier, heure, conservation, secours });
     if (!resultat.succes) return setErreur(resultat.message);
     await charger();
-    setMessage("✅ Réglages enregistrés.");
+    setMessage("Réglages enregistrés.");
   }
 
   async function changerMotDePasse() {
@@ -232,7 +233,7 @@ export function ModaleSauvegarde({
     setEnCours(false);
     await charger();
     if (!resultat.succes) return setErreur(resultat.message);
-    setMessage(`✅ Sauvegarde faite : ${resultat.resultat.dernierFichier}`);
+    setMessage(`Sauvegarde faite : ${resultat.resultat.dernierFichier}`);
   }
 
   async function restaurer() {
@@ -248,7 +249,7 @@ export function ModaleSauvegarde({
         : await api.sauvegarde.restaurer(fichier, motDePasse);
     setEnCours(false);
     if (!resultat.succes) return setErreur(resultat.message);
-    setMessage("✅ Sauvegarde restaurée : l'application redémarre…");
+    setMessage("Sauvegarde restaurée : l'application redémarre…");
   }
 
   async function choisirDossierReglages() {
@@ -270,23 +271,23 @@ export function ModaleSauvegarde({
   const rubriques: { cle: Rubrique; label: string; compteur?: string }[] = admin
     ? configuree
       ? [
-          { cle: "apercu", label: "💾 Vue d'ensemble" },
-          { cle: "copies", label: "🗂️ Copies", compteur: String(liste?.copies.length ?? 0) },
-          { cle: "reglages", label: "⚙️ Réglages" },
-          { cle: "motDePasse", label: "🔑 Mot de passe" },
-          { cle: "restaurer", label: "♻️ Restaurer" },
+          { cle: "apercu", label: "Vue d'ensemble" },
+          { cle: "copies", label: "Copies", compteur: String(liste?.copies.length ?? 0) },
+          { cle: "reglages", label: "Réglages" },
+          { cle: "motDePasse", label: "Mot de passe" },
+          { cle: "restaurer", label: "Restaurer" },
         ]
       : [
-          { cle: "apercu", label: "💾 Vue d'ensemble" },
-          { cle: "parametrer", label: "⚙️ Paramétrer" },
-          { cle: "restaurer", label: "♻️ Restaurer" },
+          { cle: "apercu", label: "Vue d'ensemble" },
+          { cle: "parametrer", label: "Paramétrer" },
+          { cle: "restaurer", label: "Restaurer" },
         ]
     : configuree
       ? [
-          { cle: "apercu", label: "💾 Vue d'ensemble" },
-          { cle: "copies", label: "🗂️ Copies", compteur: String(liste?.copies.length ?? 0) },
+          { cle: "apercu", label: "Vue d'ensemble" },
+          { cle: "copies", label: "Copies", compteur: String(liste?.copies.length ?? 0) },
         ]
-      : [{ cle: "apercu", label: "💾 Vue d'ensemble" }];
+      : [{ cle: "apercu", label: "Vue d'ensemble" }];
   const rubriqueActive = rubriques.some((r) => r.cle === rubrique) ? rubrique : "apercu";
 
   const champsReglages = (
@@ -314,7 +315,7 @@ export function ModaleSauvegarde({
       </label>
       <label className="case-secours-sauvegarde">
         <span>
-          <input type="checkbox" checked={secours} onChange={(e) => setSecours(e.target.checked)} /> 🛟 Clé de secours chez
+          <input type="checkbox" checked={secours} onChange={(e) => setSecours(e.target.checked)} /> Clé de secours chez
           l'administrateur <strong>(avec l'accord du patron)</strong>
         </span>
         <span className="note-aide">
@@ -424,7 +425,7 @@ export function ModaleSauvegarde({
           </div>
           {api.sauvegarde.peutOuvrirDossier && liste?.dossier && liste.accessible && (
             <button type="button" className="lien" onClick={() => api.sauvegarde.ouvrirDossier(liste.dossier!)}>
-              📂 Ouvrir le dossier
+              <Icone nom="dossierOuvert" /> Ouvrir le dossier
             </button>
           )}
         </div>
@@ -435,13 +436,13 @@ export function ModaleSauvegarde({
   // --- Vue d'ensemble ---
   function vueEnsemble() {
     if (!etat) return <p className="sous-info">Chargement…</p>;
-    let icone = "💾";
+    let icone: NomIcone = "sauvegarde";
     let titre: string;
     let sousTitre: string;
     let ton: Ton;
     let etape: { ton: Ton; texte: ReactNode; action?: { libelle: string; onClick: () => void } };
     if (!configuree) {
-      icone = "⚪";
+      icone = "sauvegarde";
       titre = "Aucune sauvegarde sur cet appareil";
       sousTitre = "Les données de la boutique n'existent que sur cet appareil (et en ligne si l'envoi est autorisé).";
       ton = "neutre";
@@ -450,7 +451,7 @@ export function ModaleSauvegarde({
             ton: "attention",
             texte:
               "Paramétrez la sauvegarde : avec l'appli Google Drive connectée au compte Google de la boutique, créez un dossier « Sauvegardes », puis choisissez-le ici (ou un dossier de la carte mémoire).",
-            action: { libelle: "⚙️ Paramétrer", onClick: () => aller("parametrer") },
+            action: { libelle: "Paramétrer", onClick: () => aller("parametrer") },
           }
         : {
             ton: "attention",
@@ -458,7 +459,7 @@ export function ModaleSauvegarde({
           };
     } else {
       const enRetard = etat.alerte !== "aucune";
-      icone = enRetard ? "⚠️" : "✅";
+      icone = enRetard ? "attention" : "marche";
       titre = enRetard ? "Sauvegarde en retard" : "Sauvegarde à jour";
       sousTitre = `Dernière : ${quand(etat.derniereSauvegarde)} · prochaine : ${quand(etat.prochaine)}`;
       ton = enRetard ? (etat.alerte === "echecs" ? "alerte" : "attention") : "ok";
@@ -466,7 +467,7 @@ export function ModaleSauvegarde({
         ? {
             ton: "alerte",
             texte: `${etat.derniereErreur ?? "Aucune sauvegarde réussie depuis plusieurs jours."} Vérifiez que Google Drive est connecté (ou la carte mémoire en place), puis réessayez.${admin ? "" : " Si ça continue, prévenez votre administrateur."}`,
-            action: { libelle: "💾 Réessayer maintenant", onClick: sauvegarderMaintenant },
+            action: { libelle: "Réessayer maintenant", onClick: sauvegarderMaintenant },
           }
         : {
             ton: "ok",
@@ -480,7 +481,7 @@ export function ModaleSauvegarde({
       ? [
           {
             cle: "derniere",
-            titre: "🕘 Dernière",
+            titre: "Dernière",
             lignes: [
               <strong key="d">{quand(etat.derniereSauvegarde)}</strong>,
               <span key="f" className="sous-info ligne-appareil-carte">{etat.dernierFichier ?? "—"}</span>,
@@ -488,12 +489,12 @@ export function ModaleSauvegarde({
           },
           {
             cle: "prochaine",
-            titre: "⏰ Prochaine",
+            titre: "Prochaine",
             lignes: [<strong key="p">{quand(etat.prochaine)}</strong>, <span key="h" className="sous-info">chaque jour à {etat.heure}</span>],
           },
           {
             cle: "copies",
-            titre: "🗂️ Copies",
+            titre: "Copies",
             onClick: () => aller("copies"),
             lignes: [
               <strong key="n">
@@ -506,7 +507,7 @@ export function ModaleSauvegarde({
           },
           {
             cle: "conservation",
-            titre: "♾️ Conservation",
+            titre: "Conservation",
             onClick: admin ? () => aller("reglages") : undefined,
             lignes: [
               <strong key="c">{etat.conservation === "illimitee" ? "Ne jamais supprimer" : "Progressive"}</strong>,
@@ -517,7 +518,7 @@ export function ModaleSauvegarde({
           },
           {
             cle: "dossier",
-            titre: "📂 Dossier",
+            titre: "Dossier",
             onClick: api.sauvegarde.peutOuvrirDossier && liste?.accessible && etat.dossier ? () => api.sauvegarde.ouvrirDossier(etat.dossier!) : undefined,
             lignes: [
               <strong key="a">{liste?.accessible ? "✓ Accessible" : "✕ Introuvable"}</strong>,
@@ -528,12 +529,12 @@ export function ModaleSauvegarde({
           },
           {
             cle: "securite",
-            titre: "🔒 Sécurité",
+            titre: "Sécurité",
             onClick: admin ? () => aller("motDePasse") : undefined,
             lignes: [
               <strong key="c">Chiffrée</strong>,
               <span key="m" className="sous-info">mot de passe du patron (fiche de récupération)</span>,
-              <span key="s" className="sous-info">🛟 clé de secours : {etat.secours ? "oui (administrateur)" : "non"}</span>,
+              <span key="s" className="sous-info">clé de secours : {etat.secours ? "oui (administrateur)" : "non"}</span>,
             ],
           },
         ]
@@ -543,7 +544,7 @@ export function ModaleSauvegarde({
       <>
         <div className={`carte-etat-serveur carte-etat-serveur--${CLASSE_TON[ton]}`}>
           <div className="entete-vue-ensemble">
-            <span className="icone-vue-ensemble">{icone}</span>
+            <span className="icone-vue-ensemble"><Icone nom={icone} /></span>
             <div>
               <strong className="etat-serveur-titre">{titre}</strong>
               <span className="sous-info ligne-detail-article">{sousTitre}</span>
@@ -551,14 +552,14 @@ export function ModaleSauvegarde({
           </div>
           {configuree && (
             <button type="button" className="bouton-primaire" disabled={enCours} onClick={sauvegarderMaintenant}>
-              {enCours ? "Sauvegarde…" : "💾 Sauvegarder maintenant"}
+              {enCours ? "Sauvegarde…" : <><Icone nom="sauvegarde" /> Sauvegarder maintenant</>}
             </button>
           )}
         </div>
 
         <div className={`prochaine-etape prochaine-etape--${etape.ton}`}>
           <div>
-            <span className="libelle-prochaine-etape">{etape.ton === "ok" ? "✓ État" : "👉 Prochaine étape"}</span>
+            <span className="libelle-prochaine-etape">{etape.ton === "ok" ? "✓ État" : "Prochaine étape"}</span>
             <p>{etape.texte}</p>
           </div>
           {etape.action && (
@@ -599,15 +600,15 @@ export function ModaleSauvegarde({
     if (motDePasseFiche && boutique) {
       return (
         <>
-          <h4 className="titre-rubrique-reseau">🖨️ Fiche de récupération</h4>
+          <h4 className="titre-rubrique-reseau">Fiche de récupération</h4>
           <div className="message-succes">
-            ✅ Mot de passe enregistré et sauvegarde faite. Imprimez la fiche : <strong>deux exemplaires</strong>, un à
+            Mot de passe enregistré et sauvegarde faite. Imprimez la fiche : <strong>deux exemplaires</strong>, un à
             la boutique et un chez le patron, dans deux endroits différents. Détruisez l'ancienne fiche s'il y en avait une.
           </div>
           <FichesRecuperation boutiqueNom={boutique.boutiqueNom} motDePasse={motDePasseFiche} dossier={libelleDossier(dossier)} secours={secours} />
           <div className="actions-formulaire">
             <button type="button" className="bouton-primaire" onClick={imprimerFiche}>
-              🖨️ Imprimer les deux exemplaires
+              <Icone nom="imprimer" /> Imprimer les deux exemplaires
             </button>
             <button type="button" onClick={() => aller("apercu")}>
               Terminé
@@ -620,7 +621,7 @@ export function ModaleSauvegarde({
       case "copies":
         return (
           <>
-            <h4 className="titre-rubrique-reseau">🗂️ Copies de sauvegarde</h4>
+            <h4 className="titre-rubrique-reseau">Copies de sauvegarde</h4>
             <p className="note-aide">
               {etat?.conservation === "illimitee"
                 ? "Toutes les copies sont gardées."
@@ -632,7 +633,7 @@ export function ModaleSauvegarde({
       case "parametrer":
         return (
           <>
-            <h4 className="titre-rubrique-reseau">⚙️ Paramétrer la sauvegarde</h4>
+            <h4 className="titre-rubrique-reseau">Paramétrer la sauvegarde</h4>
             <p className="note-aide">
               Faites-le sur le poste principal (celui qui a toutes les données). Avant : installez l'appli Google Drive,
               connectez-la au compte Google de la boutique et créez un dossier « Sauvegardes ».
@@ -649,7 +650,7 @@ export function ModaleSauvegarde({
       case "reglages":
         return (
           <>
-            <h4 className="titre-rubrique-reseau">⚙️ Réglages</h4>
+            <h4 className="titre-rubrique-reseau">Réglages</h4>
             {champsReglages}
             <div className="actions-formulaire">
               <button type="button" className="bouton-primaire" onClick={enregistrerReglages}>
@@ -679,7 +680,7 @@ export function ModaleSauvegarde({
       case "motDePasse":
         return (
           <>
-            <h4 className="titre-rubrique-reseau">🔑 Changer le mot de passe</h4>
+            <h4 className="titre-rubrique-reseau">Changer le mot de passe</h4>
             <p className="note-aide">
               Les sauvegardes suivantes utiliseront le nouveau mot de passe ; les anciennes gardent l'ancien (gardez aussi
               l'ancienne fiche tant qu'elles existent).
@@ -695,7 +696,7 @@ export function ModaleSauvegarde({
       case "restaurer":
         return (
           <>
-            <h4 className="titre-rubrique-reseau">♻️ Restaurer une sauvegarde</h4>
+            <h4 className="titre-rubrique-reseau">Restaurer une sauvegarde</h4>
             <p className="note-aide texte-erreur">
               Les données actuelles de cet appareil seront remplacées par celles de la copie choisie (une copie de l'état actuel
               est d'abord déposée dans le dossier des sauvegardes, au cas où). L'application redémarre ensuite.
@@ -734,11 +735,11 @@ export function ModaleSauvegarde({
               <div className="champ-etape-reseau champs-sauvegarde">
                 <div className="choix-methode-restauration">
                   <label>
-                    <input type="radio" checked={methode === "motDePasse"} onChange={() => setMethode("motDePasse")} /> 🔑 Mot
+                    <input type="radio" checked={methode === "motDePasse"} onChange={() => setMethode("motDePasse")} /> Mot
                     de passe du patron
                   </label>
                   <label>
-                    <input type="radio" checked={methode === "secours"} onChange={() => setMethode("secours")} /> 🛟 Clé de
+                    <input type="radio" checked={methode === "secours"} onChange={() => setMethode("secours")} /> Clé de
                     secours (le patron a perdu son mot de passe)
                   </label>
                 </div>
@@ -769,7 +770,7 @@ export function ModaleSauvegarde({
                 disabled={enCours || !fichier || (methode === "secours" && fichierASecours === false)}
                 onClick={restaurer}
               >
-                {enCours ? "Restauration…" : "♻️ Restaurer cette copie"}
+                {enCours ? "Restauration…" : <><Icone nom="recommencer" /> Restaurer cette copie</>}
               </button>
             </div>
           </>
@@ -783,7 +784,7 @@ export function ModaleSauvegarde({
     <div className="fond-modale" onClick={onFermer}>
       <div className="modale-selection-produits modale-sauvegarde" onClick={(e) => e.stopPropagation()}>
         <div className="modale-entete">
-          <h3>💾 Sauvegarde{boutique ? ` — ${boutique.boutiqueNom}` : ""}</h3>
+          <h3>Sauvegarde{boutique ? ` — ${boutique.boutiqueNom}` : ""}</h3>
           <button type="button" className="lien bouton-retour" onClick={onFermer}>
             ← Retour
           </button>

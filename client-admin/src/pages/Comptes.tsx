@@ -7,6 +7,7 @@ import FicheAcces from "../composants/FicheAcces";
 import { date, dateHeure, motDePasseProvisoire } from "../format";
 import type { CompteBoutique } from "../types";
 import { useChargement } from "../useChargement";
+import Icone from "../composants/Icone";
 
 /**
  * Comptes et mots de passe, au même design que « 🔑 Réinitialiser mot de passe »
@@ -19,10 +20,10 @@ type Filtre = "tous" | "patrons" | "provisoires" | "desactives";
 type Tri = "boutique" | "connexion" | "nom";
 
 const FILTRES: { cle: Filtre; label: string }[] = [
-  { cle: "tous", label: "👥 Tous" },
-  { cle: "patrons", label: "👑 Patrons" },
-  { cle: "provisoires", label: "⏳ Provisoires" },
-  { cle: "desactives", label: "⛔ Désactivés" },
+  { cle: "tous", label: "Tous" },
+  { cle: "patrons", label: "Patrons" },
+  { cle: "provisoires", label: "Provisoires" },
+  { cle: "desactives", label: "Désactivés" },
 ];
 
 export default function Comptes() {
@@ -108,7 +109,7 @@ export default function Comptes() {
               <input
                 type="search"
                 className="champ-recherche-comptes"
-                placeholder="🔍 Rechercher : identifiant, nom, téléphone, e-mail, boutique…"
+                placeholder="Rechercher : identifiant, nom, téléphone, e-mail, boutique…"
                 value={saisie}
                 onChange={(e) => setSaisie(e.target.value)}
               />
@@ -211,7 +212,7 @@ function Reinitialiser({
       <>
         <div className="carte-etat-serveur carte-etat-serveur--marche">
           <div className="entete-vue-ensemble">
-            <span className="icone-vue-ensemble">✅</span>
+            <span className="icone-vue-ensemble"><Icone nom="marche" /></span>
             <div>
               <strong className="etat-serveur-titre">Mot de passe changé</strong>
               <span className="sous-info ligne-detail-article">Le compte peut se connecter avec ce mot de passe dès maintenant.</span>
@@ -248,9 +249,9 @@ function Reinitialiser({
 
   return (
     <>
-      <h4 className="titre-rubrique-reseau">🔑 Nouveau mot de passe</h4>
+      <h4 className="titre-rubrique-reseau">Nouveau mot de passe</h4>
       <div className="carte-compte-choisi">
-        <span className="icone-option-admin">👤</span>
+        <span className="icone-option-admin"><Icone nom="personne" /></span>
         <div className="textes-option-admin">
           <strong>{compte.username}</strong>
           <span className="sous-info">
@@ -271,7 +272,7 @@ function Reinitialiser({
             <span className="champ-avec-bouton">
               <input value={motDePasse} onChange={(e) => setMotDePasse(e.target.value)} autoComplete="off" />
               <button type="button" onClick={() => setMotDePasse(motDePasseProvisoire())}>
-                🎲 Générer
+                <Icone nom="hasard" /> Générer
               </button>
             </span>
           </label>
@@ -288,7 +289,7 @@ function Reinitialiser({
               Annuler
             </button>
             <button type="button" className="bouton-primaire" disabled={enCours || !motDePasse} onClick={soumettre}>
-              {enCours ? "Enregistrement…" : "🔑 Changer le mot de passe"}
+              {enCours ? "Enregistrement…" : <><Icone nom="cle" /> Changer le mot de passe</>}
             </button>
           </div>
         </>

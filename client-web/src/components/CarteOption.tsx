@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import Icone, { type NomIcone } from "./Icone";
 
 /**
  * Carte d'une option des écrans d'administration : icône, titre, badge d'état,
@@ -22,7 +23,7 @@ export default function CarteOption({
   enCours = false,
   onDetail,
 }: {
-  icone: string;
+  icone: NomIcone;
   titre: string;
   actif: boolean;
   libelleOui: string;
@@ -47,10 +48,10 @@ export default function CarteOption({
   return (
     <div className={`carte-option-admin${actif ? " carte-option-admin--active" : ""}`}>
       <div className="entete-option-admin">
-        <span className="icone-option-admin">{icone}</span>
+        <span className="icone-option-admin"><Icone nom={icone} /></span>
         <div className="textes-option-admin">
           <strong>{titre}</strong>
-          <span className={`badge-lp ${actif ? "badge-lp--actif" : ""}`}>{actif ? `✅ ${libelleOui}` : `🔒 ${libelleNon}`}</span>
+          <span className={`badge-lp ${actif ? "badge-lp--actif" : ""}`}>{actif ? libelleOui : libelleNon}</span>
         </div>
         <button
           type="button"

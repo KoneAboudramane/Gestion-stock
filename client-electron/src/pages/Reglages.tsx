@@ -36,6 +36,7 @@ import ModaleAbonnement from "../components/ModaleAbonnement";
 import { CLE_PARAMETRE_MAJ_VISIBLE_TOUS, ModaleMisesAJour, useMiseAJour, useVoitMisesAJour } from "../components/MisesAJour";
 import ModaleAppliMobile from "../components/ModaleAppliMobile";
 import { ModaleReinitialisation } from "../components/Reinitialisation";
+import Icone from "../components/Icone";
 
 const CLES_PERMISSIONS: { cle: string; label: string }[] = [
   { cle: "vendre", label: "Vendre / encaisser" },
@@ -113,19 +114,19 @@ const LIBELLES_FORMAT_TICKET: Record<string, string> = {
 };
 
 const SECTIONS = [
-  { cle: "profil", label: "Informations boutique", icone: "🏪" },
+  { cle: "profil", label: "Informations boutique", icone: "boutique" },
   // Patron ou rôle trésorerie (qui peut payer) : filtrée plus bas.
-  { cle: "abonnement", label: "Abonnement", icone: "⭐" },
-  { cle: "utilisateurs", label: "Utilisateurs & rôles", icone: "👥" },
-  { cle: "parametres", label: "Paramètres", icone: "⚙️" },
-  { cle: "synchronisation", label: "Synchronisation", icone: "🔄" },
-  { cle: "appli", label: "Appli mobile", icone: "📱" },
-  { cle: "reseau", label: "Réseau de la boutique", icone: "📶" },
-  { cle: "sauvegarde", label: "Sauvegarde", icone: "💾" },
+  { cle: "abonnement", label: "Abonnement", icone: "etoile" },
+  { cle: "utilisateurs", label: "Utilisateurs & rôles", icone: "clients" },
+  { cle: "parametres", label: "Paramètres", icone: "reglages" },
+  { cle: "synchronisation", label: "Synchronisation", icone: "synchroniser" },
+  { cle: "appli", label: "Appli mobile", icone: "telephone" },
+  { cle: "reseau", label: "Réseau de la boutique", icone: "reseau" },
+  { cle: "sauvegarde", label: "Sauvegarde", icone: "sauvegarde" },
   // Appli installée seulement (bureau, Android) ; Patron, ou tous si « Montrer à tous » : filtrée plus bas.
-  { cle: "misesajour", label: "Mises à jour", icone: "⬆️" },
+  { cle: "misesajour", label: "Mises à jour", icone: "telecharger" },
   // Réservée au Patron (filtrée plus bas) : docs/plan_reinitialisation_boutique.md.
-  { cle: "reinitialisation", label: "Réinitialiser la boutique", icone: "♻️" },
+  { cle: "reinitialisation", label: "Réinitialiser la boutique", icone: "recommencer" },
 ] as const;
 
 type Section = (typeof SECTIONS)[number]["cle"];
@@ -304,7 +305,7 @@ function OngletProfilBoutique({
           <div className="actions-formulaire">
             {peutGerer && (
               <button type="button" className="bouton-primaire" onClick={() => setModeEdition(true)}>
-                ✎ Modifier
+                <Icone nom="modifier" /> Modifier
               </button>
             )}
             <button type="button" className="lien bouton-retour" onClick={onFermer}>
@@ -757,7 +758,7 @@ function CarteRole({
         {!estPatron && nouveauNom === null && (
           <span className="entete-detail-actions">
             <button type="button" className="lien-icone" title="Renommer" disabled={enCours} onClick={commencerRenommage}>
-              ✏️
+              <Icone nom="modifier" />
             </button>
             <button
               type="button"
@@ -770,7 +771,7 @@ function CarteRole({
               disabled={enCours || nombreUtilisateurs > 0}
               onClick={() => setConfirmationSuppression(true)}
             >
-              🗑
+              <Icone nom="supprimer" />
             </button>
           </span>
         )}
@@ -1271,7 +1272,7 @@ function LigneUtilisateur({
           </div>
         ) : (
           <button type="button" className="lien-icone" title="Réinitialiser le mot de passe" disabled={enCours} onClick={reinitialiserMotDePasse}>
-            🔑
+            <Icone nom="cle" />
           </button>
         )}
         <button
@@ -1281,7 +1282,7 @@ function LigneUtilisateur({
           disabled={enCours}
           onClick={() => setConfirmationSuppression(true)}
         >
-          ×
+          <Icone nom="fermer" />
         </button>
         {confirmationSuppression && (
           <ModaleConfirmation
@@ -1378,7 +1379,7 @@ function OngletUtilisateursRoles({ session }: { session: Session }) {
         <nav className="menu-modale">
           {SOUS_ONGLETS_UTILISATEURS.map((o) => (
             <button key={o.cle} type="button" className={sousOnglet === o.cle ? "actif" : ""} onClick={() => setSousOnglet(o.cle)}>
-              <span className="icone-menu-modale">{o.cle === "roles" ? "🛡️" : "👥"}</span>
+              <span className="icone-menu-modale">{o.cle === "roles" ? <Icone nom="bouclier" /> : <Icone nom="clients" />}</span>
               {o.label}
               <span className="compteur-menu-modale">{o.cle === "roles" ? roles.length : utilisateurs.length}</span>
             </button>
@@ -1388,7 +1389,7 @@ function OngletUtilisateursRoles({ session }: { session: Session }) {
           {erreur && (
             <div className="bloc-hors-ligne">
               <span>
-                🌐 Cette partie se gère en ligne : vérifiez votre connexion internet.
+                Cette partie se gère en ligne : vérifiez votre connexion internet.
                 <br />
                 <span className="sous-info">{erreur}</span>
               </span>
@@ -1722,7 +1723,7 @@ function OngletParametres({ session }: { session: Session }) {
 
 /** Thèmes proposés, avec un aperçu de leurs trois couleurs (fond, accent, surface). */
 const THEMES_DISPONIBLES: { valeur: Theme; label: string; couleurs: string[] }[] = [
-  { valeur: "clair", label: "Clair", couleurs: ["#ffffff", "#2563eb", "#e2e8f0"] },
+  { valeur: "clair", label: "Clair", couleurs: ["#fffdfa", "#c2410c", "#e7e1d8"] },
   { valeur: "sombre", label: "Sombre", couleurs: ["#0f172a", "#3b82f6", "#1e293b"] },
   { valeur: "nuit", label: "Nuit", couleurs: ["#050505", "#f59e0b", "#1a1a1a"] },
   { valeur: "orange", label: "Orange", couleurs: ["#fff7ed", "#ea580c", "#fdba74"] },
@@ -1809,7 +1810,7 @@ function OngletUnites({ session }: { session: Session }) {
           />
           <button type="submit">Ajouter</button>
           <button type="button" className="bouton-courants" onClick={() => setCourantesOuvert(true)}>
-            ➕ Unités courantes
+            <Icone nom="ajouter" /> Unités courantes
           </button>
         </form>
       )}
@@ -1863,7 +1864,7 @@ function OngletUnites({ session }: { session: Session }) {
                     <td>
                       <span className="actions-ligne">
                         <button type="button" className="lien-icone" title="Modifier" onClick={() => commencerEdition(u)}>
-                          ✎
+                          <Icone nom="modifier" />
                         </button>
                         <button
                           type="button"
@@ -1871,7 +1872,7 @@ function OngletUnites({ session }: { session: Session }) {
                           title={(usages?.unites[u.id] ?? 0) > 0 ? "Utilisée par des articles" : "Supprimer"}
                           onClick={() => setConfirmationSuppressionId(u.id)}
                         >
-                          ×
+                          <Icone nom="supprimer" />
                         </button>
                       </span>
                     </td>
@@ -2014,7 +2015,7 @@ function OngletAttributs({ session }: { session: Session }) {
           <input placeholder="Nouvel attribut (ex. Couleur)" value={nom} onChange={(e) => setNom(e.target.value)} />
           <button type="submit">Ajouter</button>
           <button type="button" className="bouton-courants" onClick={() => setCourantsOuvert(true)}>
-            ➕ Attributs courants
+            <Icone nom="ajouter" /> Attributs courants
           </button>
         </form>
       )}
@@ -2115,7 +2116,7 @@ function OngletAttributs({ session }: { session: Session }) {
                     <td>
                       <span className="actions-ligne">
                         <button type="button" className="lien-icone" title="Modifier" onClick={() => commencerEdition(a)}>
-                          ✎
+                          <Icone nom="modifier" />
                         </button>
                         <button
                           type="button"
@@ -2123,7 +2124,7 @@ function OngletAttributs({ session }: { session: Session }) {
                           title="Supprimer"
                           onClick={() => setConfirmationSuppressionId(a.id)}
                         >
-                          ×
+                          <Icone nom="supprimer" />
                         </button>
                       </span>
                     </td>
@@ -2279,7 +2280,7 @@ function OngletDepots({ session }: { session: Session }) {
       {supprimes.length > 0 && peutGerer && (
         <div className="bloc-hors-ligne bloc-depots-supprimes">
           <span>
-            ⚠️ Du stock est resté dans {supprimes.length > 1 ? "des dépôts supprimés" : "un dépôt supprimé"} :
+            Du stock est resté dans {supprimes.length > 1 ? "des dépôts supprimés" : "un dépôt supprimé"} :
             {supprimes.map((d) => (
               <span key={d.id} className="ligne-depot-supprime">
                 <br />
@@ -2345,7 +2346,7 @@ function OngletDepots({ session }: { session: Session }) {
                     <td>
                       <span className="actions-ligne">
                         <button type="button" className="lien-icone" title="Modifier" onClick={() => commencerEdition(d)}>
-                          ✎
+                          <Icone nom="modifier" />
                         </button>
                         {(statsDepots[d.id]?.articles ?? 0) > 0 && depots.length > 1 && (
                           <button
@@ -2363,7 +2364,7 @@ function OngletDepots({ session }: { session: Session }) {
                           title="Supprimer"
                           onClick={() => setConfirmationSuppressionId(d.id)}
                         >
-                          ×
+                          <Icone nom="supprimer" />
                         </button>
                       </span>
                     </td>
@@ -2442,7 +2443,7 @@ function OngletParametresGeneraux({ session }: { session: Session }) {
         {SOUS_ONGLETS_PARAMETRES.map((o) => (
           <button key={o.cle} type="button" className={sousOnglet === o.cle ? "actif" : ""} onClick={() => setSousOnglet(o.cle)}>
             <span className="icone-menu-modale">
-              {o.cle === "general" ? "⚙️" : o.cle === "unites" ? "📏" : o.cle === "attributs" ? "🎨" : "🏬"}
+              {o.cle === "general" ? <Icone nom="reglages" /> : o.cle === "unites" ? <Icone nom="mesure" /> : o.cle === "attributs" ? <Icone nom="palette" /> : <Icone nom="depot" />}
             </span>
             {o.label}
           </button>
@@ -2647,7 +2648,7 @@ function OngletSynchronisation({
         <BlocActivationBoutiqueLocale session={session} onSessionMiseAJour={onSessionMiseAJour} />
         <BlocAbonnementEnAttente />
         <p className="note-aide">
-          L'envoi des données en ligne n'est pas activé pour votre boutique. C'est l'option « 🌐 En ligne » (comprise dans
+          L'envoi des données en ligne n'est pas activé pour votre boutique. C'est l'option « En ligne » (comprise dans
           la formule Pro) : demandez-la à votre administrateur, qui l'activera.
         </p>
         <div className="actions-formulaire">
@@ -2664,18 +2665,18 @@ function OngletSynchronisation({
       <BlocAbonnementEnAttente />
       <div className="tuiles-fiche">
         <div className={`tuile-fiche${etat?.enLigne ? "" : " tuile-fiche--alerte"}`}>
-          <span className="sous-info">📶 État</span>
+          <span className="sous-info">État</span>
           <strong className={etat?.enLigne ? "montant-entree" : "texte-erreur"}>
             <span className={`point ${etat?.enLigne ? "point-en-ligne" : "point-hors-ligne"}`} /> {etat?.enLigne ? "En ligne" : "Hors ligne"}
           </strong>
         </div>
         <div className={`tuile-fiche${joursDepuis !== null && joursDepuis > 7 ? " tuile-fiche--alerte" : ""}`}>
-          <span className="sous-info">🕘 Dernière synchro</span>
+          <span className="sous-info">Dernière synchro</span>
           <strong>{libelleDerniereSynchro}</strong>
           <span className="sous-info">{formaterDateSynchro(etat?.derniereSynchro ?? null)}</span>
         </div>
         <div className={`tuile-fiche${totalEnAttente > 0 ? " tuile-fiche--attention" : ""}`}>
-          <span className="sous-info">📤 Changements à envoyer</span>
+          <span className="sous-info">Changements à envoyer</span>
           <strong>{enAttente === null ? "…" : totalEnAttente}</strong>
         </div>
       </div>
@@ -2718,7 +2719,7 @@ function OngletSynchronisation({
             {enAttente !== null && enAttente.length === 0 && (
               <tr>
                 <td colSpan={2} className="liste-vide">
-                  Aucun changement en attente 👍
+                  Aucun changement en attente
                 </td>
               </tr>
             )}
@@ -2818,8 +2819,8 @@ export default function Reglages({
     setDemandeReseau(
       r.succes
         ? r.resultat.demande_en_attente
-          ? "📨 Demande envoyée : en attente de votre administrateur."
-          : "✅ Activé."
+          ? "Demande envoyée : en attente de votre administrateur."
+          : "Activé."
         : "Pas d'internet : prévenez votre administrateur.",
     );
     if (r.succes && r.resultat.reseau_autorise) setReseauAutorise(true);
@@ -2827,9 +2828,9 @@ export default function Reglages({
 
   /** null : carte normale ; sinon la raison pour laquelle elle est grisée. */
   function raisonDesactivee(cle: Section): string | null {
-    if (cle === "reseau" && reseauAutorise === false) return "🔒 Option payante (comprise dans Pro)";
+    if (cle === "reseau" && reseauAutorise === false) return "Option payante (comprise dans Pro)";
     if (cle === "sauvegarde" && sauvegardeConfiguree === false) return "Non paramétrée par votre administrateur";
-    if (cle === "appli" && !appliMobileAutorisee) return "🔒 Option payante (comprise dans Pro)";
+    if (cle === "appli" && !appliMobileAutorisee) return "Option payante (comprise dans Pro)";
     return null;
   }
 
@@ -2869,16 +2870,16 @@ export default function Reglages({
           if (raison) {
             return (
               <div key={s.cle} className="carte-document-comptable carte-document-desactivee" title={raison} aria-disabled="true">
-                <span className="icone-document-comptable">{s.icone}</span>
+                <span className="icone-document-comptable"><Icone nom={s.icone} /></span>
                 {s.label}
-                <span className="mention-carte-desactivee">🔒 {raison}</span>
+                <span className="mention-carte-desactivee">{raison}</span>
                 {s.cle === "reseau" &&
                   session.permissions.gerer_utilisateurs_reglages &&
                   (demandeReseau ? (
                     <span className="mention-carte-desactivee">{demandeReseau}</span>
                   ) : (
                     <button type="button" className="lien" onClick={demanderActivationReseau}>
-                      📨 Demander l'activation
+                      <Icone nom="envoyer" /> Demander l'activation
                     </button>
                   ))}
               </div>
@@ -2886,7 +2887,7 @@ export default function Reglages({
           }
           return (
             <button key={s.cle} type="button" className="carte-document-comptable" onClick={() => setSectionOuverte(s.cle)}>
-              <span className="icone-document-comptable">{s.icone}</span>
+              <span className="icone-document-comptable"><Icone nom={s.icone} /></span>
               {s.label}
               {s.cle === "misesajour" && miseAJour.info?.disponible && (
                 <span className="pastille-nouvelle-version">Version {miseAJour.info.derniere?.numero} disponible</span>

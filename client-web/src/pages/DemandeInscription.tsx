@@ -67,7 +67,7 @@ export default function DemandeInscription({ allerConnexion }: { allerConnexion:
         <PanneauMarque />
         <div className="panneau-formulaire">
           <div className="carte-auth">
-            <h1>Demande envoyée ✅</h1>
+            <h1>Demande envoyée</h1>
             <p className="sous-titre">
               Votre demande pour « {boutiqueNom.trim()} » a bien été reçue. Nous la vérifions et vous recevrez un email à{" "}
               <strong>{email.trim()}</strong> dès que votre boutique sera ouverte.
@@ -97,7 +97,7 @@ export default function DemandeInscription({ allerConnexion }: { allerConnexion:
 
           {erreur && <div className="message-erreur">{erreur}</div>}
 
-          <h2 className="titre-rubrique-inscription">🏪 Votre boutique</h2>
+          <h2 className="titre-rubrique-inscription">Votre boutique</h2>
           <label>
             Nom de la boutique *
             <input value={boutiqueNom} onChange={(e) => setBoutiqueNom(e.target.value)} required autoFocus />
@@ -123,7 +123,7 @@ export default function DemandeInscription({ allerConnexion }: { allerConnexion:
             </label>
           </div>
 
-          <h2 className="titre-rubrique-inscription">👤 Vous, le patron</h2>
+          <h2 className="titre-rubrique-inscription">Vous, le patron</h2>
           <div className="ligne-champs-inscription">
             <label>
               Prénom
@@ -145,7 +145,7 @@ export default function DemandeInscription({ allerConnexion }: { allerConnexion:
             </label>
           </div>
 
-          <h2 className="titre-rubrique-inscription">🔑 Votre compte</h2>
+          <h2 className="titre-rubrique-inscription">Votre compte</h2>
           <label>
             Nom d'utilisateur *
             <input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" required />
@@ -177,7 +177,7 @@ export default function DemandeInscription({ allerConnexion }: { allerConnexion:
             Afficher les mots de passe
           </label>
 
-          <h2 className="titre-rubrique-inscription">💳 Formule</h2>
+          <h2 className="titre-rubrique-inscription">Formule</h2>
           <div className="choix-formule-inscription">
             <label className={`option-formule-inscription${formule === "essentiel" ? " option-formule-inscription--choisie" : ""}`}>
               <input type="radio" name="formule" checked={formule === "essentiel"} onChange={() => setFormule("essentiel")} />

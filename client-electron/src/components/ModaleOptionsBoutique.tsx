@@ -55,15 +55,15 @@ type EtatOptions = NonNullable<AbonnementDetailAdmin["options"]>;
 function libelleOption(o: EtatOptions[string]): string {
   switch (o.source) {
     case "pro":
-      return "✅ comprise dans Pro";
+      return "comprise dans Pro";
     case "suit":
-      return "✅ liée à l'abonnement";
+      return "liée à l'abonnement";
     case "payee":
-      return `✅ prise jusqu'au ${dateCourte(o.fin)}`;
+      return `prise jusqu'au ${dateCourte(o.fin)}`;
     case "exception":
-      return "✅ accordée sans paiement";
+      return "accordée sans paiement";
     default:
-      return "🔒 non prise";
+      return "non prise";
   }
 }
 
@@ -126,8 +126,8 @@ export default function ModaleOptionsBoutique({
       const texte = valeur ? "Envoi en ligne allumé" : "Boutique passée en 100 % local";
       setMessage(
         statut === "synchronise"
-          ? `✅ ${texte} (sur ce poste et sur le serveur).`
-          : `✅ ${texte} sur ce poste. Pas de connexion : le serveur sera prévenu au retour d'internet (Réglages → Synchronisation).`,
+          ? `${texte} (sur ce poste et sur le serveur).`
+          : `${texte} sur ce poste. Pas de connexion : le serveur sera prévenu au retour d'internet (Réglages → Synchronisation).`,
       );
       setEnAttente(statut !== "synchronise");
       setBoutique(await appels.boutique());
@@ -145,7 +145,7 @@ export default function ModaleOptionsBoutique({
     <div className="fond-modale" onClick={onFermer}>
       <div className="modale-selection-produits modale-abonnement-admin" onClick={(e) => e.stopPropagation()}>
         <div className="modale-entete">
-          <h3>🌐 Envoi en ligne{boutique ? ` — ${boutique.boutiqueNom}` : ""}</h3>
+          <h3>Envoi en ligne{boutique ? ` — ${boutique.boutiqueNom}` : ""}</h3>
           <button type="button" className="lien bouton-retour" onClick={onFermer}>
             ← Retour
           </button>
@@ -162,10 +162,10 @@ export default function ModaleOptionsBoutique({
                   <span className="libelle-prochaine-etape">Serveur et poste</span>
                   <p>
                     {horsLigne
-                      ? "🌐 Sans connexion au serveur : un changement s'applique sur ce poste et part au serveur au retour d'internet."
+                      ? "Sans connexion au serveur : un changement s'applique sur ce poste et part au serveur au retour d'internet."
                       : enAttente
-                        ? "⏳ Une modification faite sans internet attend d'être envoyée au serveur (Réglages → Synchronisation)."
-                        : "✅ Le serveur et ce poste sont d'accord."}
+                        ? "Une modification faite sans internet attend d'être envoyée au serveur (Réglages → Synchronisation)."
+                        : "Le serveur et ce poste sont d'accord."}
                   </p>
                 </div>
                 {horsLigne && (
@@ -175,14 +175,14 @@ export default function ModaleOptionsBoutique({
                 )}
               </div>
               <CarteOption
-                icone="🌐"
+                icone="enLigne"
                 titre="Envoi des données en ligne"
                 actif={boutique.synchroAutorisee}
                 libelleOui="Allumé"
                 libelleNon="100 % local"
                 detail={
                   !droitEnLigne && !boutique.synchroAutorisee
-                    ? "🔒 L'option En ligne n'est pas prise : prenez-la ou offrez-la dans « 💳 Abonnement → 🧩 Options » avant de l'allumer."
+                    ? "L'option En ligne n'est pas prise : prenez-la ou offrez-la dans « Abonnement → Options » avant de l'allumer."
                     : boutique.synchroAutorisee
                       ? "Les ventes, le stock et les fiches de la boutique sont envoyés au serveur : sauvegarde en ligne, appli web et mobile à jour."
                       : "Tout reste sur les appareils de la boutique ; seuls le nom et l'abonnement sont en ligne."
@@ -203,13 +203,13 @@ export default function ModaleOptionsBoutique({
               </dl>
               {!boutique.synchroAutorisee && !infos?.sauvegarde?.configuree && (
                 <p className="message-erreur">
-                  ⚠️ 100 % local et sans sauvegarde : si l'appareil tombe en panne, les données sont perdues. Paramétrez la
-                  sauvegarde (carte 💾 Sauvegarde).
+                  100 % local et sans sauvegarde : si l'appareil tombe en panne, les données sont perdues. Paramétrez la
+                  sauvegarde (carte Sauvegarde).
                 </p>
               )}
               {options && (
                 <section className="carte-profil">
-                  <h4>🧩 Options de la boutique</h4>
+                  <h4>Options de la boutique</h4>
                   <ul className="liste-options-abonnement">
                     {(["en_ligne", "reseau", "mobile"] as const)
                       .filter((cle) => options[cle])
@@ -220,7 +220,7 @@ export default function ModaleOptionsBoutique({
                         </li>
                       ))}
                   </ul>
-                  <p className="note-aide">Prendre, offrir ou retirer une option : « 💳 Abonnement → 🧩 Options ».</p>
+                  <p className="note-aide">Prendre, offrir ou retirer une option : « Abonnement → Options ».</p>
                 </section>
               )}
             </>

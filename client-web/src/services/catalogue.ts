@@ -33,6 +33,7 @@ export async function listerVariantesCatalogue(boutiqueId: string, depotId?: str
     (p) => p.actif && !p.supprime,
   );
   const produitsParId = new Map(produits.map((p) => [p.id, p]));
+  const nomsCategories = new Map((await db.getAll("categories")).map((c) => [c.id, c.nom]));
   // Articles de gros (cartons) par article de détail : un détail jamais stocké
   // ici reste visible si son carton y est en stock (la caisse proposera de le détailler).
   const grosParDetail = new Map<string, string[]>();
@@ -71,7 +72,7 @@ export async function listerVariantesCatalogue(boutiqueId: string, depotId?: str
         prixVente: destockage ? destockage.prixDestockage : variante.prix_vente,
         prixAchat: variante.prix_achat,
         seuilAlerte: variante.seuil_alerte,
-        categorieNom: null,
+        categorieNom: (produit.categorie_id && nomsCategories.get(produit.categorie_id)) || null,
         vignette: variante.vignette || produitsParId.get(variante.produit_id)?.vignette || "",
         quantiteDisponible,
         prixNormal: destockage ? variante.prix_vente : null,

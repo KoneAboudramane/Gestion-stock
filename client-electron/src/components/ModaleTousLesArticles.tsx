@@ -55,7 +55,7 @@ export default function ModaleTousLesArticles({
     <div className="fond-modale" onClick={onFermer}>
       <div className="modale-selection-produits modale-tous-articles" onClick={(e) => e.stopPropagation()}>
         <div className="modale-entete entete-fixe">
-          <h3>☰ Tous les articles</h3>
+          <h3>Tous les articles</h3>
           <div className="actions-formulaire">
             <button
               type="button"
@@ -130,7 +130,7 @@ export default function ModaleTousLesArticles({
                       {stockDepot && <td>{formaterMontant(stockDepot.get(a.id) ?? 0)}</td>}
                       <td className="nowrap">{formaterMontant(a.prixAchat)}</td>
                       <td className="nowrap">{formaterMontant(a.prixVente)}</td>
-                      {avecRecette && <td>{avecRecette.has(a.id) ? "🧪 Oui" : <span className="sous-info">—</span>}</td>}
+                      {avecRecette && <td>{avecRecette.has(a.id) ? "Oui" : <span className="sous-info">—</span>}</td>}
                     </tr>
                   );
                 })}

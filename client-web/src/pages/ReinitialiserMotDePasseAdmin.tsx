@@ -6,6 +6,7 @@ import FicheAcces from "../components/FicheAcces";
 import { imprimer } from "../lib/impression";
 import { soliditeMotDePasse } from "../lib/motDePasse";
 import BarreRubriques from "../components/BarreRubriques";
+import Icone from "../components/Icone";
 
 /** Accès aux données (seule partie qui diffère avec client-electron/src/pages/ReinitialiserMotDePasseAdmin.tsx). */
 const appels = {
@@ -27,10 +28,10 @@ type Tri = "connexion" | "nom" | "boutique";
 
 const FILTRES: { cle: Filtre; libelle: string }[] = [
   { cle: "tous", libelle: "Tous" },
-  { cle: "patrons", libelle: "👑 Patrons" },
-  { cle: "provisoires", libelle: "⏳ Provisoires" },
-  { cle: "aRefaire", libelle: "🔁 À refaire en ligne" },
-  { cle: "desactives", libelle: "⛔ Désactivés" },
+  { cle: "patrons", libelle: "Patrons" },
+  { cle: "provisoires", libelle: "Provisoires" },
+  { cle: "aRefaire", libelle: "À refaire en ligne" },
+  { cle: "desactives", libelle: "Désactivés" },
 ];
 
 function dateCourte(iso: string | null | undefined): string {
@@ -178,7 +179,7 @@ export default function ReinitialiserMotDePasseAdmin({
         <>
           <div className="carte-etat-serveur carte-etat-serveur--marche">
             <div className="entete-vue-ensemble">
-              <span className="icone-vue-ensemble">✅</span>
+              <span className="icone-vue-ensemble"><Icone nom="marche" /></span>
               <div>
                 <strong className="etat-serveur-titre">Mot de passe réinitialisé</strong>
                 <span className="sous-info ligne-detail-article">
@@ -227,7 +228,7 @@ export default function ReinitialiserMotDePasseAdmin({
       case "motDePasse":
         return (
           <>
-            <h4 className="titre-rubrique-reseau">🔑 Nouveau mot de passe</h4>
+            <h4 className="titre-rubrique-reseau">Nouveau mot de passe</h4>
             {!cible ? (
               <div className="prochaine-etape prochaine-etape--neutre">
                 <div>
@@ -235,13 +236,13 @@ export default function ReinitialiserMotDePasseAdmin({
                   <p>Choisissez d'abord le compte dans la liste.</p>
                 </div>
                 <button type="button" className="bouton-primaire" onClick={() => aller("compte")}>
-                  👤 Choisir le compte
+                  <Icone nom="personne" /> Choisir le compte
                 </button>
               </div>
             ) : (
               <>
                 <div className="carte-compte-choisi">
-                  <span className="icone-option-admin">👤</span>
+                  <span className="icone-option-admin"><Icone nom="personne" /></span>
                   <div className="textes-option-admin">
                     <strong>{cible.username}</strong>
                     <span className="sous-info">
@@ -278,7 +279,7 @@ export default function ReinitialiserMotDePasseAdmin({
                 </div>
                 <div className="actions-formulaire">
                   <button type="button" className="bouton-primaire" disabled={enCours || !cible.actif} onClick={reinitialiser}>
-                    {enCours ? "Enregistrement…" : "🔑 Réinitialiser"}
+                    {enCours ? "Enregistrement…" : <><Icone nom="cle" /> Réinitialiser</>}
                   </button>
                 </div>
               </>
@@ -288,7 +289,7 @@ export default function ReinitialiserMotDePasseAdmin({
       case "aRefaire":
         return (
           <>
-            <h4 className="titre-rubrique-reseau">🔁 À refaire en ligne</h4>
+            <h4 className="titre-rubrique-reseau">À refaire en ligne</h4>
             <p className="note-aide">
               Comptes réinitialisés sans internet sur cet appareil : le serveur garde leur ancien mot de passe. Refaites-les
               une fois connecté.
@@ -322,7 +323,7 @@ export default function ReinitialiserMotDePasseAdmin({
       default:
         return (
           <>
-            <h4 className="titre-rubrique-reseau">👤 Choisir le compte</h4>
+            <h4 className="titre-rubrique-reseau">Choisir le compte</h4>
             {source === "poste" && (
               <div className="prochaine-etape prochaine-etape--neutre">
                 <div>
@@ -353,7 +354,7 @@ export default function ReinitialiserMotDePasseAdmin({
               <input
                 type="search"
                 className="champ-recherche-comptes"
-                placeholder="🔍 Rechercher : identifiant, nom, boutique, rôle, téléphone…"
+                placeholder="Rechercher : identifiant, nom, boutique, rôle, téléphone…"
                 value={recherche}
                 onChange={(e) => setRecherche(e.target.value)}
                 autoFocus
@@ -430,16 +431,16 @@ export default function ReinitialiserMotDePasseAdmin({
   }
 
   const rubriques: { cle: Rubrique; label: string; compteur?: string }[] = [
-    { cle: "compte", label: "👤 Choisir le compte" },
-    { cle: "motDePasse", label: "🔑 Nouveau mot de passe" },
-    { cle: "aRefaire", label: "🔁 À refaire en ligne", compteur: aRefaire.length ? String(aRefaire.length) : undefined },
+    { cle: "compte", label: "Choisir le compte" },
+    { cle: "motDePasse", label: "Nouveau mot de passe" },
+    { cle: "aRefaire", label: "À refaire en ligne", compteur: aRefaire.length ? String(aRefaire.length) : undefined },
   ];
 
   return (
     <div className="fond-modale" onClick={onFermer}>
       <div className="modale-selection-produits modale-abonnement-admin" onClick={(e) => e.stopPropagation()}>
         <div className="modale-entete">
-          <h3>🔑 Réinitialiser mot de passe</h3>
+          <h3>Réinitialiser mot de passe</h3>
           <button type="button" className="lien bouton-retour" onClick={onFermer}>
             ← Retour
           </button>
@@ -450,7 +451,7 @@ export default function ReinitialiserMotDePasseAdmin({
               etiquette="Comptes"
               etat={comptes === null ? "…" : `${comptes.length} compte(s)`}
               details={[
-                source === "serveur" ? "🌐 lus sur le serveur" : "📴 connus de cet appareil",
+                source === "serveur" ? "lus sur le serveur" : "connus de cet appareil",
                 cible ? `Choisi : ${cible.username}` : null,
               ]}
               ton={source === "poste" || aRefaire.length ? "alerte" : "ok"}

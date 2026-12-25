@@ -11,6 +11,7 @@ import { signalerLaissezPasser } from "../services/laissezPasser";
 import GererAbonnement from "./GererAbonnement";
 import Inscription from "./Inscription";
 import ReinitialiserMotDePasseAdmin from "./ReinitialiserMotDePasseAdmin";
+import Icone from "../components/Icone";
 
 type Modale =
   | "inscription"
@@ -196,7 +197,7 @@ export default function AccesCreationBoutique({ allerConnexion }: { allerConnexi
         <div className="panneau-formulaire">
           <form onSubmit={verifierCode} className="carte-auth carte-auth-admin">
             <div className="entete-auth-admin">
-              <span className="icone-auth-admin">🔐</span>
+              <span className="icone-auth-admin"><Icone nom="verrou" /></span>
               <div>
                 <h1>Double vérification</h1>
                 <p className="sous-titre">Compte {username.trim()} : mot de passe accepté.</p>
@@ -218,7 +219,7 @@ export default function AccesCreationBoutique({ allerConnexion }: { allerConnexi
               <span className="sous-info">Le code change toutes les 30 secondes. Il est demandé une fois par ouverture de l'appli.</span>
             </label>
             <button type="submit" className="bouton-primaire" disabled={enCours || code.length !== 6}>
-              {enCours ? "Vérification…" : "🔓 Valider le code"}
+              {enCours ? "Vérification…" : <><Icone nom="deverrouiller" /> Valider le code</>}
             </button>
             <button type="button" className="lien" onClick={annulerCode}>
               ← Revenir au mot de passe
@@ -234,7 +235,7 @@ export default function AccesCreationBoutique({ allerConnexion }: { allerConnexi
       <div className="panneau-formulaire">
         <form onSubmit={verifier} className="carte-auth carte-auth-admin">
           <div className="entete-auth-admin">
-            <span className="icone-auth-admin">🛡️</span>
+            <span className="icone-auth-admin"><Icone nom="bouclier" /></span>
             <div>
               <h1>Espace Admin</h1>
               <p className="sous-titre">Réservé à l'administrateur de la plateforme.</p>
@@ -243,11 +244,11 @@ export default function AccesCreationBoutique({ allerConnexion }: { allerConnexi
 
           {etatConnexion &&
             (etatConnexion.serveurJoint ? (
-              <div className="etat-connexion-admin etat-connexion-admin--ok">🛰️ Serveur joint : vérification en ligne.</div>
+              <div className="etat-connexion-admin etat-connexion-admin--ok">Serveur joint : vérification en ligne.</div>
             ) : (
               <div className="etat-connexion-admin etat-connexion-admin--horsligne">
                 <span>
-                  📴 <strong>Sans internet</strong> : seuls les comptes déjà vérifiés en ligne sur cet ordinateur peuvent entrer.
+                  <strong>Sans internet</strong> : seuls les comptes déjà vérifiés en ligne sur cet ordinateur peuvent entrer.
                 </span>
                 {etatConnexion.adminsDuPoste.length > 0 ? (
                   <span className="sous-info">
@@ -256,14 +257,14 @@ export default function AccesCreationBoutique({ allerConnexion }: { allerConnexi
                   </span>
                 ) : (
                   <span className="sous-info">
-                    Aucun pour l'instant : une première connexion avec internet est nécessaire, ou un 🎫 laissez-passer.
+                    Aucun pour l'instant : une première connexion avec internet est nécessaire, ou un laissez-passer.
                   </span>
                 )}
               </div>
             ))}
 
           {attente > 0 && (
-            <div className="message-erreur">⏳ Trop d'essais : réessayez dans {minutesSecondes(attente)}.</div>
+            <div className="message-erreur">Trop d'essais : réessayez dans {minutesSecondes(attente)}.</div>
           )}
           {erreur && attente === 0 && <div className="message-erreur">{erreur}</div>}
 
@@ -296,14 +297,14 @@ export default function AccesCreationBoutique({ allerConnexion }: { allerConnexi
                 aria-label={afficherMotDePasse ? "Masquer le mot de passe" : "Afficher le mot de passe"}
                 tabIndex={-1}
               >
-                {afficherMotDePasse ? "🙈" : "👁"}
+                {afficherMotDePasse ? <Icone nom="oeilBarre" /> : <Icone nom="oeil" />}
               </button>
             </div>
             {majuscules && <span className="alerte-majuscules">⇪ Majuscules activées</span>}
           </label>
           <label className="case-laissez-passer">
             <span>
-              <input type="checkbox" checked={avecLaissezPasser} onChange={(e) => setAvecLaissezPasser(e.target.checked)} /> 🎫
+              <input type="checkbox" checked={avecLaissezPasser} onChange={(e) => setAvecLaissezPasser(e.target.checked)} />{" "}
               J'ai un laissez-passer (appareil sans internet)
             </span>
           </label>
@@ -318,22 +319,22 @@ export default function AccesCreationBoutique({ allerConnexion }: { allerConnexi
                 onChange={(e) => setLaissezPasser(e.target.value)}
               />
               <span className="sous-info">
-                Généré avant de partir sur le site d'administration (🎫 Laissez-passer). Il faut aussi votre identifiant et
+                Généré avant de partir sur le site d'administration (Laissez-passer). Il faut aussi votre identifiant et
                 votre mot de passe.
               </span>
             </label>
           )}
           <button type="submit" className="bouton-primaire" disabled={enCours || attente > 0}>
-            {enCours ? "Vérification…" : attente > 0 ? `Patientez ${minutesSecondes(attente)}` : "🔓 Entrer"}
+            {enCours ? "Vérification…" : attente > 0 ? `Patientez ${minutesSecondes(attente)}` : <><Icone nom="deverrouiller" /> Entrer</>}
           </button>
 
           <details className="details-abonnement">
             <summary>Ce que permet l'Espace Admin</summary>
             <ul className="verifications-reseau">
-              <li className="verif-info">💳 Abonnement : renouveler, paiements déclarés, code d'activation</li>
-              <li className="verif-info">📶 Réseau de la boutique : activer, traiter les demandes</li>
-              <li className="verif-info">🔑 Mots de passe de tous les comptes</li>
-              <li className="verif-info">🚀 Créer une boutique sur cet appareil</li>
+              <li className="verif-info">Abonnement : renouveler, paiements déclarés, code d'activation</li>
+              <li className="verif-info">Réseau de la boutique : activer, traiter les demandes</li>
+              <li className="verif-info">Mots de passe de tous les comptes</li>
+              <li className="verif-info">Créer une boutique sur cet appareil</li>
             </ul>
           </details>
           <button type="button" className="lien" onClick={allerConnexion}>

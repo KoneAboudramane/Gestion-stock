@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 
 import type { Session } from "../api";
+import Icone, { type NomIcone } from "../components/Icone";
 
 const FORMATEUR_DATE_LONGUE = new Intl.DateTimeFormat("fr-FR", {
   weekday: "long",
@@ -59,7 +60,7 @@ export default function Accueil({
   onNaviguer,
 }: {
   session: Session;
-  raccourcis: readonly { cle: string; label: string; icone: string }[];
+  raccourcis: readonly { cle: string; label: string; icone: NomIcone }[];
   onNaviguer: (zone: string) => void;
 }) {
   return (
@@ -91,7 +92,7 @@ export default function Accueil({
         </div>
         {raccourcis.some((z) => z.cle === "caisse") && (
           <button type="button" className="bouton-valider bouton-nouvelle-vente-accueil" onClick={() => onNaviguer("caisse")}>
-            🧾 Nouvelle vente
+            <Icone nom="caisse" /> Nouvelle vente
           </button>
         )}
       </div>
@@ -105,7 +106,9 @@ export default function Accueil({
             style={{ animationDelay: `${i * 40}ms` }}
             onClick={() => onNaviguer(z.cle)}
           >
-            <span className="icone-document-comptable">{z.icone}</span>
+            <span className="icone-document-comptable">
+              <Icone nom={z.icone} />
+            </span>
             <span className="tuile-accueil-textes">
               <span className="tuile-accueil-titre">{z.label}</span>
               {DETAILS_TUILES[z.cle] && (

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { api } from "../api/client";
 import type { EtatSauvegarde, Session } from "../api/client";
 import { ModaleSauvegarde } from "./ModaleSauvegardeAdmin";
+import Icone from "./Icone";
 
 // Côté patron (docs/plan_reseau_local.md, lot 7) : il VOIT que la sauvegarde
 // fonctionne (Réglages → Sauvegarde) et est alerté si elle ne marche plus, mais
@@ -41,14 +42,16 @@ export function BandeauSauvegarde({ session, onVoir }: { session: Session; onVoi
   let texte: string | null = null;
   if (etat.configuree && etat.alerte !== "aucune") {
     const jours = depuisJours(etat.derniereSauvegarde);
-    texte = `⚠️ Sauvegarde : ${jours === null ? "aucune réussie" : `dernière réussie il y a ${jours} jour${jours > 1 ? "s" : ""}`}${etat.derniereErreur ? ` (${etat.derniereErreur})` : ""}. Prévenez votre administrateur.`;
+    texte = `Sauvegarde : ${jours === null ? "aucune réussie" : `dernière réussie il y a ${jours} jour${jours > 1 ? "s" : ""}`}${etat.derniereErreur ? ` (${etat.derniereErreur})` : ""}. Prévenez votre administrateur.`;
   } else if (!etat.configuree && !session.synchroAutorisee) {
-    texte = "⚠️ Aucune sauvegarde : en 100 % local, vos données n'existent que sur les ordinateurs de la boutique. Demandez à votre administrateur de paramétrer la sauvegarde.";
+    texte = "Aucune sauvegarde : en 100 % local, vos données n'existent que sur les ordinateurs de la boutique. Demandez à votre administrateur de paramétrer la sauvegarde.";
   }
   if (!texte) return null;
   return (
     <div className="bandeau-sauvegarde" role="alert">
-      <span>{texte}</span>
+      <span>
+        <Icone nom="attention" /> {texte}
+      </span>
       <button type="button" className="lien" onClick={onVoir}>
         Voir
       </button>

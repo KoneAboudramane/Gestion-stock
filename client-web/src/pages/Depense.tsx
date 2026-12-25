@@ -21,6 +21,7 @@ import {
   type DepenseResume,
 } from "../services/tresorerie";
 import { tuileFiltre } from "../lib/tuileFiltre";
+import Icone from "../components/Icone";
 
 /**
  * Port de client-electron/src/pages/Depense.tsx : dépenses de caisse
@@ -48,8 +49,8 @@ const CERCLES_FOND = [
 ] as const;
 
 const SECTIONS = [
-  { cle: "depenses", label: "Dépenses", icone: "💸" },
-  { cle: "historique", label: "Historique", icone: "🕘" },
+  { cle: "depenses", label: "Dépenses", icone: "depenses" },
+  { cle: "historique", label: "Historique", icone: "historique" },
 ] as const;
 
 type Section = (typeof SECTIONS)[number]["cle"];
@@ -125,17 +126,17 @@ function ModaleHistoriqueDepenses({
         <div className="modale-corps">
           <div className="tuiles-fiche">
             <div className={`tuile-fiche${total > 0 ? " tuile-fiche--alerte" : ""}`}>
-              <span className="sous-info">💸 Total dépensé</span>
+              <span className="sous-info">Total dépensé</span>
               <strong className="nowrap">
                 {formaterMontant(total)} {devise}
               </strong>
             </div>
             <div {...tuileFiltre(!type, () => setType(""))}>
-              <span className="sous-info">🧾 Dépenses</span>
+              <span className="sous-info">Dépenses</span>
               <strong>{filtrees.length}</strong>
             </div>
             <div className="tuile-fiche">
-              <span className="sous-info">📊 Dépense moyenne</span>
+              <span className="sous-info">Dépense moyenne</span>
               <strong className="nowrap">
                 {formaterMontant(filtrees.length > 0 ? Math.round(total / filtrees.length) : 0)} {devise}
               </strong>
@@ -147,7 +148,7 @@ function ModaleHistoriqueDepenses({
                   )
                 : { className: "tuile-fiche" })}
             >
-              <span className="sous-info">🏷️ Type le plus coûteux</span>
+              <span className="sous-info">Type le plus coûteux</span>
               <strong>{parType[0] ? `${parType[0].libelle} (${formaterMontant(parType[0].total)})` : "—"}</strong>
             </div>
           </div>
@@ -172,10 +173,10 @@ function ModaleHistoriqueDepenses({
             <BoutonsExport titre="Historique des dépenses" colonnes={colonnesExport} lignes={lignesExport} compact />
             <div className="bascule-vue" role="group" aria-label="Affichage">
               <button type="button" className={vue === "liste" ? "actif" : ""} onClick={() => setVue("liste")}>
-                📄 Liste
+                <Icone nom="document" /> Liste
               </button>
               <button type="button" className={vue === "types" ? "actif" : ""} onClick={() => setVue("types")}>
-                🏷️ Par type
+                <Icone nom="articles" /> Par type
               </button>
             </div>
           </div>
@@ -437,7 +438,7 @@ export default function Depense({ session }: { session: Session }) {
             className="carte-document-comptable"
             onClick={() => setSectionOuverte(s.cle)}
           >
-            <span className="icone-document-comptable">{s.icone}</span>
+            <span className="icone-document-comptable"><Icone nom={s.icone} /></span>
             {s.label}
           </button>
         ))}
@@ -450,19 +451,19 @@ export default function Depense({ session }: { session: Session }) {
             <div className="modale-corps">
               <div className="tuiles-fiche">
                 <div className="tuile-fiche">
-                  <span className="sous-info">📅 Dépensé aujourd'hui</span>
+                  <span className="sous-info">Dépensé aujourd'hui</span>
                   <strong className="nowrap">
                     {formaterMontant(depenseAujourdhui)} {devise}
                   </strong>
                 </div>
                 <div className="tuile-fiche">
-                  <span className="sous-info">🧾 Dans la liste</span>
+                  <span className="sous-info">Dans la liste</span>
                   <strong className="nowrap">
                     {lignes.length} · {formaterMontant(totalListe)} {devise}
                   </strong>
                 </div>
                 <div className={`tuile-fiche${soldeApres !== null && soldeApres < 0 ? " tuile-fiche--alerte" : ""}`}>
-                  <span className="sous-info">💰 Caisse après validation</span>
+                  <span className="sous-info">Caisse après validation</span>
                   <strong className="nowrap">
                     {soldeApres !== null ? `${formaterMontant(soldeApres)} ${devise}` : "…"}
                   </strong>
@@ -550,7 +551,7 @@ export default function Depense({ session }: { session: Session }) {
                               title="Retirer de la liste"
                               onClick={() => retirerLigne(l.id)}
                             >
-                              ✕
+                              <Icone nom="fermer" />
                             </button>
                           </td>
                         </tr>

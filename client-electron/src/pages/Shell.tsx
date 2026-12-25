@@ -32,23 +32,24 @@ import IndicateurSynchro from "../components/IndicateurSynchro";
 import { BandeauSauvegarde, ModaleEtatSauvegarde } from "../components/EtatSauvegarde";
 import ModaleAbonnement from "../components/ModaleAbonnement";
 import logoNafaBoutik from "../assets/logo-nafa-boutik.svg";
+import Icone from "../components/Icone";
 
 const ZONES = [
-  { cle: "tableauDeBord", label: "Tableau de bord", icone: "📊", disponible: true },
-  { cle: "caisse", label: "Caisse / Vente", icone: "🧾", disponible: true },
-  { cle: "produits", label: "Articles", icone: "🏷️", disponible: true },
-  { cle: "stock", label: "Stock", icone: "📦", disponible: true },
-  { cle: "ventes", label: "Historique", icone: "📜", disponible: true },
-  { cle: "achats", label: "Achats & fournisseurs", icone: "🚚", disponible: true },
-  { cle: "clients", label: "Clients & crédit", icone: "👥", disponible: true },
-  { cle: "comptes", label: "Comptes", icone: "👛", disponible: true },
-  { cle: "tresorerie", label: "Trésorerie", icone: "💰", disponible: true },
-  { cle: "depense", label: "Dépenses", icone: "💸", disponible: true },
-  { cle: "rapports", label: "Rapports", icone: "📈", disponible: true },
-  { cle: "comptabilite", label: "Comptabilité", icone: "📒", disponible: true },
-  { cle: "notifications", label: "Notifications", icone: "🔔", disponible: true },
-  { cle: "messages", label: "Messages", icone: "💬", disponible: true },
-  { cle: "reglages", label: "Informations boutique", icone: "🏪", disponible: true },
+  { cle: "tableauDeBord", label: "Tableau de bord", icone: "tableauDeBord", disponible: true },
+  { cle: "caisse", label: "Caisse / Vente", icone: "caisse", disponible: true },
+  { cle: "produits", label: "Articles", icone: "articles", disponible: true },
+  { cle: "stock", label: "Stock", icone: "stock", disponible: true },
+  { cle: "ventes", label: "Historique", icone: "historique", disponible: true },
+  { cle: "achats", label: "Achats & fournisseurs", icone: "achats", disponible: true },
+  { cle: "clients", label: "Clients & crédit", icone: "clients", disponible: true },
+  { cle: "comptes", label: "Comptes", icone: "comptes", disponible: true },
+  { cle: "tresorerie", label: "Trésorerie", icone: "tresorerie", disponible: true },
+  { cle: "depense", label: "Dépenses", icone: "depenses", disponible: true },
+  { cle: "rapports", label: "Rapports", icone: "rapports", disponible: true },
+  { cle: "comptabilite", label: "Comptabilité", icone: "comptabilite", disponible: true },
+  { cle: "notifications", label: "Notifications", icone: "notifications", disponible: true },
+  { cle: "messages", label: "Messages", icone: "messages", disponible: true },
+  { cle: "reglages", label: "Informations boutique", icone: "boutique", disponible: true },
 ] as const;
 
 export type Zone = (typeof ZONES)[number]["cle"] | "accueil";
@@ -258,11 +259,13 @@ export default function Shell({
               <span className="item-nav-libelle">
                 {z.cle === "notifications" ? (
                   <span className={`cloche ${notificationsNonLues > 0 ? "cloche-agitee" : ""}`}>
-                    🔔
+                    <Icone nom="notifications" />
                     {notificationsNonLues > 0 && <span className="badge-cloche">{notificationsNonLues}</span>}
                   </span>
                 ) : (
-                  <span className="icone-nav">{z.icone}</span>
+                  <span className="icone-nav">
+                    <Icone nom={z.icone} />
+                  </span>
                 )}
                 <span className="texte-nav">{z.label}</span>
               </span>
@@ -292,11 +295,11 @@ export default function Shell({
               onClick={onVerrouiller}
               title="Verrouiller la session"
             >
-              <span className="icone-deconnexion">🔒</span>
+              <span className="icone-deconnexion"><Icone nom="verrou" /></span>
               <span className="texte-deconnexion">Verrouiller</span>
             </button>
             <button className="lien-deconnexion lien-deconnexion-entete" onClick={onDeconnexion}>
-              <span className="icone-deconnexion">🚪</span>
+              <span className="icone-deconnexion"><Icone nom="deconnexion" /></span>
               <span className="texte-deconnexion">Déconnexion</span>
             </button>
           </div>
@@ -310,7 +313,9 @@ export default function Shell({
           {abonnementOuvert && <ModaleAbonnement session={session} onFermer={() => setAbonnementOuvert(false)} />}
           {zoneAffichee === "interdite" && (
             <div className="detail-produit acces-reserve">
-              <h4>🔒 Accès réservé</h4>
+              <h4>
+                <Icone nom="verrou" /> Accès réservé
+              </h4>
               <p className="note-aide">Votre rôle ne donne pas accès à cette partie. Demandez au responsable de la boutique.</p>
             </div>
           )}

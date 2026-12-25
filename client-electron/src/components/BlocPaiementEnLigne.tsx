@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import type { ChoixPaiementEnLigne, EtatPaiementEnLigne, PaiementEnLigneResume } from "../api/client";
+import Icone from "./Icone";
 
 /**
  * « 💳 Payer en ligne » dans la fenêtre Abonnement (identique au web :
@@ -172,7 +173,7 @@ export default function BlocPaiementEnLigne({
   }
 
   const bandeauTest = etat.simulation && (
-    <p className="message-avertissement-auth">🧪 Mode test : paiement simulé, aucun argent réel.</p>
+    <p className="message-avertissement-auth">Mode test : paiement simulé, aucun argent réel.</p>
   );
 
   // --- Paiement réussi : reçu ---
@@ -182,7 +183,7 @@ export default function BlocPaiementEnLigne({
         {bandeauTest}
         <div className="recu-paiement-en-ligne">
           <span className="icone-recu-paiement" aria-hidden="true">
-            ✅
+            <Icone nom="marche" />
           </span>
           <h4>Paiement reçu, merci !</h4>
           {finAnnoncee && (
@@ -265,7 +266,7 @@ export default function BlocPaiementEnLigne({
       <section className="paiement-en-ligne">
         <p className="note-aide">Mobile Money ou carte bancaire : l'abonnement est prolongé dès que le paiement est confirmé.</p>
         <button type="button" className="bouton-primaire" onClick={() => setOuvert(true)}>
-          💳 Payer en ligne
+          <Icone nom="carte" /> Payer en ligne
         </button>
       </section>
     );
@@ -409,7 +410,7 @@ export default function BlocPaiementEnLigne({
               className={`option-moyen-paiement${moyen === "mobile_money" ? " choisie" : ""}`}
               onClick={() => setMoyen("mobile_money")}
             >
-              📱 Mobile Money
+              <Icone nom="telephone" /> Mobile Money
             </button>
             <button
               type="button"
@@ -418,7 +419,7 @@ export default function BlocPaiementEnLigne({
               className={`option-moyen-paiement${moyen === "carte" ? " choisie" : ""}`}
               onClick={() => setMoyen("carte")}
             >
-              💳 Carte bancaire
+              <Icone nom="carte" /> Carte bancaire
             </button>
           </div>
           <div className="champ-numero-payeur">
@@ -455,7 +456,7 @@ export default function BlocPaiementEnLigne({
             )}
           </div>
           <p className="note-aide note-securite-paiement">
-            🔒 Paiement sécurisé. Le montant est vérifié par notre serveur ; l'abonnement est prolongé dès la confirmation.
+            Paiement sécurisé. Le montant est vérifié par notre serveur ; l'abonnement est prolongé dès la confirmation.
           </p>
         </div>
       </div>

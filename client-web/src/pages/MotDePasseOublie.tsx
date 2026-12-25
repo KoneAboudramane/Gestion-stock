@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { api } from "../api";
 import ChampNouveauMotDePasse from "../components/ChampNouveauMotDePasse";
 import { soliditeMotDePasse } from "../lib/motDePasse";
+import Icone from "../components/Icone";
 
 type Etape = "qui" | "email" | "code" | "motDePasse" | "reussi" | "vendeur";
 
@@ -99,7 +100,7 @@ export default function MotDePasseOublie({ onFermer }: { onFermer: () => void })
     <div className="fond-modale" onClick={onFermer}>
       <div className="modale-selection-produits modale-auth-assistant" onClick={(e) => e.stopPropagation()}>
         <div className="modale-entete">
-          <h3>🔑 Mot de passe oublié</h3>
+          <h3>Mot de passe oublié</h3>
           <button type="button" className="lien bouton-retour" onClick={onFermer}>
             ← Retour
           </button>
@@ -136,12 +137,12 @@ export default function MotDePasseOublie({ onFermer }: { onFermer: () => void })
               <p className="note-aide">Qui a oublié son mot de passe ?</p>
               <div className="grille-choix-reseau">
                 <button type="button" className="carte-choix-reseau" onClick={() => setEtape("email")}>
-                  <span className="icone-choix-reseau">👑</span>
+                  <span className="icone-choix-reseau"><Icone nom="patron" /></span>
                   <strong>Je suis le patron</strong>
                   <span className="note-aide">Un code de réinitialisation est envoyé à l'e-mail de votre compte.</span>
                 </button>
                 <button type="button" className="carte-choix-reseau" onClick={() => setEtape("vendeur")}>
-                  <span className="icone-choix-reseau">🧑‍💼</span>
+                  <span className="icone-choix-reseau"><Icone nom="vendeur" /></span>
                   <strong>Je suis vendeur ou gérant</strong>
                   <span className="note-aide">C'est votre patron qui peut vous donner un nouveau mot de passe.</span>
                 </button>
@@ -197,7 +198,7 @@ export default function MotDePasseOublie({ onFermer }: { onFermer: () => void })
                   ← Précédent
                 </button>
                 <button type="submit" className="bouton-primaire" disabled={enCours || serveurJoint === false}>
-                  {enCours ? "Envoi…" : "📩 Recevoir le code"}
+                  {enCours ? "Envoi…" : <><Icone nom="envoyer" /> Recevoir le code</>}
                 </button>
               </div>
             </form>
@@ -228,7 +229,7 @@ export default function MotDePasseOublie({ onFermer }: { onFermer: () => void })
                 />
               </label>
               <span className={validite > 0 ? "sous-info" : "texte-erreur"}>
-                {validite > 0 ? `⏳ Valable encore ${minutesSecondes(validite)}` : "Ce code a expiré."}
+                {validite > 0 ? `Valable encore ${minutesSecondes(validite)}` : "Ce code a expiré."}
               </span>
               <div>
                 <button type="button" className="lien" disabled={renvoi > 0 || enCours} onClick={envoyerCode}>
@@ -268,7 +269,7 @@ export default function MotDePasseOublie({ onFermer }: { onFermer: () => void })
                   ← Précédent
                 </button>
                 <button type="submit" className="bouton-primaire" disabled={enCours}>
-                  {enCours ? "Enregistrement…" : "✅ Changer mon mot de passe"}
+                  {enCours ? "Enregistrement…" : <><Icone nom="marche" /> Changer mon mot de passe</>}
                 </button>
               </div>
             </form>
@@ -278,7 +279,7 @@ export default function MotDePasseOublie({ onFermer }: { onFermer: () => void })
             <>
               <div className="carte-etat-serveur carte-etat-serveur--marche">
                 <div className="entete-vue-ensemble">
-                  <span className="icone-vue-ensemble">✅</span>
+                  <span className="icone-vue-ensemble"><Icone nom="marche" /></span>
                   <div>
                     <strong className="etat-serveur-titre">Mot de passe changé</strong>
                     <span className="sous-info ligne-detail-article">

@@ -17,6 +17,7 @@ import { formaterMontant } from "../lib/formatage";
 import { libelleModePaiement, libelleStatutVente } from "../lib/libelles";
 import { bornesPeriode, dansPeriode, jourLocal, type PeriodeHistorique } from "../lib/periode";
 import { tuileFiltre } from "../lib/tuileFiltre";
+import Icone from "../components/Icone";
 
 /**
  * Chaque section (En attente / Historique) est un bouton-carte qui ouvre sa
@@ -65,23 +66,23 @@ function DetailCreditLie({ creditId }: { creditId: string }) {
   return (
     <div className="tuiles-fiche">
       <div className="tuile-fiche">
-        <span className="sous-info">👤 Client</span>
+        <span className="sous-info">Client</span>
         <strong>{credit.clientNom}</strong>
       </div>
       <div className="tuile-fiche">
-        <span className="sous-info">💳 Montant du crédit</span>
+        <span className="sous-info">Montant du crédit</span>
         <strong className="nowrap">
           {formaterMontant(credit.montant)} {devise}
         </strong>
       </div>
       <div className="tuile-fiche">
-        <span className="sous-info">✅ Déjà payé</span>
+        <span className="sous-info">Déjà payé</span>
         <strong className="nowrap">
           {formaterMontant(credit.montantPaye)} {devise}
         </strong>
       </div>
       <div className={`tuile-fiche${credit.solde > 0 ? " tuile-fiche--alerte" : ""}`}>
-        <span className="sous-info">💰 Reste dû</span>
+        <span className="sous-info">Reste dû</span>
         <strong className="nowrap">
           {formaterMontant(credit.solde)} {devise}
         </strong>
@@ -104,23 +105,23 @@ function DetailVenteLiee({ venteId }: { venteId: string }) {
   return (
     <div className="tuiles-fiche">
       <div className="tuile-fiche">
-        <span className="sous-info">🧾 Vente</span>
+        <span className="sous-info">Vente</span>
         <strong>
           {vente.numero} <span className={`badge-${vente.statut}`}>{libelleStatutVente(vente.statut)}</span>
         </strong>
       </div>
       <div className="tuile-fiche">
-        <span className="sous-info">📦 Articles</span>
+        <span className="sous-info">Articles</span>
         <strong>{vente.lignes.reduce((t, l) => t + l.quantite, 0)}</strong>
       </div>
       <div className="tuile-fiche">
-        <span className="sous-info">💰 Total net</span>
+        <span className="sous-info">Total net</span>
         <strong className="nowrap">
           {formaterMontant(vente.totalNet)} {devise}
         </strong>
       </div>
       <div className="tuile-fiche">
-        <span className="sous-info">💵 Paiement</span>
+        <span className="sous-info">Paiement</span>
         <strong>{vente.paiements.map((p) => libelleModePaiement(p.mode)).join(", ") || "—"}</strong>
       </div>
     </div>
@@ -202,8 +203,7 @@ function DetailMessage({
           <div className="barre-actions">
             {enAttente && (
               <label className="champ-numero-message">
-                📞
-                <input value={numero} onChange={(e) => setNumero(e.target.value)} placeholder="Numéro WhatsApp du client" />
+                <input aria-label="Numéro WhatsApp du client" value={numero} onChange={(e) => setNumero(e.target.value)} placeholder="Numéro WhatsApp du client" />
               </label>
             )}
             <span className="actions-ligne">
@@ -218,7 +218,7 @@ function DetailMessage({
                     ✓ Marquer comme traité
                   </button>
                   <button type="button" className="bouton-primaire" onClick={() => executer(envoyer)} disabled={enCours}>
-                    📲 Envoyer par WhatsApp
+                    <Icone nom="messages" /> Envoyer par WhatsApp
                   </button>
                 </>
               )}
@@ -356,11 +356,11 @@ export function ModaleMessages({
         <div className="modale-corps">
           <div className="tuiles-fiche">
             <div className={`tuile-fiche${messagesListe.some((m) => m.statut === "en_attente") ? " tuile-fiche--attention" : ""}`}>
-              <span className="sous-info">⏳ En attente</span>
+              <span className="sous-info">En attente</span>
               <strong>{messagesListe.filter((m) => m.statut === "en_attente").length}</strong>
             </div>
             <div {...tuileFiltre(filtreType === "rappel_credit", () => setFiltreType(filtreType === "rappel_credit" ? "" : "rappel_credit"))}>
-              <span className="sous-info">💳 Rappels de crédit</span>
+              <span className="sous-info">Rappels de crédit</span>
               <strong>{duStatut.filter((m) => m.type === "rappel_credit").length}</strong>
             </div>
             <div
@@ -368,7 +368,7 @@ export function ModaleMessages({
                 setFiltreType(filtreType === "ticket_whatsapp" ? "" : "ticket_whatsapp"),
               )}
             >
-              <span className="sous-info">🧾 Tickets WhatsApp</span>
+              <span className="sous-info">Tickets WhatsApp</span>
               <strong>{duStatut.filter((m) => m.type === "ticket_whatsapp").length}</strong>
             </div>
             <div
@@ -376,7 +376,7 @@ export function ModaleMessages({
                 ? { className: "tuile-fiche" }
                 : tuileFiltre(envoyesMoisSeulement, () => setEnvoyesMoisSeulement(!envoyesMoisSeulement)))}
             >
-              <span className="sous-info">📤 Envoyés ce mois</span>
+              <span className="sous-info">Envoyés ce mois</span>
               <strong>{envoyesCeMois}</strong>
             </div>
           </div>
@@ -433,7 +433,7 @@ export function ModaleMessages({
                 {messagesAffiches.map((m) => (
                   <tr key={m.id} onClick={() => setMessageSelectionneId(m.id)} title="Ouvrir le message">
                     <td className="nowrap">
-                      {m.type === "rappel_credit" ? "💳" : "🧾"} {libelleType(m.type)}
+                      {m.type === "rappel_credit" ? <Icone nom="carte" /> : <Icone nom="facture" />} {libelleType(m.type)}
                     </td>
                     <td>
                       {m.clientNom ?? "—"}
@@ -454,7 +454,7 @@ export function ModaleMessages({
                             title={numeroWhatsapp(m) ? "Envoyer par WhatsApp" : "Pas de numéro : ouvrir pour l'ajouter"}
                             onClick={() => envoyerDirect(m)}
                           >
-                            📲
+                            <Icone nom="messages" />
                           </button>
                           <button type="button" className="lien-icone" title="Marquer comme traité" onClick={() => traiter(m)}>
                             ✓
@@ -471,7 +471,7 @@ export function ModaleMessages({
                     <td colSpan={6} className="liste-vide">
                       {duStatut.length === 0
                         ? statut === "enAttente"
-                          ? "Aucun message en attente 👍"
+                          ? "Aucun message en attente"
                           : "Aucun message dans l'historique."
                         : "Aucun message pour ces filtres."}
                     </td>
@@ -511,8 +511,8 @@ export function ModaleMessages({
 // --- Page principale ---
 
 const SECTIONS = [
-  { cle: "enAttente", label: "En attente", icone: "⏳" },
-  { cle: "historique", label: "Historique", icone: "📜" },
+  { cle: "enAttente", label: "En attente", icone: "sablier" },
+  { cle: "historique", label: "Historique", icone: "historique" },
 ] as const;
 
 type SectionMessages = (typeof SECTIONS)[number]["cle"];
@@ -563,7 +563,7 @@ export default function Messages({ session, onNaviguer }: { session: Session; on
             className="carte-document-comptable"
             onClick={() => setSectionOuverte(s.cle)}
           >
-            <span className="icone-document-comptable">{s.icone}</span>
+            <span className="icone-document-comptable"><Icone nom={s.icone} /></span>
             {s.label}
           </button>
         ))}

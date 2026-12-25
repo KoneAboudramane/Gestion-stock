@@ -342,7 +342,7 @@ describe("entreeDon", () => {
     // (10 × 200 + 2 × 0) / 12 = 166,67 → 167
     expect(prixVariante(varianteId).achat).toBe(167);
     expect(origines(varianteId)).toContain("stock.EntreeDon");
-    const don = releveCompletFournisseur(fournisseurId).find((o) => o.operation === "🎁 Don reçu")!;
+    const don = releveCompletFournisseur(fournisseurId).find((o) => o.operation === "Don reçu")!;
     expect(don.detail).toContain("2 × Savon");
     expect([don.montant, don.effet]).toEqual([0, 0]);
   });

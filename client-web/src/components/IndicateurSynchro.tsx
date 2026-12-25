@@ -7,6 +7,7 @@ import { surChangementReseau } from "../services/reseau";
 import { useSynchro } from "../contexts/SynchroContext";
 import { LIBELLES_TABLES_SYNCHRO } from "../pages/Reglages";
 import ModaleReseauBoutique from "./ModaleReseauBoutique";
+import Icone, { type NomIcone } from "./Icone";
 
 /**
  * Indicateur permanent de la barre du haut : PAR OÙ passe la synchronisation
@@ -64,51 +65,51 @@ export default function IndicateurSynchro({ session }: { session: Session }) {
   const suffixeSeul = posteSeul ? " · poste seul" : "";
   /** État d'internet, en une ligne (sous l'indicateur du poste principal). */
   const ligneInternet = !session.synchroAutorisee
-    ? "🔒 100 % local — rien n'est envoyé en ligne"
+    ? "100 % local — rien n'est envoyé en ligne"
     : etat?.enLigne
-      ? `🌐 en ligne${heure ? ` — envoyé à ${heure}` : ""}`
-      : `✗ pas d'internet${total > 0 ? ` — ${total} en attente` : ""}`;
+      ? `en ligne${heure ? ` — envoyé à ${heure}` : ""}`
+      : `pas d'internet${total > 0 ? ` — ${total} en attente` : ""}`;
 
-  let icone: string;
+  let icone: NomIcone;
   let libelle: string;
   let detail: string;
   let classe: "neutre" | "ok" | "alerte" | "encours";
   if (caisse) {
     if (caisse.relie) {
-      icone = "📶";
+      icone = "reseau";
       libelle = `Réseau de la boutique (poste « ${caisse.nomPostePrincipal} »)`;
       detail = `échangé ${ilYA(caisse.derniereSynchro)}${caisse.enAttente > 0 ? ` · ${caisse.enAttente} en attente` : ""}`;
       classe = "ok";
     } else {
-      icone = "🟠";
+      icone = "reseauCoupe";
       libelle = "Poste principal injoignable";
       detail = caisse.enAttente > 0 ? `${caisse.enAttente} en attente d'envoi` : "les ventes continuent sur cette caisse";
       classe = "alerte";
     }
   } else if (principal) {
-    icone = reseau?.enPause ? "⏹" : "🖥️";
+    icone = reseau?.enPause ? "arret" : "poste";
     libelle = reseau?.enPause
       ? "Serveur du poste principal arrêté"
       : `Poste principal · ${caissesReliees} caisse${caissesReliees > 1 ? "s" : ""} reliée${caissesReliees > 1 ? "s" : ""}`;
     detail = reseau?.enPause ? "les caisses vendent seules" : ligneInternet;
     classe = reseau?.enMarche ? "ok" : "alerte";
   } else if (!session.synchroAutorisee) {
-    icone = "🔒";
+    icone = "local";
     libelle = "100 % local";
     detail = `rien n'est envoyé en ligne${suffixeSeul}`;
     classe = "neutre";
   } else if (enCours) {
-    icone = "⟳";
+    icone = "synchroniser";
     libelle = "Synchronisation…";
     detail = "envoi et réception en cours";
     classe = "encours";
   } else if (etat?.enLigne) {
-    icone = "🌐";
+    icone = "enLigne";
     libelle = "En ligne";
     detail = (heure ? `synchronisé à ${heure}` : "pas encore synchronisé") + (total > 0 ? ` · ${total} en attente` : "") + suffixeSeul;
     classe = "ok";
   } else {
-    icone = "🟠";
+    icone = "reseauCoupe";
     libelle = "Hors ligne";
     detail = (total > 0 ? `${total} en attente d'envoi` : "rien en attente") + suffixeSeul;
     classe = "alerte";
@@ -122,7 +123,9 @@ export default function IndicateurSynchro({ session }: { session: Session }) {
         title="Par où passe la synchronisation ? (cliquer pour le détail)"
         onClick={() => setOuvert(!ouvert)}
       >
-        <span className="indicateur-synchro-icone">{icone}</span>
+        <span className="indicateur-synchro-icone">
+          <Icone nom={icone} />
+        </span>
         <span className="indicateur-synchro-textes">
           <strong>{libelle}</strong>
           <span className="sous-info">{detail}</span>
@@ -133,10 +136,12 @@ export default function IndicateurSynchro({ session }: { session: Session }) {
           <h4>Synchronisation</h4>
           <div className="autorisations-reseau autorisations-reseau--panneau" title="Réglés par votre administrateur">
             <span className={session.synchroAutorisee ? "autorisation-oui" : "autorisation-non"}>
-              {session.synchroAutorisee ? "🌐 Envoi en ligne : autorisé" : "🔒 Envoi en ligne : non (100 % local)"}
+              <Icone nom={session.synchroAutorisee ? "enLigne" : "local"} />{" "}
+              {session.synchroAutorisee ? "Envoi en ligne : autorisé" : "Envoi en ligne : non (100 % local)"}
             </span>
             <span className={reseau?.reseauAutorise ? "autorisation-oui" : "autorisation-non"}>
-              {reseau?.reseauAutorise ? "📶 Réseau de la boutique : activé" : "📶 Réseau de la boutique : non activé"}
+              <Icone nom={reseau?.reseauAutorise ? "reseau" : "reseauCoupe"} />{" "}
+              {reseau?.reseauAutorise ? "Réseau de la boutique : activé" : "Réseau de la boutique : non activé"}
             </span>
             <span className="sous-info">réglés par votre administrateur</span>
           </div>
@@ -153,7 +158,8 @@ export default function IndicateurSynchro({ session }: { session: Session }) {
             <dl className="details-mouvement">
               <dt>Réseau de la boutique</dt>
               <dd>
-                {reseau?.enMarche ? "🟢 Serveur en marche" : reseau?.enPause ? "⏹ Serveur arrêté (caisses gardées)" : "🔴 Serveur arrêté"} · {caissesReliees} /{" "}
+                <Icone nom={reseau?.enMarche ? "marche" : reseau?.enPause ? "arret" : "erreur"} />{" "}
+                {reseau?.enMarche ? "Serveur en marche" : reseau?.enPause ? "Serveur arrêté (caisses gardées)" : "Serveur arrêté"} · {caissesReliees} /{" "}
                 {reseau?.appareils.length ?? 0} caisse{(reseau?.appareils.length ?? 0) > 1 ? "s" : ""} reliée
                 {caissesReliees > 1 ? "s" : ""}
               </dd>
@@ -163,7 +169,10 @@ export default function IndicateurSynchro({ session }: { session: Session }) {
             <>
               <dl className="details-mouvement">
                 <dt>Canal</dt>
-                <dd>{caisse.relie ? "📶 Réseau de la boutique" : "🟠 Poste principal injoignable"}</dd>
+                <dd>
+                  <Icone nom={caisse.relie ? "reseau" : "reseauCoupe"} />{" "}
+                  {caisse.relie ? "Réseau de la boutique" : "Poste principal injoignable"}
+                </dd>
                 <dt>Dernier échange</dt>
                 <dd>{caisse.derniereSynchro ? new Date(caisse.derniereSynchro).toLocaleString("fr-FR") : "jamais"}</dd>
                 <dt>En attente (vers le poste principal)</dt>
@@ -173,13 +182,13 @@ export default function IndicateurSynchro({ session }: { session: Session }) {
                   {!caisse.internetPrincipal
                     ? "inconnu"
                     : caisse.internetPrincipal.enAttente > 0
-                      ? `✗ ${caisse.internetPrincipal.enAttente} en attente d'envoi en ligne`
-                      : `🌐 tout est envoyé${caisse.internetPrincipal.derniereSynchro ? ` (${new Date(caisse.internetPrincipal.derniereSynchro).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })})` : ""}`}
+                      ? `${caisse.internetPrincipal.enAttente} en attente d'envoi en ligne`
+                      : `tout est envoyé${caisse.internetPrincipal.derniereSynchro ? ` (${new Date(caisse.internetPrincipal.derniereSynchro).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })})` : ""}`}
                 </dd>
               </dl>
               {caisse.erreur && <div className="message-erreur">{caisse.erreur}</div>}
               <button type="button" className="bouton-primaire" onClick={async () => setReseau(await api.reseau.synchroniser())}>
-                ⟳ Échanger maintenant
+                <Icone nom="synchroniser" /> Échanger maintenant
               </button>
             </>
           )}
@@ -196,14 +205,14 @@ export default function IndicateurSynchro({ session }: { session: Session }) {
                   setReseauOuvert(true);
                 }}
               >
-                📶 Relier cet appareil
+                <Icone nom="reseau" /> Relier cet appareil
               </button>
             </div>
           )}
           {!caisse && (
           <dl className="details-mouvement">
             <dt>Canal</dt>
-            <dd>{session.synchroAutorisee ? (etat?.enLigne ? "🌐 En ligne" : "🟠 Hors ligne (pas d'internet)") : "—"}</dd>
+            <dd>{session.synchroAutorisee ? (etat?.enLigne ? "En ligne" : "Hors ligne (pas d'internet)") : "—"}</dd>
             <dt>Dernière synchro en ligne</dt>
             <dd>{derniere ? derniere.toLocaleString("fr-FR") : "jamais"}</dd>
             <dt>En attente d'envoi</dt>

@@ -9,14 +9,14 @@ import { api } from "./api";
  */
 export type Theme = "clair" | "sombre" | "nuit" | "orange" | "vert" | "bleu" | "gris";
 
-export const THEMES: { valeur: Theme; libelle: string; icone: string }[] = [
-  { valeur: "clair", libelle: "Clair", icone: "☀️" },
-  { valeur: "sombre", libelle: "Sombre", icone: "🌙" },
-  { valeur: "nuit", libelle: "Nuit", icone: "🌌" },
-  { valeur: "orange", libelle: "Orange", icone: "🟠" },
-  { valeur: "vert", libelle: "Vert", icone: "🟢" },
-  { valeur: "bleu", libelle: "Bleu", icone: "🔵" },
-  { valeur: "gris", libelle: "Gris", icone: "⚪" },
+export const THEMES: { valeur: Theme; libelle: string }[] = [
+  { valeur: "clair", libelle: "Clair" },
+  { valeur: "sombre", libelle: "Sombre" },
+  { valeur: "nuit", libelle: "Nuit" },
+  { valeur: "orange", libelle: "Orange" },
+  { valeur: "vert", libelle: "Vert" },
+  { valeur: "bleu", libelle: "Bleu" },
+  { valeur: "gris", libelle: "Gris" },
 ];
 
 const CLE = "gs_admin_theme";

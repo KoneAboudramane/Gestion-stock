@@ -11,6 +11,7 @@ import type {
 import { formaterMontant } from "../lib/formatage";
 import { texteEssai } from "./BandeauAbonnement";
 import BlocPaiementEnLigne, { FORMULES, type AccesPaiementEnLigne } from "./BlocPaiementEnLigne";
+import Icone from "./Icone";
 
 /** Accès aux données (seule partie qui diffère entre le bureau et le web). */
 const donnees = {
@@ -373,7 +374,7 @@ export default function ModaleAbonnement({ session, onFermer }: { session: Sessi
       });
       setDeclaration(null);
       setVue(null);
-      setMessage("✅ Paiement déclaré. Votre abonnement sera prolongé dès sa vérification.");
+      setMessage("Paiement déclaré. Votre abonnement sera prolongé dès sa vérification.");
       chargerDetail();
     } catch (e) {
       setErreurDeclaration(e instanceof Error ? e.message : "Erreur inattendue.");
@@ -421,7 +422,7 @@ export default function ModaleAbonnement({ session, onFermer }: { session: Sessi
     <div className="fond-modale" onClick={onFermer}>
       <div className="modale-selection-produits" onClick={(e) => e.stopPropagation()}>
         <div className="modale-entete">
-          <h3>⭐ Abonnement{vue ? ` › ${TITRES_VUES[vue]}` : ""}</h3>
+          <h3>Abonnement{vue ? ` › ${TITRES_VUES[vue]}` : ""}</h3>
           <button type="button" className="lien bouton-retour" onClick={() => (vue ? setVue(null) : onFermer())}>
             ← Retour
           </button>
@@ -525,7 +526,7 @@ export default function ModaleAbonnement({ session, onFermer }: { session: Sessi
           {!responsable && (
             <p className="note-aide">Pour renouveler l'abonnement, prévenez le responsable de la boutique.</p>
           )}
-          {erreurDetail && <div className="bloc-hors-ligne">🌐 {erreurDetail}</div>}
+          {erreurDetail && <div className="bloc-hors-ligne">{erreurDetail}</div>}
 
           {message && <div className="message-succes">{message}</div>}
 
@@ -764,7 +765,7 @@ export default function ModaleAbonnement({ session, onFermer }: { session: Sessi
                         <span className="operateur-numero">{n.operateur}</span>
                         <strong className="valeur-numero">{n.numero}</strong>
                         <button type="button" className="bouton-secondaire" onClick={() => copier(n.numero)}>
-                          {copie === n.numero ? "✓ Copié" : "📋 Copier"}
+                          {copie === n.numero ? "✓ Copié" : <><Icone nom="copier" /> Copier</>}
                         </button>
                       </div>
                     ))

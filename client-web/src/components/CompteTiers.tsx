@@ -65,6 +65,7 @@ import { useNomsUtilisateurs } from "../hooks/useNomsUtilisateurs";
 import { formaterMontant } from "../lib/formatage";
 import { OPERATEURS_MOBILE_MONEY, libelleOperateurMobileMoney } from "../lib/libelles";
 import { bornesPeriode, dansPeriode, type PeriodeHistorique } from "../lib/periode";
+import Icone from "./Icone";
 
 export type GenreTiers = "client" | "fournisseur";
 
@@ -77,16 +78,16 @@ interface DuOuvert {
 
 const LIBELLES_OPERATION: Record<GenreTiers, Record<string, string>> = {
   client: {
-    depot: "⬇️ Dépôt",
-    utilisation: "🛒 Utilisé",
-    rendu: "↩️ Argent rendu",
+    depot: "Dépôt",
+    utilisation: "Utilisé",
+    rendu: "Argent rendu",
     annulation: "↺ Remis sur le compte",
   },
   fournisseur: {
-    avance: "⬆️ Avance versée",
-    avoir: "📦 Avoir (retour)",
-    utilisation: "🧾 Utilisé",
-    remboursement: "↩️ Remboursé",
+    avance: "Avance versée",
+    avoir: "Avoir (retour)",
+    utilisation: "Utilisé",
+    remboursement: "Remboursé",
     annulation: "↺ Remis sur le compte",
   },
 };
@@ -224,7 +225,7 @@ export function PanneauCompte({
   ];
   const lignesExportTout = lignesTout.map((o) => ({
     date: new Date(o.date).toLocaleString("fr-FR"),
-    operation: o.operation.replace(/^\S+\s/, ""),
+    operation: o.operation,
     detail: o.detail,
     mode: o.mode,
     montant: o.montant,
@@ -233,7 +234,7 @@ export function PanneauCompte({
   }));
   const lignesExport = lignes.map((m) => ({
     date: new Date(m.dateCreation).toLocaleString("fr-FR"),
-    operation: (LIBELLES_OPERATION[genre][m.type] ?? m.type).replace(/^\S+\s/, ""),
+    operation: LIBELLES_OPERATION[genre][m.type] ?? m.type,
     detail: detail(m),
     mode: libelleMode(m.mode, m.operateur),
     entree: m.montant > 0 ? m.montant : "",
@@ -260,7 +261,7 @@ export function PanneauCompte({
                 .slice(0, 10)
                 .map(
                   (o) =>
-                    `• ${new Date(o.date).toLocaleDateString("fr-FR")} — ${o.operation.replace(/^\S+\s/, "")}` +
+                    `• ${new Date(o.date).toLocaleDateString("fr-FR")} — ${o.operation}` +
                     `${o.detail ? ` ${o.detail}` : ""} : ${formaterMontant(o.montant)} ${devise}`,
                 ),
             ]
@@ -288,7 +289,7 @@ export function PanneauCompte({
             ...dernieres.map(
               (m) =>
                 `• ${new Date(m.dateCreation).toLocaleDateString("fr-FR")} — ` +
-                `${(LIBELLES_OPERATION[genre][m.type] ?? m.type).replace(/^\S+\s/, "")} ` +
+                `${LIBELLES_OPERATION[genre][m.type] ?? m.type} ` +
                 `${m.montant > 0 ? "+" : "−"}${formaterMontant(Math.abs(m.montant))} ${devise}`,
             ),
           ]
@@ -305,7 +306,7 @@ export function PanneauCompte({
         <div className="solde-compte-tiers">
           {vueTout ? (
             <>
-              <span className="sous-info">📋 {libellePosition(position)}</span>
+              <span className="sous-info">{libellePosition(position)}</span>
               <strong className={`nowrap${position < 0 ? " montant-sortie" : ""}`}>{texteMontant(position)}</strong>
               <span className="sous-info">
                 {libelleSolde} : {formaterMontant(solde)} {devise}
@@ -313,7 +314,7 @@ export function PanneauCompte({
             </>
           ) : (
             <>
-              <span className="sous-info">👛 {libelleSolde}</span>
+              <span className="sous-info">{libelleSolde}</span>
               <strong className="nowrap">
                 {formaterMontant(solde)} {devise}
               </strong>
@@ -328,17 +329,17 @@ export function PanneauCompte({
         <span className="actions-ligne">
           {peutEntree && (
             <button type="button" className="bouton-primaire" onClick={() => setFormulaire("entree")}>
-              {client ? "⬇️ Déposer" : "⬆️ Verser une avance"}
+              {client ? <><Icone nom="descendre" /> Déposer</> : <><Icone nom="monter" /> Verser une avance</>}
             </button>
           )}
           {peutSortie && (
             <button type="button" onClick={() => setFormulaire("sortie")} disabled={solde <= 0}>
-              {client ? "↩️ Rendre" : "↩️ Remboursement reçu"}
+              {client ? <><Icone nom="retour" /> Rendre</> : <><Icone nom="retour" /> Remboursement reçu</>}
             </button>
           )}
           {peutRegler && solde > 0 && detteOuverte > 0 && (
             <button type="button" onClick={() => setFormulaire("regler")}>
-              {client ? "💳 Régler un crédit avec le compte" : "💰 Régler une dette avec le compte"}
+              {client ? <><Icone nom="carte" /> Régler un crédit avec le compte</> : <><Icone nom="argent" /> Régler une dette avec le compte</>}
             </button>
           )}
         </span>
@@ -347,10 +348,10 @@ export function PanneauCompte({
       <div className="barre-actions barre-filtres-historique">
         <div className="bascule-vue" role="group" aria-label="Vue">
           <button type="button" className={!vueTout ? "actif" : ""} onClick={() => setVue("portemonnaie")}>
-            👛 Porte-monnaie
+            <Icone nom="comptes" /> Porte-monnaie
           </button>
           <button type="button" className={vueTout ? "actif" : ""} onClick={() => setVue("tout")}>
-            📋 Toutes les opérations
+            <Icone nom="commande" /> Toutes les opérations
           </button>
         </div>
         <FiltrePeriodeHistorique
@@ -373,7 +374,7 @@ export function PanneauCompte({
         )}
         {telephone && (
           <button type="button" onClick={envoyerWhatsApp} title="Envoyer la vue affichée : situation et dernières opérations">
-            📲 Relevé WhatsApp
+            <Icone nom="messages" /> Relevé WhatsApp
           </button>
         )}
         <BoutonsExport
@@ -577,11 +578,11 @@ function FormulaireOperation({
   const titre =
     sens === "entree"
       ? client
-        ? `⬇️ Dépôt sur le compte de ${tiersNom}`
-        : `⬆️ Avance versée à ${tiersNom}`
+        ? `Dépôt sur le compte de ${tiersNom}`
+        : `Avance versée à ${tiersNom}`
       : client
-        ? `↩️ Rendre de l'argent à ${tiersNom}`
-        : `↩️ ${tiersNom} nous rembourse`;
+        ? `Rendre de l'argent à ${tiersNom}`
+        : `${tiersNom} nous rembourse`;
   const aide =
     sens === "entree"
       ? client
@@ -733,7 +734,7 @@ function FormulaireReglement({
       }}
     >
       <form className="modale-confirmation" onClick={(e) => e.stopPropagation()} onSubmit={valider}>
-        <h3>{client ? `💳 Régler un crédit de ${tiersNom}` : `💰 Régler une dette envers ${tiersNom}`}</h3>
+        <h3>{client ? `Régler un crédit de ${tiersNom}` : `Régler une dette envers ${tiersNom}`}</h3>
         <p className="sous-info">
           {client
             ? "L'argent du compte du client rembourse son crédit. Rien ne passe par la caisse."

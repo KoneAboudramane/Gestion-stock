@@ -643,7 +643,7 @@ def grille_tarifs(devise=None):
     return tarifs
 
 
-LIBELLES_OPTIONS = {"en_ligne": "🌐 En ligne", "reseau": "📶 Réseau", "mobile": "📱 Mobile"}
+LIBELLES_OPTIONS = {"en_ligne": "En ligne", "reseau": "Réseau", "mobile": "Mobile"}
 
 
 def grille_tarifs_options(devise=None):

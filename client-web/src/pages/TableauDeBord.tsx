@@ -10,6 +10,7 @@ import { listerDepotsDetail, listerDestockages, listerStock, type DestockageResu
 import { journeeCaisse } from "../services/tresorerie";
 import { listerCredits, type CreditResume } from "../services/clients";
 import { formaterMontant } from "../lib/formatage";
+import Icone from "../components/Icone";
 
 /**
  * Port de client-electron/src/pages/TableauDeBord.tsx : mêmes cartes, graphique
@@ -333,10 +334,10 @@ function GraphiqueVentesJournalieres({ serie, devise }: { serie: LigneVentesParJ
       </div>
       <div className="bascule-vue bascule-graphique-ventes" role="group" aria-label="Type de graphique">
         <button type="button" className={!enBarres ? "actif" : ""} onClick={() => changerMode("courbe")}>
-          📈 Courbe
+          <Icone nom="rapports" /> Courbe
         </button>
         <button type="button" className={enBarres ? "actif" : ""} onClick={() => changerMode("barres")}>
-          📊 Diagramme
+          <Icone nom="diagramme" /> Diagramme
         </button>
       </div>
       <div className="zone-graphique-ventes">
@@ -578,7 +579,7 @@ export default function TableauDeBord({
       <h3 className="titre-groupe-stats">Aujourd'hui</h3>
       <div className="grille-tableau-bord grille-tableau-bord--jour">
         <div className="carte-stat carte-stat--bleu">
-          <span className="carte-stat-icone" aria-hidden="true">🧾</span>
+          <span className="carte-stat-icone" aria-hidden="true"><Icone nom="facture" /></span>
           <span className="carte-stat-corps">
             <span className="carte-stat-label">
               Ventes du jour
@@ -588,7 +589,7 @@ export default function TableauDeBord({
           </span>
         </div>
         <div className="carte-stat carte-stat--vert">
-          <span className="carte-stat-icone" aria-hidden="true">💵</span>
+          <span className="carte-stat-icone" aria-hidden="true"><Icone nom="tresorerie" /></span>
           <span className="carte-stat-corps">
             <span className="carte-stat-label">CA du jour</span>
             <span className="carte-stat-valeur-ligne">
@@ -605,7 +606,7 @@ export default function TableauDeBord({
         </div>
         {peutVoirBenefices && (
           <div className="carte-stat carte-stat--violet">
-            <span className="carte-stat-icone" aria-hidden="true">📈</span>
+            <span className="carte-stat-icone" aria-hidden="true"><Icone nom="rapports" /></span>
             <span className="carte-stat-corps">
               <span className="carte-stat-label">Bénéfice du jour</span>
               <span className="carte-stat-valeur">{synthese ? `${formaterMontant(beneficeAnime)} ${devise}` : ""}</span>
@@ -619,7 +620,7 @@ export default function TableauDeBord({
             onClick={() => onNaviguer("tresorerie")}
             title="Ventes et crédits payés en espèces aujourd'hui — voir la trésorerie"
           >
-            <span className="carte-stat-icone" aria-hidden="true">💰</span>
+            <span className="carte-stat-icone" aria-hidden="true"><Icone nom="argent" /></span>
             <span className="carte-stat-corps">
               <span className="carte-stat-label">Espèces encaissées</span>
               <span className="carte-stat-valeur">{especesJour === null ? "" : `${formaterMontant(especesJour)} ${devise}`}</span>
@@ -633,7 +634,7 @@ export default function TableauDeBord({
       <h3 className="titre-groupe-stats">À surveiller</h3>
       <div className="grille-tableau-bord grille-tableau-bord--surveiller">
         <div className={`carte-stat carte-stat--ambre ${ruptures.length > 0 ? "carte-stat--alerte" : ""}`}>
-          <span className="carte-stat-icone" aria-hidden="true">📦</span>
+          <span className="carte-stat-icone" aria-hidden="true"><Icone nom="stock" /></span>
           <span className="carte-stat-corps">
             <span className="carte-stat-label">Alertes de rupture</span>
             <span className={`carte-stat-valeur ${ruptures.length > 0 ? "carte-stat-alerte" : ""}`}>
@@ -642,7 +643,7 @@ export default function TableauDeBord({
           </span>
         </div>
         <div className={`carte-stat carte-stat--indigo ${soldeTotalDu > 0 ? "carte-stat--alerte" : ""}`}>
-          <span className="carte-stat-icone" aria-hidden="true">👥</span>
+          <span className="carte-stat-icone" aria-hidden="true"><Icone nom="clients" /></span>
           <span className="carte-stat-corps">
             <span className="carte-stat-label">Crédits en attente</span>
             <span className={`carte-stat-valeur ${soldeTotalDu > 0 ? "carte-stat-alerte" : ""}`}>
@@ -657,7 +658,7 @@ export default function TableauDeBord({
             onClick={() => onNaviguer("rapports:dormants")}
             title="Voir les produits dormants"
           >
-            <span className="carte-stat-icone" aria-hidden="true">😴</span>
+            <span className="carte-stat-icone" aria-hidden="true"><Icone nom="dormant" /></span>
             <span className="carte-stat-corps">
               <span className="carte-stat-label">Argent qui dort</span>
               <span className="carte-stat-valeur">
@@ -676,7 +677,7 @@ export default function TableauDeBord({
             onClick={() => onNaviguer("rapports:destockages")}
             title="Voir le bilan des déstockages"
           >
-            <span className="carte-stat-icone" aria-hidden="true">🏷️</span>
+            <span className="carte-stat-icone" aria-hidden="true"><Icone nom="articles" /></span>
             <span className="carte-stat-corps">
               <span className="carte-stat-label">Déstockages en cours</span>
               <span className="carte-stat-valeur">{destockagesEnCours.length}</span>
@@ -690,26 +691,26 @@ export default function TableauDeBord({
       </div>
 
       <div className="detail-produit">
-        <h3>⚡ Actions rapides</h3>
+        <h3>Actions rapides</h3>
         <div className="grille-documents-comptables">
           <button type="button" className="carte-document-comptable" onClick={() => onNaviguer("caisse")}>
-            <span className="icone-document-comptable">🧾</span>
+            <span className="icone-document-comptable"><Icone nom="facture" /></span>
             Nouvelle vente
           </button>
           <button type="button" className="carte-document-comptable" onClick={() => onNaviguer("produits")}>
-            <span className="icone-document-comptable">🏷️</span>
+            <span className="icone-document-comptable"><Icone nom="articles" /></span>
             Gérer les articles
           </button>
           <button type="button" className="carte-document-comptable" onClick={() => onNaviguer("stock")}>
-            <span className="icone-document-comptable">📦</span>
+            <span className="icone-document-comptable"><Icone nom="stock" /></span>
             Voir le stock
           </button>
           <button type="button" className="carte-document-comptable" onClick={() => onNaviguer("achats:nouveau")}>
-            <span className="icone-document-comptable">🚚</span>
+            <span className="icone-document-comptable"><Icone nom="achats" /></span>
             Nouvel achat
           </button>
           <button type="button" className="carte-document-comptable" onClick={() => onNaviguer("clients")}>
-            <span className="icone-document-comptable">👥</span>
+            <span className="icone-document-comptable"><Icone nom="clients" /></span>
             Clients & crédit
           </button>
         </div>
@@ -719,7 +720,7 @@ export default function TableauDeBord({
         <div className="entete-detail">
           <h3>
             <button type="button" className="lien-titre-carte" onClick={() => onNaviguer("rapports:tout")}>
-              📈 Chiffre d'affaires <span aria-hidden="true">→</span>
+              <Icone nom="rapports" /> Chiffre d'affaires <span aria-hidden="true">→</span>
             </button>
           </h3>
           <div className="barre-actions">
@@ -754,7 +755,7 @@ export default function TableauDeBord({
         <div className="detail-produit">
           <h3>
             <button type="button" className="lien-titre-carte" onClick={() => onNaviguer("stock:rupture")}>
-              📦 Alertes de rupture <span aria-hidden="true">→</span>
+              <Icone nom="stock" /> Alertes de rupture <span aria-hidden="true">→</span>
             </button>
           </h3>
           <div className="zone-tableau-scroll">
@@ -810,7 +811,7 @@ export default function TableauDeBord({
           <div className="entete-detail">
             <h3>
               <button type="button" className="lien-titre-carte" onClick={() => onNaviguer("rapports:topClients")}>
-                🏆 Meilleurs clients <span aria-hidden="true">→</span>
+                <Icone nom="trophee" /> Meilleurs clients <span aria-hidden="true">→</span>
               </button>
             </h3>
             <div className="barre-actions">
@@ -881,7 +882,7 @@ export default function TableauDeBord({
       <div className="detail-produit">
         <h3>
           <button type="button" className="lien-titre-carte" onClick={() => onNaviguer("clients:credits")}>
-            👥 Crédits en attente <span aria-hidden="true">→</span>
+            <Icone nom="clients" /> Crédits en attente <span aria-hidden="true">→</span>
           </button>
         </h3>
         <div className="zone-tableau-scroll">

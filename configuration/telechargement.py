@@ -25,7 +25,7 @@ PAGE_INDISPONIBLE = """<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nafa Boutik — appli Android</title></head>
 <body style="font-family: sans-serif; text-align: center; padding: 3em 1em; color: #1e293b">
-<h1 style="font-size: 1.4em">📱 Appli Android bientôt disponible</h1>
+<h1 style="font-size: 1.4em">Appli Android bientôt disponible</h1>
 <p>Le fichier d'installation n'est pas encore en ligne. Réessayez plus tard
 ou demandez au responsable de la boutique.</p>
 </body></html>"""

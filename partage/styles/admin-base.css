@@ -33,7 +33,7 @@
   text-align: left;
   background: none;
   border: none;
-  border-radius: 8px;
+  border-radius: 0;
   padding: 0.62rem 0.85rem;
   color: var(--gris-500);
   font-weight: 600;
@@ -80,7 +80,7 @@
   gap: 0.1rem;
   margin-bottom: 0.6rem;
   padding: 0.7rem 0.85rem;
-  border-radius: 8px;
+  border-radius: 0;
   border-left: 4px solid var(--gris-300);
   background: var(--surface);
 }

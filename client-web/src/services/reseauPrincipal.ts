@@ -247,7 +247,7 @@ async function texteNotification(): Promise<{ titre: string; texte: string }> {
     return !!derniere && maintenant - new Date(derniere).getTime() < DELAI_RELIE_MS;
   }).length;
   return {
-    titre: "🟢 Serveur de la boutique actif",
+    titre: "Serveur de la boutique actif",
     texte: `${config?.nomPoste ?? "Poste principal"} · ${reliees} caisse${reliees > 1 ? "s" : ""} reliée${reliees > 1 ? "s" : ""} — gardez l'appli ouverte et l'appareil sur chargeur`,
   };
 }

@@ -5,6 +5,7 @@ import { Chargement, Erreur, Modale } from "../composants/Commun";
 import { dateHeure, motDePasseProvisoire } from "../format";
 import type { Administrateur } from "../types";
 import { useChargement } from "../useChargement";
+import Icone from "../composants/Icone";
 
 /** Noms courts des droits pour les badges du tableau (le libellé complet est en info-bulle). */
 const COURT: Record<string, string> = {
@@ -50,7 +51,7 @@ export default function Administrateurs({ moi }: { moi: Moi }) {
           plateforme et le journal vous restent réservés.
         </p>
         <button type="button" className="bouton-principal" onClick={() => setOuvert("nouveau")}>
-          ➕ Nouvel administrateur
+          <Icone nom="ajouter" /> Nouvel administrateur
         </button>
       </div>
       <section className="carte carte-tableau">
@@ -95,7 +96,7 @@ export default function Administrateurs({ moi }: { moi: Moi }) {
                   <td>
                     {a.double_verification_exigee ? (
                       a.double_verification_active ? (
-                        <span className="badge badge-vert">🔒 Active</span>
+                        <span className="badge badge-vert">Active</span>
                       ) : (
                         <span className="badge badge-orange">Exigée, à configurer</span>
                       )
@@ -228,7 +229,7 @@ function FicheAdmin({
     <Modale titre={nouveau ? "Nouvel administrateur" : `${admin!.nom || admin!.username}${soiMeme ? " (vous)" : ""}`} surFermer={surFermer}>
       {remis ? (
         <section className="carte carte-succes">
-          <h2>✅ {nouveau ? "Administrateur créé" : "Mot de passe provisoire donné"}</h2>
+          <h2>{nouveau ? "Administrateur créé" : "Mot de passe provisoire donné"}</h2>
           <p>Transmettez-lui ces identifiants. Il choisira son propre mot de passe à sa première connexion.</p>
           <dl className="infos identifiants-remis">
             <div className="info">
@@ -342,7 +343,7 @@ function FicheAdmin({
                   )
                 }
               >
-                📱 Réinitialiser (nouveau téléphone)
+                <Icone nom="telephone" /> Réinitialiser (nouveau téléphone)
               </button>
             )}
           </section>
@@ -368,7 +369,7 @@ function FicheAdmin({
                 </button>
                 {admin!.actif && (
                   <button type="button" className="bouton-secondaire" disabled={enCours} onClick={nouveauMotDePasse}>
-                    🔑 Mot de passe provisoire
+                    <Icone nom="cle" /> Mot de passe provisoire
                   </button>
                 )}
               </>

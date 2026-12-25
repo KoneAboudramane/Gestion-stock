@@ -46,7 +46,7 @@ export default function Signalements() {
         donnees && (
           <section className="carte carte-tableau">
             {donnees.length === 0 ? (
-              <p className="vide">{traites ? "Aucun signalement traité." : "Aucun signalement à traiter. 🎉"}</p>
+              <p className="vide">{traites ? "Aucun signalement traité." : "Aucun signalement à traiter."}</p>
             ) : (
               <div className="defilement-tableau">
                 <table className="tableau">

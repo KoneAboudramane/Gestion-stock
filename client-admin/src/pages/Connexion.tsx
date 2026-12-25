@@ -2,6 +2,7 @@ import QRCode from "qrcode";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 
 import { connexion, definirJetons, type ReponseConnexion, validerCode } from "../api";
+import Icone from "../composants/Icone";
 
 interface Props {
   message?: string;
@@ -113,7 +114,7 @@ export default function Connexion({ message, surConnecte }: Props) {
                     onClick={() => setVoirMotDePasse((v) => !v)}
                     aria-label={voirMotDePasse ? "Masquer le mot de passe" : "Afficher le mot de passe"}
                   >
-                    {voirMotDePasse ? "🙈" : "👁️"}
+                    {voirMotDePasse ? <Icone nom="oeilBarre" /> : <Icone nom="oeil" />}
                   </button>
                 </span>
               </label>

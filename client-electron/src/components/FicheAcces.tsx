@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import Icone from "./Icone";
 
 /**
  * Fiche des accès d'un compte (Espace Admin → Créer une boutique, Réinitialiser
@@ -65,14 +66,14 @@ export default function FicheAcces({
               <span className="libelle-acces">Identifiant</span>
               <code className="valeur-acces">{identifiant}</code>
               <button type="button" className="lien bouton-copier-acces" onClick={() => copier("identifiant")}>
-                {copie === "identifiant" ? "✓" : "📋"}
+                {copie === "identifiant" ? "✓" : <Icone nom="copier" />}
               </button>
             </div>
             <div className="ligne-acces">
               <span className="libelle-acces">Mot de passe{provisoire ? " provisoire" : ""}</span>
               <code className="valeur-acces">{motDePasse}</code>
               <button type="button" className="lien bouton-copier-acces" onClick={() => copier("motDePasse")}>
-                {copie === "motDePasse" ? "✓" : "📋"}
+                {copie === "motDePasse" ? "✓" : <Icone nom="copier" />}
               </button>
             </div>
           </div>
@@ -85,13 +86,13 @@ export default function FicheAcces({
       </div>
       <div className="actions-fiche-acces">
         <button type="button" className="bouton-primaire" onClick={() => copier("tout")}>
-          {copie === "tout" ? "✓ Copié" : "📋 Tout copier"}
+          {copie === "tout" ? "✓ Copié" : <><Icone nom="copier" /> Tout copier</>}
         </button>
         <button type="button" onClick={() => onWhatsapp(texteAPartager, telephone ?? "")}>
-          💬 WhatsApp{telephone ? ` (${telephone})` : ""}
+          <Icone nom="messages" /> WhatsApp{telephone ? ` (${telephone})` : ""}
         </button>
         <button type="button" onClick={onImprimer}>
-          🖨️ Imprimer
+          <Icone nom="imprimer" /> Imprimer
         </button>
         {actionPrincipale}
       </div>

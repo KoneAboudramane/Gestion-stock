@@ -43,6 +43,7 @@ import { listerVentesLocales, type VenteResumeLocale as VenteResume } from "../s
 import { DetailVente } from "./Ventes";
 import { ModaleCommandesClients } from "./CommandesClients";
 import { tuileFiltre } from "../lib/tuileFiltre";
+import Icone from "../components/Icone";
 
 /**
  * Port de client-electron/src/pages/Clients.tsx : gestion des clients et du
@@ -264,7 +265,7 @@ function DetailCredit({ creditId, session, onRetour }: { creditId: string; sessi
         </div>
         <div className="cartes-fiche">
           <section className="carte-fiche">
-            <h4>👤 Client</h4>
+            <h4>Client</h4>
             {erreurInfos && <div className="message-erreur">{erreurInfos}</div>}
             {infoClient && modifierInfos ? (
               <>
@@ -287,8 +288,8 @@ function DetailCredit({ creditId, session, onRetour }: { creditId: string; sessi
             ) : (
               <>
                 <strong>{infoClient?.nom ?? credit.clientNom}</strong>
-                <span>📞 {infoClient?.telephone || "Téléphone non renseigné"}</span>
-                <span>📍 {infoClient?.adresse || "Adresse non renseignée"}</span>
+                <span>{infoClient?.telephone || "Téléphone non renseigné"}</span>
+                <span>{infoClient?.adresse || "Adresse non renseignée"}</span>
                 {peutGerer && infoClient && (
                   <span className="actions-ligne">
                     <button type="button" onClick={() => setModifierInfos(true)}>
@@ -301,7 +302,7 @@ function DetailCredit({ creditId, session, onRetour }: { creditId: string; sessi
           </section>
           {peutGerer && solde > 0 ? (
             <form className="carte-fiche carte-fiche--action" onSubmit={rembourser}>
-              <h4>💸 Nouveau règlement</h4>
+              <h4>Nouveau règlement</h4>
               <div className="ligne-champs-fiche">
                 <ChampMontant placeholder="Montant" value={montant} onChange={setMontant} />
                 <button type="button" onClick={() => setMontant(String(solde))}>
@@ -315,7 +316,7 @@ function DetailCredit({ creditId, session, onRetour }: { creditId: string; sessi
                       {m.label}
                     </option>
                   ))}
-                  {soldeCompte > 0 && <option value="compte_client">👛 Compte (disponible {formaterMontant(soldeCompte)})</option>}
+                  {soldeCompte > 0 && <option value="compte_client">Compte (disponible {formaterMontant(soldeCompte)})</option>}
                 </select>
                 {!session.depotId && (
                   <select value={depotId} onChange={(e) => setDepotId(e.target.value)}>
@@ -335,7 +336,7 @@ function DetailCredit({ creditId, session, onRetour }: { creditId: string; sessi
             </form>
           ) : (
             <section className="carte-fiche">
-              <h4>{credit.statut === "solde" ? "✅ Crédit soldé" : "💸 Règlement"}</h4>
+              <h4>{credit.statut === "solde" ? "Crédit soldé" : "Règlement"}</h4>
               <span className="sous-info">
                 {credit.statut === "solde"
                   ? "Le client a tout réglé."
@@ -347,7 +348,7 @@ function DetailCredit({ creditId, session, onRetour }: { creditId: string; sessi
         <div className="cartes-liens-fiche">
           <button type="button" className="carte-lien-fiche" onClick={() => setPlanification(true)} disabled={!(echeances.length > 0 || (peutGerer && credit.statut === "en_cours"))}>
             <span className="carte-lien-fiche-icone" aria-hidden="true">
-              📅
+              <Icone nom="calendrier" />
             </span>
             <span className="carte-lien-fiche-corps">
               <strong>Échéancier</strong>
@@ -359,7 +360,7 @@ function DetailCredit({ creditId, session, onRetour }: { creditId: string; sessi
           </button>
           <button type="button" className="carte-lien-fiche" onClick={() => setReglementsOuverts(true)} disabled={false}>
             <span className="carte-lien-fiche-icone" aria-hidden="true">
-              🧾
+              <Icone nom="facture" />
             </span>
             <span className="carte-lien-fiche-corps">
               <strong>Règlements</strong>
@@ -548,7 +549,7 @@ function DetailClient({ client, session, onRetour }: { client: ClientResume; ses
             className={pageClient === "achats" ? "actif" : ""}
             onClick={() => setPageClient("achats")}
           >
-            <span className="icone-menu-modale">🛒</span>
+            <span className="icone-menu-modale"><Icone nom="caisse" /></span>
             Historique des achats
             <span className="compteur-menu-modale">{ventes.length}</span>
           </button>
@@ -557,7 +558,7 @@ function DetailClient({ client, session, onRetour }: { client: ClientResume; ses
             className={pageClient === "credits" ? "actif" : ""}
             onClick={() => setPageClient("credits")}
           >
-            <span className="icone-menu-modale">💳</span>
+            <span className="icone-menu-modale"><Icone nom="carte" /></span>
             Crédits
             <span className="compteur-menu-modale">{credits.length}</span>
           </button>
@@ -566,30 +567,30 @@ function DetailClient({ client, session, onRetour }: { client: ClientResume; ses
             className={pageClient === "compte" ? "actif" : ""}
             onClick={() => setPageClient("compte")}
           >
-            <span className="icone-menu-modale">📄</span>
+            <span className="icone-menu-modale"><Icone nom="document" /></span>
             Compte
           </button>
         </nav>
       <div className="modale-corps">
       <div className="tuiles-fiche">
         <div className="tuile-fiche">
-          <span className="sous-info">🛒 Total acheté</span>
+          <span className="sous-info">Total acheté</span>
           <strong className="nowrap">
             {formaterMontant(infos.totalAchats)} {devise}
           </strong>
         </div>
         <div className="tuile-fiche">
-          <span className="sous-info">🧾 Achats</span>
+          <span className="sous-info">Achats</span>
           <strong>{infos.nombreAchats}</strong>
         </div>
         <div className="tuile-fiche">
-          <span className="sous-info">🧺 Panier moyen</span>
+          <span className="sous-info">Panier moyen</span>
           <strong className="nowrap">
             {formaterMontant(panierMoyen)} {devise}
           </strong>
         </div>
         <div className={`tuile-fiche${soldeDu > 0 ? " tuile-fiche--alerte" : ""}`}>
-          <span className="sous-info">💳 Solde dû</span>
+          <span className="sous-info">Solde dû</span>
           <strong className="nowrap">
             {formaterMontant(soldeDu)} {devise}
           </strong>
@@ -669,12 +670,12 @@ function DetailClient({ client, session, onRetour }: { client: ClientResume; ses
           <span className="actions-ligne">
             {infos.telephone && (
               <button type="button" onClick={ecrire}>
-                📲 WhatsApp
+                <Icone nom="messages" /> WhatsApp
               </button>
             )}
             {peutGerer && (
               <button type="button" onClick={() => setModifierInfos(true)}>
-                ✎ Modifier
+                <Icone nom="modifier" /> Modifier
               </button>
             )}
           </span>
@@ -820,9 +821,9 @@ const CERCLES_FOND = [
 ] as const;
 
 const SECTIONS = [
-  { cle: "clients", label: "Clients", icone: "👤" },
-  { cle: "credits", label: "Crédits", icone: "💳" },
-  { cle: "commandes", label: "Commandes clients", icone: "📋" },
+  { cle: "clients", label: "Clients", icone: "personne" },
+  { cle: "credits", label: "Crédits", icone: "carte" },
+  { cle: "commandes", label: "Commandes clients", icone: "commande" },
 ] as const;
 
 type Section = (typeof SECTIONS)[number]["cle"];
@@ -1001,7 +1002,7 @@ function FormulaireClientsGroupe({
                 </td>
                 <td className="colonne-numero-groupe">
                   <button type="button" className="bouton-retirer-ligne-groupe" title="Retirer de la liste" onClick={() => retirerLigne(l.id)}>
-                    ✕
+                    <Icone nom="fermer" />
                   </button>
                 </td>
               </tr>
@@ -1141,23 +1142,23 @@ function OngletClients({ session }: { session: Session }) {
       )}
       <div className="tuiles-fiche">
         <div {...tuileFiltre(filtre === "tous", () => setFiltre("tous"))}>
-          <span className="sous-info">👥 Clients</span>
+          <span className="sous-info">Clients</span>
           <strong>{clientsListe.length}</strong>
         </div>
         <div
           {...tuileFiltre(filtre === "credit", () => basculerFiltre("credit"), avecCredit.length > 0 ? "tuile-fiche--alerte" : "")}
         >
-          <span className="sous-info">💳 Doivent de l'argent</span>
+          <span className="sous-info">Doivent de l'argent</span>
           <strong className="nowrap">
             {avecCredit.length} · {formaterMontant(somme(avecCredit.map((c) => c.soldeCredit)))} {devise}
           </strong>
         </div>
         <div {...tuileFiltre(filtre === "recents", () => basculerFiltre("recents"))}>
-          <span className="sous-info">🛒 Venus ces 30 jours</span>
+          <span className="sous-info">Venus ces 30 jours</span>
           <strong>{actifs30}</strong>
         </div>
         <div className="tuile-fiche">
-          <span className="sous-info">🏆 Meilleur client</span>
+          <span className="sous-info">Meilleur client</span>
           <strong>
             {meilleur && meilleur.totalAchats > 0 ? `${meilleur.nom} (${formaterMontant(meilleur.totalAchats)} ${devise})` : "—"}
           </strong>
@@ -1245,13 +1246,13 @@ function OngletClients({ session }: { session: Session }) {
                   <span className="actions-ligne">
                     {c.telephone && (
                       <button type="button" className="lien-icone" title="Écrire sur WhatsApp" onClick={() => ecrire(c)}>
-                        📲
+                        <Icone nom="messages" />
                       </button>
                     )}
                     {peutGerer && (
                       <>
                         <button type="button" className="lien-icone" title="Modifier" onClick={() => setClientSelectionne(c)}>
-                          ✎
+                          <Icone nom="modifier" />
                         </button>
                         <button
                           type="button"
@@ -1259,7 +1260,7 @@ function OngletClients({ session }: { session: Session }) {
                           title="Supprimer"
                           onClick={() => setClientASupprimerId(c.id)}
                         >
-                          ×
+                          <Icone nom="supprimer" />
                         </button>
                       </>
                     )}
@@ -1406,7 +1407,7 @@ function OngletCredits({ session }: { session: Session }) {
             setClientNom("");
           }}
         >
-          <span className="icone-menu-modale">👥</span>
+          <span className="icone-menu-modale"><Icone nom="clients" /></span>
           Clients réguliers
           <span className="compteur-menu-modale">{enCoursParType(true)}</span>
         </button>
@@ -1418,7 +1419,7 @@ function OngletCredits({ session }: { session: Session }) {
             setClientNom("");
           }}
         >
-          <span className="icone-menu-modale">🚶</span>
+          <span className="icone-menu-modale"><Icone nom="passage" /></span>
           Clients de passage
           <span className="compteur-menu-modale">{enCoursParType(false)}</span>
         </button>
@@ -1441,7 +1442,7 @@ function OngletCredits({ session }: { session: Session }) {
       )}
       <div className="tuiles-fiche">
         <div className="tuile-fiche">
-          <span className="sous-info">💰 Total dû</span>
+          <span className="sous-info">Total dû</span>
           <strong>
             {formaterMontant(somme(enCours.map((c) => c.solde)))} {devise}
           </strong>
@@ -1452,15 +1453,15 @@ function OngletCredits({ session }: { session: Session }) {
             setStatut(statut === "en_cours" && !retardSeulement ? "" : "en_cours");
           })}
         >
-          <span className="sous-info">📄 Crédits en cours</span>
+          <span className="sous-info">Crédits en cours</span>
           <strong>{enCours.length}</strong>
         </div>
         <div {...tuileFiltre(retardSeulement, () => setRetardSeulement(!retardSeulement), enRetard > 0 ? "tuile-fiche--alerte" : "")}>
-          <span className="sous-info">🔴 En retard</span>
+          <span className="sous-info">En retard</span>
           <strong>{enRetard}</strong>
         </div>
         <div className="tuile-fiche">
-          <span className="sous-info">✅ Réglé ce mois (tous clients)</span>
+          <span className="sous-info">Réglé ce mois (tous clients)</span>
           <strong>
             {formaterMontant(regleMois)} {devise}
           </strong>
@@ -1488,10 +1489,10 @@ function OngletCredits({ session }: { session: Session }) {
         />
         <div className="bascule-vue" role="group" aria-label="Affichage">
           <button type="button" className={vue === "credits" ? "actif" : ""} onClick={() => setVue("credits")}>
-            📄 Par crédit
+            <Icone nom="document" /> Par crédit
           </button>
           <button type="button" className={vue === "clients" ? "actif" : ""} onClick={() => setVue("clients")}>
-            👤 Par client
+            <Icone nom="personne" /> Par client
           </button>
         </div>
       </div>
@@ -1624,7 +1625,7 @@ function OngletCredits({ session }: { session: Session }) {
                         relancer(c);
                       }}
                     >
-                      📲
+                      <Icone nom="messages" />
                     </button>
                   )}</td>
               </tr>
@@ -1740,7 +1741,7 @@ export default function Clients({ session, sectionInitiale }: { session: Session
             className="carte-document-comptable"
             onClick={() => setSectionOuverte(s.cle)}
           >
-            <span className="icone-document-comptable">{s.icone}</span>
+            <span className="icone-document-comptable"><Icone nom={s.icone} /></span>
             {s.label}
           </button>
         ))}

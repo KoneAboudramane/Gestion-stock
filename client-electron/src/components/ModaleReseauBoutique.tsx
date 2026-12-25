@@ -5,6 +5,7 @@ import type { EtatDemandeReseau, EtatReseau, EtatSauvegarde, PostePrincipalTrouv
 import { useSynchro } from "../contexts/SynchroContext";
 import { ModaleEtatSauvegarde } from "./EtatSauvegarde";
 import ModaleConfirmation from "./ModaleConfirmation";
+import Icone, { type NomIcone } from "./Icone";
 
 // Réglages → Réseau de la boutique (docs/plan_reseau_local.md, lot 2) : faire
 // de cet ordinateur le poste principal, afficher son adresse et le code à
@@ -85,7 +86,7 @@ function BlocActivationReseau({ session, peutGerer, onVerifie }: { session: Sess
       );
     }
     retenir(resultat.resultat);
-    setMessage("✅ Demande envoyée à votre administrateur.");
+    setMessage("Demande envoyée à votre administrateur.");
   }
 
   async function verifier() {
@@ -102,7 +103,7 @@ function BlocActivationReseau({ session, peutGerer, onVerifie }: { session: Sess
     const r = await api.comptes.etatDemandeReseau(session);
     if (r.succes) {
       retenir(r.resultat);
-      setMessage(r.resultat.reseau_autorise ? "✅ Le réseau est activé." : "Pas encore activé : l'option Réseau n'est pas prise.");
+      setMessage(r.resultat.reseau_autorise ? "Le réseau est activé." : "Pas encore activé : l'option Réseau n'est pas prise.");
     } else {
       setMessage("Pas d'internet : impossible de vérifier pour l'instant.");
     }
@@ -113,16 +114,16 @@ function BlocActivationReseau({ session, peutGerer, onVerifie }: { session: Sess
   return (
     <div className="bloc-activation-reseau">
       <div>
-        <strong>🔒 Réseau de la boutique : option payante</strong>
+        <strong>Réseau de la boutique : option payante</strong>
         <p className="note-aide">
-          Relier les appareils de la boutique sans internet, c'est l'option « 📶 Réseau » (comprise dans la formule Pro).
+          Relier les appareils de la boutique sans internet, c'est l'option « Réseau » (comprise dans la formule Pro).
           Demandez-la à votre administrateur : une fois activée, vous pourrez faire de cet appareil le poste principal ou
           le brancher sur un autre.
         </p>
       </div>
       {demande?.demande_en_attente && (
         <div className="message-succes">
-          📨 Demande envoyée le {new Date(demande.demande_en_attente).toLocaleDateString("fr-FR")} : en attente de votre
+          Demande envoyée le {new Date(demande.demande_en_attente).toLocaleDateString("fr-FR")} : en attente de votre
           administrateur.
         </div>
       )}
@@ -132,7 +133,7 @@ function BlocActivationReseau({ session, peutGerer, onVerifie }: { session: Sess
         <div className="actions-code-reseau actions-activation-reseau">
           {!demande?.demande_en_attente && (
             <button type="button" className="bouton-primaire" disabled={enCours} onClick={demander}>
-              📨 Demander l'activation
+              <Icone nom="envoyer" /> Demander l'activation
             </button>
           )}
           {whatsapp && (
@@ -142,7 +143,7 @@ function BlocActivationReseau({ session, peutGerer, onVerifie }: { session: Sess
                 api.systeme.ouvrirExterne(`https://wa.me/${whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(texteWhatsapp)}`)
               }
             >
-              💬 Prévenir par WhatsApp
+              <Icone nom="messages" /> Prévenir par WhatsApp
             </button>
           )}
           <button type="button" disabled={enCours} onClick={verifier}>
@@ -270,26 +271,26 @@ export default function ModaleReseauBoutique({ session, onFermer }: { session: S
   const colonnesAppareils = peutGerer ? 6 : 5;
 
   // Barre latérale : les rubriques dépendent du rôle de cet ordinateur.
-  const rubriques: { cle: Rubrique; label: string; compteur?: string }[] = principal
+  const rubriques: { cle: Rubrique; label: string; compteur?: ReactNode }[] = principal
     ? [
-        { cle: "apercu", label: "🖥️ Vue d'ensemble" },
-        { cle: "serveur", label: "⚙️ Serveur", compteur: etat?.enMarche ? "🟢" : etat?.enPause ? "⏹" : "🔴" },
-        { cle: "brancher", label: "🔑 Brancher une caisse" },
-        { cle: "appareils", label: "📋 Appareils", compteur: `${caissesReliees}/${etat?.appareils.length ?? 0}` },
-        { cle: "aide", label: "❓ Aide" },
+        { cle: "apercu", label: "Vue d'ensemble" },
+        { cle: "serveur", label: "Serveur", compteur: etat?.enMarche ? <Icone nom="point" className="icone-etat icone-etat--ok" /> : etat?.enPause ? <Icone nom="arret" /> : <Icone nom="point" className="icone-etat icone-etat--erreur" /> },
+        { cle: "brancher", label: "Brancher une caisse" },
+        { cle: "appareils", label: "Appareils", compteur: `${caissesReliees}/${etat?.appareils.length ?? 0}` },
+        { cle: "aide", label: "Aide" },
       ]
     : caisse
       ? [
-          { cle: "apercu", label: "📶 Vue d'ensemble" },
-          { cle: "serveur", label: "⚙️ Serveur", compteur: caisse.relie ? "🟢" : "🟠" },
-          { cle: "aide", label: "❓ Aide" },
+          { cle: "apercu", label: "Vue d'ensemble" },
+          { cle: "serveur", label: "Serveur", compteur: caisse.relie ? <Icone nom="point" className="icone-etat icone-etat--ok" /> : <Icone nom="point" className="icone-etat icone-etat--attention" /> },
+          { cle: "aide", label: "Aide" },
         ]
       : [
-          { cle: "apercu", label: "💻 Vue d'ensemble" },
-          { cle: "serveur", label: "⚙️ Serveur", compteur: "⚪" },
-          { cle: "seBrancher", label: "📶 Se brancher" },
-          { cle: "devenirPrincipal", label: "🖥️ Devenir poste principal" },
-          { cle: "aide", label: "❓ Aide" },
+          { cle: "apercu", label: "Vue d'ensemble" },
+          { cle: "serveur", label: "Serveur", compteur: <Icone nom="point" className="icone-etat icone-etat--neutre" /> },
+          { cle: "seBrancher", label: "Se brancher" },
+          { cle: "devenirPrincipal", label: "Devenir poste principal" },
+          { cle: "aide", label: "Aide" },
         ];
   const rubriqueActive = rubriques.some((r) => r.cle === rubrique) ? rubrique : "apercu";
   const roleLibelle = principal ? (etat?.enPause ? "Poste principal (serveur arrêté)" : "Poste principal") : caisse ? "Caisse branchée" : "Poste seul";
@@ -326,12 +327,12 @@ export default function ModaleReseauBoutique({ session, onFermer }: { session: S
     const nonReliees = etat.appareils.filter((a) => !a.relie).length;
 
     // 1. Carte d'état
-    let icone: string;
+    let icone: NomIcone;
     let titre: string;
     let sousTitre: string;
     let ton: Ton;
     if (principal) {
-      icone = "🖥️";
+      icone = "poste";
       titre = `Poste principal « ${etat.nomPoste} »`;
       if (etat.enMarche) {
         ton = nonReliees > 0 ? "attention" : "ok";
@@ -341,14 +342,14 @@ export default function ModaleReseauBoutique({ session, onFermer }: { session: S
         sousTitre = etat.enPause ? "Serveur arrêté à la main : les caisses vendent seules" : "Serveur arrêté : les caisses vendent seules";
       }
     } else if (caisse) {
-      icone = "📶";
+      icone = "reseau";
       titre = "Caisse branchée";
       ton = caisse.relie ? "ok" : "alerte";
       sousTitre = caisse.relie
         ? `Reliée au poste principal « ${caisse.nomPostePrincipal} » · échangé ${depuis(caisse.derniereSynchro)}`
         : `Poste principal « ${caisse.nomPostePrincipal} » injoignable · les ventes continuent ici`;
     } else {
-      icone = "💻";
+      icone = "ordinateur";
       titre = "Poste seul";
       ton = "neutre";
       sousTitre = "Cet ordinateur ne partage ses ventes et son stock avec aucun autre";
@@ -366,12 +367,12 @@ export default function ModaleReseauBoutique({ session, onFermer }: { session: S
         blocEtape = (
           <div className="grille-choix-reseau">
             <button type="button" className="carte-choix-reseau" onClick={() => setRubrique("seBrancher")}>
-              <span className="icone-choix-reseau">📶</span>
+              <span className="icone-choix-reseau"><Icone nom="reseau" /></span>
               <strong>Cet ordinateur est une caisse</strong>
               <span className="note-aide">Se brancher à un poste principal déjà en place, avec son code à 6 chiffres.</span>
             </button>
             <button type="button" className="carte-choix-reseau" onClick={() => setRubrique("devenirPrincipal")}>
-              <span className="icone-choix-reseau">🖥️</span>
+              <span className="icone-choix-reseau"><Icone nom="poste" /></span>
               <strong>Cet ordinateur sera le poste principal</strong>
               <span className="note-aide">Celui qui reste allumé toute la journée ; les caisses se branchent sur lui.</span>
             </button>
@@ -385,7 +386,7 @@ export default function ModaleReseauBoutique({ session, onFermer }: { session: S
         etape = {
           ton: "attention",
           texte: "Serveur arrêté : démarrez-le pour que les caisses se reconnectent (sans nouveau code).",
-          action: peutGerer ? { libelle: "▶ Démarrer le serveur", onClick: basculerPause } : undefined,
+          action: peutGerer ? { libelle: "Démarrer le serveur", onClick: basculerPause } : undefined,
         };
       } else if (!etat.enMarche) {
         etape = {
@@ -399,13 +400,13 @@ export default function ModaleReseauBoutique({ session, onFermer }: { session: S
         etape = {
           ton: "neutre",
           texte: "Branchez votre première caisse : affichez le code et tapez-le sur la caisse.",
-          action: { libelle: "🔑 Brancher une caisse", onClick: () => setRubrique("brancher") },
+          action: { libelle: "Brancher une caisse", onClick: () => setRubrique("brancher") },
         };
       } else if (nonReliees > 0) {
         etape = {
           ton: "attention",
           texte: `${nonReliees} caisse${nonReliees > 1 ? "s" : ""} pas vue${nonReliees > 1 ? "s" : ""} récemment : vérifiez qu'elle${nonReliees > 1 ? "s sont allumées" : " est allumée"} et sur le même Wi-Fi.`,
-          action: { libelle: "📋 Voir les appareils", onClick: () => setRubrique("appareils") },
+          action: { libelle: "Voir les appareils", onClick: () => setRubrique("appareils") },
         };
       } else if (sauvegarde && !sauvegarde.configuree && !enLigne) {
         etape = { ton: "attention", texte: "Aucune sauvegarde : en 100 % local, demandez à votre administrateur de la paramétrer." };
@@ -431,62 +432,62 @@ export default function ModaleReseauBoutique({ session, onFermer }: { session: S
     }
 
     // 3. Chemin des données
-    const noeudEnLigne = {
-      icone: enLigne ? "🌐" : "🔒",
+    const noeudEnLigne: { icone: NomIcone; libelle: string; sous: string; ici?: boolean; lienOk?: boolean } = {
+      icone: enLigne ? "enLigne" : "verrou",
       libelle: enLigne ? "En ligne" : "Rien en ligne",
       sous: enLigne ? ((internet?.enAttente ?? 0) > 0 ? `${internet?.enAttente} en attente` : "tout est envoyé") : "100 % local",
     };
-    const chemin: { icone: string; libelle: string; sous: string; ici?: boolean; lienOk?: boolean }[] = principal
+    const chemin: { icone: NomIcone; libelle: string; sous: string; ici?: boolean; lienOk?: boolean }[] = principal
       ? [
-          { icone: "📶", libelle: `Caisses (${etat.appareils.length})`, sous: `${caissesReliees} reliée${caissesReliees > 1 ? "s" : ""}`, lienOk: etat.enMarche },
-          { icone: "🖥️", libelle: "Ce poste", sous: `« ${etat.nomPoste} »`, ici: true, lienOk: true },
+          { icone: "reseau", libelle: `Caisses (${etat.appareils.length})`, sous: `${caissesReliees} reliée${caissesReliees > 1 ? "s" : ""}`, lienOk: etat.enMarche },
+          { icone: "poste", libelle: "Ce poste", sous: `« ${etat.nomPoste} »`, ici: true, lienOk: true },
           noeudEnLigne,
         ]
       : caisse
         ? [
-            { icone: "💻", libelle: "Cette caisse", sous: etat.nomOrdinateur, ici: true, lienOk: caisse.relie },
-            { icone: "🖥️", libelle: "Poste principal", sous: `« ${caisse.nomPostePrincipal} »`, lienOk: true },
+            { icone: "ordinateur", libelle: "Cette caisse", sous: etat.nomOrdinateur, ici: true, lienOk: caisse.relie },
+            { icone: "poste", libelle: "Poste principal", sous: `« ${caisse.nomPostePrincipal} »`, lienOk: true },
             noeudEnLigne,
           ]
-        : [{ icone: "💻", libelle: "Cet ordinateur", sous: etat.nomOrdinateur, ici: true, lienOk: true }, noeudEnLigne];
+        : [{ icone: "ordinateur", libelle: "Cet ordinateur", sous: etat.nomOrdinateur, ici: true, lienOk: true }, noeudEnLigne];
 
     // 4. Cartes
     const cartes: { cle: string; titre: string; lignes: ReactNode[]; onClick?: () => void }[] = [
       {
         cle: "autorisations",
-        titre: "🔐 Autorisations",
+        titre: "Autorisations",
         lignes: [
           <span key="l" className={enLigne ? "autorisation-oui" : "autorisation-non"}>
-            {enLigne ? "🌐 Envoi en ligne autorisé" : "🔒 Envoi en ligne : non (100 % local)"}
+            {enLigne ? "Envoi en ligne autorisé" : "Envoi en ligne : non (100 % local)"}
           </span>,
           <span key="r" className={etat.reseauAutorise ? "autorisation-oui" : "autorisation-non"}>
-            {etat.reseauAutorise ? "📶 Réseau activé" : "📶 Réseau non activé"}
+            {etat.reseauAutorise ? "Réseau activé" : "Réseau non activé"}
           </span>,
           <span key="a" className="sous-info">réglés par votre administrateur</span>,
         ],
       },
       {
         cle: "serveur",
-        titre: "⚙️ Serveur",
+        titre: "Serveur",
         onClick: () => setRubrique("serveur"),
         lignes: principal
           ? [
-              <strong key="e">{etat.enMarche ? "🟢 En marche" : etat.enPause ? "⏹ Arrêté" : "🔴 En panne"}</strong>,
+              <strong key="e">{etat.enMarche ? <><Icone nom="point" className="icone-etat icone-etat--ok" /> En marche</> : etat.enPause ? "Arrêté" : <><Icone nom="point" className="icone-etat icone-etat--erreur" /> En panne</>}</strong>,
               <span key="a">{etat.adresses[0] ? `${etat.adresses[0]}:${etat.port ?? "—"}` : "aucun réseau"}</span>,
               <span key="d" className="sous-info">{etat.demarreLe ? `depuis ${duree(etat.demarreLe)}` : "—"}</span>,
             ]
           : caisse
             ? [
-                <strong key="e">{caisse.relie ? "🟢 Relié" : "🟠 Injoignable"}</strong>,
+                <strong key="e">{caisse.relie ? <><Icone nom="point" className="icone-etat icone-etat--ok" /> Relié</> : <><Icone nom="point" className="icone-etat icone-etat--attention" /> Injoignable</>}</strong>,
                 <span key="a">{caisse.adresse}</span>,
                 <span key="d" className="sous-info">sur le poste principal</span>,
               ]
-            : [<strong key="e">⚪ Aucun serveur ici</strong>, <span key="d" className="sous-info">poste seul</span>],
+            : [<strong key="e"><Icone nom="point" className="icone-etat icone-etat--neutre" /> Aucun serveur ici</strong>, <span key="d" className="sous-info">poste seul</span>],
       },
       principal
         ? {
             cle: "caisses",
-            titre: "📋 Caisses",
+            titre: "Caisses",
             onClick: () => setRubrique("appareils"),
             lignes: [
               <strong key="n">
@@ -494,7 +495,7 @@ export default function ModaleReseauBoutique({ session, onFermer }: { session: S
               </strong>,
               ...etat.appareils.slice(0, 3).map((a) => (
                 <span key={a.id} className="ligne-appareil-carte">
-                  {a.relie ? "🟢" : "⚪"} {a.nom}
+                  {a.relie ? <Icone nom="point" className="icone-etat icone-etat--ok" /> : <Icone nom="point" className="icone-etat icone-etat--neutre" />} {a.nom}
                 </span>
               )),
               ...(etat.appareils.length > 3 ? [<span key="plus" className="sous-info">+ {etat.appareils.length - 3} autre(s)</span>] : []),
@@ -504,7 +505,7 @@ export default function ModaleReseauBoutique({ session, onFermer }: { session: S
         : caisse
           ? {
               cle: "caisses",
-              titre: "📶 Cette caisse",
+              titre: "Cette caisse",
               lignes: [
                 <strong key="o">{etat.nomOrdinateur}</strong>,
                 <span key="a">{caisse.enAttente > 0 ? `${caisse.enAttente} en attente d'envoi` : "✓ rien en attente"}</span>,
@@ -512,14 +513,14 @@ export default function ModaleReseauBoutique({ session, onFermer }: { session: S
             }
           : {
               cle: "caisses",
-              titre: "📋 Caisses",
+              titre: "Caisses",
               lignes: [<strong key="n">Aucune</strong>, <span key="d" className="sous-info">aucun ordinateur relié</span>],
             },
       {
         cle: "enligne",
-        titre: "🌐 Envoi en ligne",
+        titre: "Envoi en ligne",
         lignes: !enLigne
-          ? [<strong key="m">🔒 100 % local</strong>, <span key="d" className="sous-info">rien n'est envoyé</span>]
+          ? [<strong key="m">100 % local</strong>, <span key="d" className="sous-info">rien n'est envoyé</span>]
           : [
               <strong key="e">{(internet?.enAttente ?? 0) > 0 ? `${internet?.enAttente} en attente` : "✓ tout est envoyé"}</strong>,
               <span key="d" className="sous-info">dernier envoi {depuis(internet?.derniereSynchro ?? null)}</span>,
@@ -528,14 +529,14 @@ export default function ModaleReseauBoutique({ session, onFermer }: { session: S
       },
       {
         cle: "sauvegarde",
-        titre: "💾 Sauvegarde",
+        titre: "Sauvegarde",
         onClick: caisse ? undefined : () => setSauvegardeOuverte(true),
         lignes: caisse
           ? [<strong key="c">Sur le poste principal</strong>, <span key="d" className="sous-info">rien à faire ici</span>]
           : !sauvegarde?.configuree
             ? [<strong key="n">Non paramétrée</strong>, <span key="d" className="sous-info">à faire par l'administrateur</span>]
             : [
-                <strong key="s">{sauvegarde.alerte === "aucune" ? "✓ À jour" : "⚠️ En retard"}</strong>,
+                <strong key="s">{sauvegarde.alerte === "aucune" ? "✓ À jour" : "En retard"}</strong>,
                 <span key="d" className="sous-info">dernière {depuis(sauvegarde.derniereSauvegarde)}</span>,
               ],
       },
@@ -546,7 +547,7 @@ export default function ModaleReseauBoutique({ session, onFermer }: { session: S
         <div className="ligne-etat-reseau">
           <div className={`carte-etat-serveur carte-etat-serveur--${CLASSE_TON[ton]}`}>
             <div className="entete-vue-ensemble">
-              <span className="icone-vue-ensemble">{icone}</span>
+              <span className="icone-vue-ensemble"><Icone nom={icone} /></span>
               <div>
                 <strong className="etat-serveur-titre">{titre}</strong>
                 <span className="sous-info ligne-detail-article">{sousTitre}</span>
@@ -557,7 +558,7 @@ export default function ModaleReseauBoutique({ session, onFermer }: { session: S
             {chemin.map((n, i) => (
               <div key={n.libelle} className="maillon-chemin-reseau">
                 <div className={`noeud-chemin-reseau${n.ici ? " ici" : ""}`}>
-                  <span className="icone-noeud-reseau">{n.icone}</span>
+                  <span className="icone-noeud-reseau"><Icone nom={n.icone} /></span>
                   <strong>{n.libelle}</strong>
                   <span className="sous-info">{n.sous}</span>
                   {n.ici && <span className="badge-ici-reseau">ici</span>}
@@ -573,7 +574,7 @@ export default function ModaleReseauBoutique({ session, onFermer }: { session: S
         {etape && (
           <div className={`prochaine-etape prochaine-etape--${etape.ton}`}>
             <div>
-              <span className="libelle-prochaine-etape">{etape.ton === "ok" ? "✓ État" : "👉 Prochaine étape"}</span>
+              <span className="libelle-prochaine-etape">{etape.ton === "ok" ? "✓ État" : "Prochaine étape"}</span>
               <p>{etape.texte}</p>
             </div>
             {etape.action && (
@@ -624,47 +625,47 @@ export default function ModaleReseauBoutique({ session, onFermer }: { session: S
     if (rubriqueActive === "aide") {
       return (
         <>
-          <h4 className="titre-rubrique-reseau">❓ Comment relier vos appareils ?</h4>
+          <h4 className="titre-rubrique-reseau">Comment relier vos appareils ?</h4>
           <p>
             Tous les ordinateurs doivent être reliés <strong>au même réseau</strong>. Internet n'est pas nécessaire.
           </p>
           <div className="grille-moyens-reseau">
             <div className="bloc-reseau">
-              <h4>📡 Un petit routeur Wi-Fi</h4>
+              <h4>Un petit routeur Wi-Fi</h4>
               <p className="note-aide">
                 Le plus fiable : branché sur une prise, sans abonnement internet, il relie tous les postes toute la journée.
               </p>
             </div>
             <div className="bloc-reseau">
-              <h4>📱 Le point d'accès d'un téléphone</h4>
+              <h4>Le point d'accès d'un téléphone</h4>
               <p className="note-aide">
                 Activez « Point d'accès » sur le téléphone, puis connectez chaque ordinateur à ce Wi-Fi. Le forfait n'est
                 pas nécessaire. Téléphone allumé, près des postes et sur chargeur (5 à 10 appareils en général).
               </p>
             </div>
             <div className="bloc-reseau">
-              <h4>🔌 Un câble réseau</h4>
+              <h4>Un câble réseau</h4>
               <p className="note-aide">Entre deux ordinateurs, pour deux postes seulement.</p>
             </div>
           </div>
           <div className="bloc-reseau">
-            <h4>📱 Téléphones et tablettes</h4>
+            <h4>Téléphones et tablettes</h4>
             <p className="note-aide">
               Avec l'appli mobile, un téléphone ou une tablette peut être <strong>caisse</strong> ou <strong>poste
               principal</strong>, et se mélanger avec des ordinateurs. Un poste principal mobile : sur chargeur, appli
-              ouverte (une notification « 🟢 Serveur de la boutique actif » reste affichée), et retiré de l'économie de
+              ouverte (une notification « Serveur de la boutique actif » reste affichée), et retiré de l'économie de
               batterie — sinon certaines marques (Tecno, Infinix, Itel, Xiaomi…) coupent le serveur écran éteint.
             </p>
           </div>
           <div className="bloc-reseau">
-            <h4>🛡️ Pare-feu Windows</h4>
+            <h4>Pare-feu Windows</h4>
             <p className="note-aide">
               Au premier démarrage du poste principal, Windows peut demander d'autoriser l'application sur le réseau :
               cliquez sur « Autoriser » (réseau privé).
             </p>
           </div>
           <div className="bloc-reseau">
-            <h4>🔍 Poste principal introuvable ?</h4>
+            <h4>Poste principal introuvable ?</h4>
             <p className="note-aide">
               Vérifiez que les deux ordinateurs sont sur le même Wi-Fi (ou le même téléphone), que le poste principal est
               allumé avec l'application ouverte, puis tapez son adresse affichée sur le poste principal. Certains
@@ -679,10 +680,10 @@ export default function ModaleReseauBoutique({ session, onFermer }: { session: S
     if (rubriqueActive === "serveur" && caisse) {
       return (
         <>
-          <h4 className="titre-rubrique-reseau">⚙️ Serveur de la boutique</h4>
+          <h4 className="titre-rubrique-reseau">Serveur de la boutique</h4>
           <div className={`carte-etat-serveur carte-etat-serveur--${caisse.relie ? "marche" : "arrete"}`}>
             <div>
-              <strong className="etat-serveur-titre">{caisse.relie ? "🟢 Relié" : "🟠 Injoignable"}</strong>
+              <strong className="etat-serveur-titre">{caisse.relie ? <><Icone nom="point" className="icone-etat icone-etat--ok" /> Relié</> : <><Icone nom="point" className="icone-etat icone-etat--attention" /> Injoignable</>}</strong>
               <span className="sous-info ligne-detail-article">
                 Serveur du poste principal « {caisse.nomPostePrincipal} » — cette caisse ne fait que s'y brancher.
               </span>
@@ -698,7 +699,7 @@ export default function ModaleReseauBoutique({ session, onFermer }: { session: S
               <h4>Que vérifier ?</h4>
               <ul className="verifications-reseau">
                 <li className="verif-info">Le poste principal « {caisse.nomPostePrincipal} » est allumé, avec l'application ouverte.</li>
-                <li className="verif-info">Son serveur est en marche (sur le poste principal : Réseau de la boutique → ⚙️ Serveur).</li>
+                <li className="verif-info">Son serveur est en marche (sur le poste principal : Réseau de la boutique → Serveur).</li>
                 <li className="verif-info">Cet ordinateur est sur le même Wi-Fi (ou le même téléphone) que lui.</li>
                 <li className="verif-ok">
                   Si son adresse a changé, cette caisse le recherche toute seule sur le réseau et se reconnecte, sans
@@ -710,7 +711,7 @@ export default function ModaleReseauBoutique({ session, onFermer }: { session: S
           )}
           <div className="grille-infos-serveur">
             <section className="bloc-reseau">
-              <h4>🖥️ Le poste principal</h4>
+              <h4>Le poste principal</h4>
               <dl className="infos-serveur">
                 <dt>Nom</dt>
                 <dd>« {caisse.nomPostePrincipal} »</dd>
@@ -723,7 +724,7 @@ export default function ModaleReseauBoutique({ session, onFermer }: { session: S
               </dl>
             </section>
             <section className="bloc-reseau">
-              <h4>📶 Cette caisse</h4>
+              <h4>Cette caisse</h4>
               <dl className="infos-serveur">
                 <dt>Ordinateur</dt>
                 <dd>{etat.nomOrdinateur}</dd>
@@ -732,12 +733,12 @@ export default function ModaleReseauBoutique({ session, onFermer }: { session: S
               </dl>
             </section>
             <section className="bloc-reseau">
-              <h4>🌐 Envoi en ligne</h4>
+              <h4>Envoi en ligne</h4>
               <dl className="infos-serveur">
                 {!session.synchroAutorisee ? (
                   <>
                     <dt>Mode</dt>
-                    <dd>🔒 100 % local : rien n'est envoyé en ligne</dd>
+                    <dd>100 % local : rien n'est envoyé en ligne</dd>
                   </>
                 ) : caisse.internetPrincipal ? (
                   <>
@@ -760,7 +761,7 @@ export default function ModaleReseauBoutique({ session, onFermer }: { session: S
             </section>
           </div>
           <p className="note-aide">
-            On ne démarre, n'arrête ou ne redémarre le serveur que depuis le poste principal (Réseau de la boutique → ⚙️
+            On ne démarre, n'arrête ou ne redémarre le serveur que depuis le poste principal (Réseau de la boutique →
             Serveur).
           </p>
         </>
@@ -769,10 +770,10 @@ export default function ModaleReseauBoutique({ session, onFermer }: { session: S
     if (rubriqueActive === "serveur" && !principal) {
       return (
         <>
-          <h4 className="titre-rubrique-reseau">⚙️ Serveur de la boutique</h4>
+          <h4 className="titre-rubrique-reseau">Serveur de la boutique</h4>
           <div className="carte-etat-serveur">
             <div>
-              <strong className="etat-serveur-titre">⚪ Aucun serveur sur cet ordinateur</strong>
+              <strong className="etat-serveur-titre"><Icone nom="point" className="icone-etat icone-etat--neutre" /> Aucun serveur sur cet ordinateur</strong>
               <span className="sous-info ligne-detail-article">
                 Cet ordinateur travaille seul : il ne partage ses ventes et son stock avec aucun autre.
               </span>
@@ -787,14 +788,14 @@ export default function ModaleReseauBoutique({ session, onFermer }: { session: S
           ) : peutGerer ? (
             <div className="grille-choix-reseau">
               <button type="button" className="carte-choix-reseau" onClick={() => setRubrique("devenirPrincipal")}>
-                <span className="icone-choix-reseau">🖥️</span>
+                <span className="icone-choix-reseau"><Icone nom="poste" /></span>
                 <strong>Démarrer un serveur ici</strong>
                 <span className="note-aide">
                   Cet ordinateur devient le poste principal (celui qui reste allumé toute la journée).
                 </span>
               </button>
               <button type="button" className="carte-choix-reseau" onClick={() => setRubrique("seBrancher")}>
-                <span className="icone-choix-reseau">📶</span>
+                <span className="icone-choix-reseau"><Icone nom="reseau" /></span>
                 <strong>Se brancher à un serveur existant</strong>
                 <span className="note-aide">Un poste principal est déjà en place : cet ordinateur devient une caisse.</span>
               </button>
@@ -818,11 +819,11 @@ export default function ModaleReseauBoutique({ session, onFermer }: { session: S
           .pop() ?? null;
         return (
           <>
-            <h4 className="titre-rubrique-reseau">⚙️ Serveur de la boutique</h4>
+            <h4 className="titre-rubrique-reseau">Serveur de la boutique</h4>
             <div className={`carte-etat-serveur carte-etat-serveur--${etatServeur}`}>
               <div>
                 <strong className="etat-serveur-titre">
-                  {etatServeur === "marche" ? "🟢 En marche" : etatServeur === "arrete" ? "⏹ Arrêté" : "🔴 En panne"}
+                  {etatServeur === "marche" ? <><Icone nom="point" className="icone-etat icone-etat--ok" /> En marche</> : etatServeur === "arrete" ? "Arrêté" : <><Icone nom="point" className="icone-etat icone-etat--erreur" /> En panne</>}
                 </strong>
                 <span className="sous-info ligne-detail-article">
                   {etatServeur === "marche" && etat.demarreLe
@@ -840,7 +841,7 @@ export default function ModaleReseauBoutique({ session, onFermer }: { session: S
                         {enCours ? "Redémarrage…" : "⟳ Redémarrer"}
                       </button>
                       <button type="button" className="bouton-danger" disabled={enCours} onClick={() => setConfirmerPause(true)}>
-                        ⏹ Arrêter le serveur
+                        <Icone nom="arret" /> Arrêter le serveur
                       </button>
                     </>
                   ) : (
@@ -850,7 +851,7 @@ export default function ModaleReseauBoutique({ session, onFermer }: { session: S
                       disabled={enCours}
                       onClick={etatServeur === "arrete" ? basculerPause : redemarrer}
                     >
-                      {enCours ? "Démarrage…" : "▶ Démarrer le serveur"}
+                      {enCours ? "Démarrage…" : <><Icone nom="demarrer" /> Démarrer le serveur</>}
                     </button>
                   )}
                 </div>
@@ -859,7 +860,7 @@ export default function ModaleReseauBoutique({ session, onFermer }: { session: S
 
             <div className="grille-infos-serveur">
               <section className="bloc-reseau">
-                <h4>🖥️ Le poste</h4>
+                <h4>Le poste</h4>
                 <dl className="infos-serveur">
                   <dt>Nom</dt>
                   <dd>« {etat.nomPoste} »</dd>
@@ -885,7 +886,7 @@ export default function ModaleReseauBoutique({ session, onFermer }: { session: S
                 </dl>
               </section>
               <section className="bloc-reseau">
-                <h4>📶 Les caisses</h4>
+                <h4>Les caisses</h4>
                 <dl className="infos-serveur">
                   <dt>Reliées maintenant</dt>
                   <dd>
@@ -904,7 +905,7 @@ export default function ModaleReseauBoutique({ session, onFermer }: { session: S
                 </dl>
               </section>
               <section className="bloc-reseau">
-                <h4>🌐 Envoi en ligne</h4>
+                <h4>Envoi en ligne</h4>
                 <dl className="infos-serveur">
                   {session.synchroAutorisee ? (
                     <>
@@ -920,7 +921,7 @@ export default function ModaleReseauBoutique({ session, onFermer }: { session: S
                   ) : (
                     <>
                       <dt>Mode</dt>
-                      <dd>🔒 100 % local : rien n'est envoyé en ligne</dd>
+                      <dd>100 % local : rien n'est envoyé en ligne</dd>
                     </>
                   )}
                 </dl>
@@ -950,13 +951,13 @@ export default function ModaleReseauBoutique({ session, onFermer }: { session: S
       if (rubriqueActive === "brancher") {
         return (
           <>
-            <h4 className="titre-rubrique-reseau">🔑 Brancher une caisse</h4>
+            <h4 className="titre-rubrique-reseau">Brancher une caisse</h4>
             {etat.enPause ? (
               <div className="bandeau-pause-reseau">
-                <span>⏹ Le serveur est arrêté : démarrez-le pour brancher une caisse.</span>
+                <span>Le serveur est arrêté : démarrez-le pour brancher une caisse.</span>
                 {peutGerer && (
                   <button type="button" className="bouton-primaire" disabled={enCours} onClick={basculerPause}>
-                    ▶ Démarrer le serveur
+                    <Icone nom="demarrer" /> Démarrer le serveur
                   </button>
                 )}
               </div>
@@ -995,7 +996,7 @@ export default function ModaleReseauBoutique({ session, onFermer }: { session: S
                           rafraichir();
                         }}
                       >
-                        ✕ Arrêter le code
+                        <Icone nom="fermer" /> Arrêter le code
                       </button>
                     )}
                   </div>
@@ -1033,7 +1034,7 @@ export default function ModaleReseauBoutique({ session, onFermer }: { session: S
       if (rubriqueActive === "appareils") {
         return (
           <>
-            <h4 className="titre-rubrique-reseau">📋 Appareils branchés</h4>
+            <h4 className="titre-rubrique-reseau">Appareils branchés</h4>
             <div className="zone-tableau-scroll zone-appareils-reseau">
               <table className="tableau-catalogue tableau-appareils-reseau">
                 <thead>
@@ -1055,9 +1056,9 @@ export default function ModaleReseauBoutique({ session, onFermer }: { session: S
                       </td>
                       <td className="nowrap">
                         {a.relie ? (
-                          <span className="pastille-etat-reseau pastille-etat-reseau--relie">🟢 Relié</span>
+                          <span className="pastille-etat-reseau pastille-etat-reseau--relie"><Icone nom="point" className="icone-etat icone-etat--ok" /> Relié</span>
                         ) : (
-                          <span className="pastille-etat-reseau">⚪ Pas vu récemment</span>
+                          <span className="pastille-etat-reseau"><Icone nom="point" className="icone-etat icone-etat--neutre" /> Pas vu récemment</span>
                         )}
                       </td>
                       <td className="nowrap">{depuis(a.derniereConnexion)}</td>
@@ -1114,7 +1115,7 @@ export default function ModaleReseauBoutique({ session, onFermer }: { session: S
       return (
         <>
           <h4 className="titre-rubrique-reseau">
-            {rubriqueActive === "seBrancher" ? "📶 Se brancher au poste principal" : "🖥️ Faire de cet ordinateur le poste principal"}
+            {rubriqueActive === "seBrancher" ? "Se brancher au poste principal" : "Faire de cet ordinateur le poste principal"}
           </h4>
           <BlocActivationReseau session={session} peutGerer={peutGerer} onVerifie={rafraichir} />
         </>
@@ -1123,7 +1124,7 @@ export default function ModaleReseauBoutique({ session, onFermer }: { session: S
     if (rubriqueActive === "seBrancher") {
       return (
         <>
-          <h4 className="titre-rubrique-reseau">📶 Se brancher au poste principal</h4>
+          <h4 className="titre-rubrique-reseau">Se brancher au poste principal</h4>
           <p className="note-aide">
             Cet ordinateur doit être connecté au même réseau que le poste principal (même box, même routeur ou même
             téléphone en point d'accès). Le code s'affiche sur le poste principal : Informations boutique → Réseau de la
@@ -1173,7 +1174,7 @@ export default function ModaleReseauBoutique({ session, onFermer }: { session: S
                             className={`carte-poste-trouve${adresse === t.adresse ? " choisi" : ""}`}
                             onClick={() => setAdresse(t.adresse)}
                           >
-                            <span className="icone-choix-reseau">🖥️</span>
+                            <span className="icone-choix-reseau"><Icone nom="poste" /></span>
                             <span>
                               <strong>{t.nomPoste}</strong>
                               <span className="sous-info ligne-detail-article">
@@ -1250,7 +1251,7 @@ export default function ModaleReseauBoutique({ session, onFermer }: { session: S
     if (rubriqueActive === "devenirPrincipal") {
       return (
         <>
-          <h4 className="titre-rubrique-reseau">🖥️ Faire de cet ordinateur le poste principal</h4>
+          <h4 className="titre-rubrique-reseau">Faire de cet ordinateur le poste principal</h4>
           <p className="note-aide">
             Le poste principal garde la version commune des ventes et du stock : les caisses se branchent sur lui. Il n'en
             faut qu'<strong>un</strong> par boutique.
@@ -1318,7 +1319,7 @@ export default function ModaleReseauBoutique({ session, onFermer }: { session: S
                       disabled={enCours || etat.adresses.length === 0}
                       onClick={devenirPrincipal}
                     >
-                      {enCours ? "Démarrage…" : "🖥️ Devenir le poste principal"}
+                      {enCours ? "Démarrage…" : <><Icone nom="poste" /> Devenir le poste principal</>}
                     </button>
                   </div>
                 </div>
@@ -1337,7 +1338,7 @@ export default function ModaleReseauBoutique({ session, onFermer }: { session: S
     <div className="fond-modale" onClick={onFermer}>
       <div className="modale-selection-produits modale-reseau-boutique" onClick={(e) => e.stopPropagation()}>
         <div className="modale-entete">
-          <h3>📶 Réseau de la boutique</h3>
+          <h3>Réseau de la boutique</h3>
           <button type="button" className="lien bouton-retour" onClick={onFermer}>
             ← Retour
           </button>
@@ -1352,10 +1353,10 @@ export default function ModaleReseauBoutique({ session, onFermer }: { session: S
               {etat && (
                 <div className="autorisations-reseau" title="Réglés par votre administrateur">
                   <span className={session.synchroAutorisee ? "autorisation-oui" : "autorisation-non"}>
-                    {session.synchroAutorisee ? "🌐 Envoi en ligne : autorisé" : "🔒 Envoi en ligne : non (100 % local)"}
+                    {session.synchroAutorisee ? "Envoi en ligne : autorisé" : "Envoi en ligne : non (100 % local)"}
                   </span>
                   <span className={etat.reseauAutorise ? "autorisation-oui" : "autorisation-non"}>
-                    {etat.reseauAutorise ? "📶 Réseau : activé" : "📶 Réseau : non activé"}
+                    {etat.reseauAutorise ? "Réseau : activé" : "Réseau : non activé"}
                   </span>
                   <span className="sous-info">réglés par votre administrateur</span>
                 </div>

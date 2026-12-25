@@ -33,6 +33,7 @@ import { PanneauCompte, type GenreTiers } from "./CompteTiers";
 import { useDevise } from "../contexts/DeviseContext";
 import { formaterMontant } from "../lib/formatage";
 import { tuileFiltre } from "../lib/tuileFiltre";
+import Icone, { type NomIcone } from "./Icone";
 
 interface Tiers {
   id: string;
@@ -46,9 +47,9 @@ interface LigneCompte extends Tiers {
   derniereOperation: string | null;
 }
 
-const SECTIONS: { cle: GenreTiers; label: string; icone: string; permission: string }[] = [
-  { cle: "client", label: "Comptes clients", icone: "👥", permission: "gerer_clients" },
-  { cle: "fournisseur", label: "Comptes fournisseurs", icone: "🚚", permission: "gerer_produits_stock_achats" },
+const SECTIONS: { cle: GenreTiers; label: string; icone: NomIcone; permission: string }[] = [
+  { cle: "client", label: "Comptes clients", icone: "clients", permission: "gerer_clients" },
+  { cle: "fournisseur", label: "Comptes fournisseurs", icone: "achats", permission: "gerer_produits_stock_achats" },
 ];
 
 /** Page « 👛 Comptes » : une carte par genre de compte, chacune ouvre sa modale. */
@@ -59,7 +60,7 @@ export default function PageComptes({ session }: { session: Session }) {
       <div className="grille-documents-comptables">
         {SECTIONS.filter((s) => session.permissions[s.permission]).map((s) => (
           <button key={s.cle} type="button" className="carte-document-comptable" onClick={() => setOuvert(s.cle)}>
-            <span className="icone-document-comptable">{s.icone}</span>
+            <span className="icone-document-comptable"><Icone nom={s.icone} /></span>
             {s.label}
           </button>
         ))}
@@ -151,7 +152,7 @@ function ModaleComptes({ genre, session, onFermer }: { genre: GenreTiers; sessio
           <>
             <div className="modale-entete">
               <h3>
-                👛 Compte — {ouvert.nom}
+                Compte — {ouvert.nom}
               </h3>
               <button type="button" className="lien bouton-retour" onClick={() => setOuvert(null)}>
                 ← Retour
@@ -172,7 +173,7 @@ function ModaleComptes({ genre, session, onFermer }: { genre: GenreTiers; sessio
         ) : (
           <>
             <div className="modale-entete">
-              <h3>{client ? "👥 Comptes clients" : "🚚 Comptes fournisseurs"}</h3>
+              <h3>{client ? "Comptes clients" : "Comptes fournisseurs"}</h3>
               <button type="button" className="lien bouton-retour" onClick={onFermer}>
                 ← Retour
               </button>
@@ -180,23 +181,23 @@ function ModaleComptes({ genre, session, onFermer }: { genre: GenreTiers; sessio
             <div className="modale-corps">
               <div className="tuiles-fiche">
                 <div className="tuile-fiche">
-                  <span className="sous-info">{client ? "👛 Total sur les comptes" : "👛 Total de nos avances et avoirs"}</span>
+                  <span className="sous-info">{client ? "Total sur les comptes" : "Total de nos avances et avoirs"}</span>
                   <strong className="nowrap">
                     {formaterMontant(total)} {devise}
                   </strong>
                 </div>
                 <div {...tuileFiltre(filtre === "solde", () => setFiltre(filtre === "solde" ? "tous" : "solde"))}>
-                  <span className="sous-info">{client ? "👥 Clients avec un solde" : "🚚 Fournisseurs avec un solde"}</span>
+                  <span className="sous-info">{client ? "Clients avec un solde" : "Fournisseurs avec un solde"}</span>
                   <strong>{avecSolde}</strong>
                 </div>
                 <div className="tuile-fiche">
-                  <span className="sous-info">{client ? "⬇️ Déposé ce mois" : "⬆️ Versé / reçu en avoir ce mois"}</span>
+                  <span className="sous-info">{client ? "Déposé ce mois" : "Versé / reçu en avoir ce mois"}</span>
                   <strong className="nowrap">
                     {formaterMontant(entreesMois)} {devise}
                   </strong>
                 </div>
                 <div className="tuile-fiche">
-                  <span className="sous-info">{client ? "🛒 Utilisé / rendu ce mois" : "🧾 Utilisé / remboursé ce mois"}</span>
+                  <span className="sous-info">{client ? "Utilisé / rendu ce mois" : "Utilisé / remboursé ce mois"}</span>
                   <strong className="nowrap">
                     {formaterMontant(sortiesMois)} {devise}
                   </strong>

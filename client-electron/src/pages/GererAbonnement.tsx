@@ -4,6 +4,7 @@ import { api } from "../api/client";
 import { texteEssai } from "../components/BandeauAbonnement";
 import PanneauOptions, { type CleOption, type EnregistrementOption } from "../components/PanneauOptions";
 import type { AbonnementBoutique, AbonnementDetailAdmin, ChampsAbonnement, EtatAbonnement } from "../api/types";
+import Icone, { type NomIcone } from "../components/Icone";
 
 const LIBELLES_FORMULE: Record<string, string> = {
   essentiel: "Essentiel",
@@ -238,8 +239,8 @@ export default function GererAbonnement({
     if (!r.succes) return setErreur(r.message);
     setMessage(
       r.resultat.statut === "synchronise"
-        ? `✅ ${succes} (sur ce poste et sur le serveur).`
-        : `✅ ${succes} sur ce poste. Pas de connexion : le serveur sera prévenu au retour d'internet (Réglages → Synchronisation).`,
+        ? `${succes} (sur ce poste et sur le serveur).`
+        : `${succes} sur ce poste. Pas de connexion : le serveur sera prévenu au retour d'internet (Réglages → Synchronisation).`,
     );
     await charger();
   }
@@ -278,7 +279,7 @@ export default function GererAbonnement({
     setDetail(r.resultat);
     setARejeter(null);
     setMotif("");
-    setMessage(action === "valider" ? "✅ Paiement validé : la période est ajoutée à l'abonnement." : "Paiement rejeté.");
+    setMessage(action === "valider" ? "Paiement validé : la période est ajoutée à l'abonnement." : "Paiement rejeté.");
     await charger(); // aligne aussi la nouvelle date sur ce poste
   }
 
@@ -351,13 +352,13 @@ export default function GererAbonnement({
 
   const enAttente = detail?.demandes.filter((d) => d.statut === "en_attente") ?? [];
   const rubriques: { cle: Rubrique; label: string; compteur?: string }[] = [
-    { cle: "apercu", label: "💳 Vue d'ensemble" },
-    { cle: "renouveler", label: "🔄 Renouveler" },
-    { cle: "essai", label: "🧪 Essai gratuit" },
-    { cle: "options", label: "🧩 Options" },
-    { cle: "paiements", label: "📨 Paiements déclarés", compteur: enAttente.length ? String(enAttente.length) : undefined },
-    { cle: "historique", label: "🧾 Historique" },
-    { cle: "code", label: "🔑 Code d'activation" },
+    { cle: "apercu", label: "Vue d'ensemble" },
+    { cle: "renouveler", label: "Renouveler" },
+    { cle: "essai", label: "Essai gratuit" },
+    { cle: "options", label: "Options" },
+    { cle: "paiements", label: "Paiements déclarés", compteur: enAttente.length ? String(enAttente.length) : undefined },
+    { cle: "historique", label: "Historique" },
+    { cle: "code", label: "Code d'activation" },
   ];
 
   const blocHorsLigne = (texte: string) => (
@@ -376,32 +377,32 @@ export default function GererAbonnement({
     if (!boutique) return null;
     const niveau = etat?.niveau ?? "ok";
     const sansLimite = !boutique.dateExpirationAbonnement;
-    let icone: string;
+    let icone: NomIcone;
     let titre: string;
     let sousTitre: string;
     let ton: Ton;
     if (etat?.essai && (niveau === "ok" || niveau === "bientot")) {
-      icone = "🧪";
+      icone = "recette";
       titre = `Essai gratuit ${LIBELLES_FORMULE[etat.essai.formule] ?? etat.essai.formule}`;
       sousTitre = texteEssai(etat.essai);
       ton = niveau === "bientot" ? "attention" : "ok";
     } else if (sansLimite) {
-      icone = "♾️";
+      icone = "infini";
       titre = "Abonnement sans limite";
       sousTitre = `Formule ${LIBELLES_FORMULE[boutique.formule] ?? boutique.formule}`;
       ton = "ok";
     } else if (niveau === "bloque") {
-      icone = "🔴";
+      icone = "bloque";
       titre = "Vente bloquée";
       sousTitre = `Abonnement terminé le ${dateLongue(boutique.dateExpirationAbonnement)}, délai de grâce dépassé`;
       ton = "alerte";
     } else if (niveau === "grace") {
-      icone = "🟠";
+      icone = "attention";
       titre = "Délai de grâce";
       sousTitre = `Terminé le ${dateLongue(boutique.dateExpirationAbonnement)} · vente encore permise jusqu'au ${dateLongue(etat?.finGrace ?? null)}`;
       ton = "alerte";
     } else {
-      icone = niveau === "bientot" ? "⏳" : "✅";
+      icone = niveau === "bientot" ? "sablier" : "marche";
       titre = niveau === "bientot" ? `Se termine dans ${etat?.joursRestants ?? "?"} jour(s)` : "Abonnement actif";
       sousTitre = `Formule ${LIBELLES_FORMULE[boutique.formule] ?? boutique.formule} · jusqu'au ${dateLongue(boutique.dateExpirationAbonnement)}${etat?.joursRestants != null && niveau === "ok" ? ` (${etat.joursRestants} jours)` : ""}`;
       ton = niveau === "bientot" ? "attention" : "ok";
@@ -412,13 +413,13 @@ export default function GererAbonnement({
       etape = {
         ton: "attention",
         texte: `${enAttente.length} paiement(s) Mobile Money déclaré(s) par la boutique à vérifier.`,
-        action: { libelle: "📨 Vérifier", onClick: () => aller("paiements") },
+        action: { libelle: "Vérifier", onClick: () => aller("paiements") },
       };
     } else if (!sansLimite && (niveau === "bloque" || niveau === "grace" || niveau === "bientot")) {
       etape = {
         ton: niveau === "bientot" ? "attention" : "alerte",
         texte: niveau === "bientot" ? "Proposez le renouvellement à la boutique." : "Renouvelez l'abonnement pour que la boutique continue de vendre.",
-        action: { libelle: "🔄 Renouveler", onClick: () => aller("renouveler") },
+        action: { libelle: "Renouveler", onClick: () => aller("renouveler") },
       };
     } else {
       etape = { ton: "ok", texte: "Rien à faire : l'abonnement est à jour." };
@@ -428,7 +429,7 @@ export default function GererAbonnement({
     const cartes: { cle: string; titre: string; lignes: ReactNode[]; onClick?: () => void }[] = [
       {
         cle: "formule",
-        titre: "📦 Formule",
+        titre: "Formule",
         onClick: () => aller("renouveler"),
         lignes: [
           <strong key="f">{LIBELLES_FORMULE[boutique.formule] ?? boutique.formule}</strong>,
@@ -437,7 +438,7 @@ export default function GererAbonnement({
       },
       {
         cle: "fin",
-        titre: "📅 Fin de l'abonnement",
+        titre: "Fin de l'abonnement",
         lignes: [
           <strong key="f">{dateLongue(boutique.dateExpirationAbonnement)}</strong>,
           <span key="g" className="sous-info">délai de grâce de 3 jours ensuite</span>,
@@ -445,7 +446,7 @@ export default function GererAbonnement({
       },
       {
         cle: "paiements",
-        titre: "📨 Paiements déclarés",
+        titre: "Paiements déclarés",
         onClick: () => aller("paiements"),
         lignes: [
           <strong key="n">{horsLigne ? "—" : enAttente.length ? `${enAttente.length} à vérifier` : "aucun en attente"}</strong>,
@@ -454,7 +455,7 @@ export default function GererAbonnement({
       },
       {
         cle: "dernier",
-        titre: "🧾 Dernier enregistrement",
+        titre: "Dernier enregistrement",
         onClick: () => aller("historique"),
         lignes: dernier
           ? [
@@ -470,10 +471,10 @@ export default function GererAbonnement({
         : [
             {
               cle: "enligne",
-              titre: "🌐 Envoi en ligne",
+              titre: "Envoi en ligne",
               lignes: [
-                <strong key="s">{boutique.synchroAutorisee ? "Autorisé" : "🔒 100 % local"}</strong>,
-                <span key="d" className="sous-info">réglable dans 🌐 Envoi en ligne</span>,
+                <strong key="s">{boutique.synchroAutorisee ? "Autorisé" : "100 % local"}</strong>,
+                <span key="d" className="sous-info">réglable dans Envoi en ligne</span>,
               ],
             },
           ]),
@@ -483,19 +484,19 @@ export default function GererAbonnement({
       <>
         <div className={`carte-etat-serveur carte-etat-serveur--${CLASSE_TON[ton]}`}>
           <div className="entete-vue-ensemble">
-            <span className="icone-vue-ensemble">{icone}</span>
+            <span className="icone-vue-ensemble"><Icone nom={icone} /></span>
             <div>
               <strong className="etat-serveur-titre">{titre}</strong>
               <span className="sous-info ligne-detail-article">{sousTitre}</span>
             </div>
           </div>
           <button type="button" className="bouton-primaire" onClick={() => aller("renouveler")}>
-            🔄 Renouveler
+            <Icone nom="synchroniser" /> Renouveler
           </button>
         </div>
         <div className={`prochaine-etape prochaine-etape--${etape.ton}`}>
           <div>
-            <span className="libelle-prochaine-etape">{etape.ton === "ok" ? "✓ État" : "👉 Prochaine étape"}</span>
+            <span className="libelle-prochaine-etape">{etape.ton === "ok" ? "✓ État" : "Prochaine étape"}</span>
             <p>{etape.texte}</p>
           </div>
           {etape.action && (
@@ -547,7 +548,7 @@ export default function GererAbonnement({
       case "renouveler":
         return (
           <>
-            <h4 className="titre-rubrique-reseau">🔄 Renouveler l'abonnement</h4>
+            <h4 className="titre-rubrique-reseau">Renouveler l'abonnement</h4>
             <div className="etape-reseau">
               <span className="numero-etape-reseau">1</span>
               <div className="champ-etape-reseau">
@@ -632,9 +633,9 @@ export default function GererAbonnement({
                 <div className="choix-methode-restauration">
                   {(
                     [
-                      ["paiement", "💵 Paiement reçu"],
-                      ["offert", "🎁 Offert"],
-                      ["ajustement", "✏️ Correction de date"],
+                      ["paiement", "Paiement reçu"],
+                      ["offert", "Offert"],
+                      ["ajustement", "Correction de date"],
                     ] as const
                   ).map(([cle, libelle]) => (
                     <label key={cle}>
@@ -679,7 +680,7 @@ export default function GererAbonnement({
                 </p>
               </div>
               <button type="button" className="bouton-primaire" disabled={enCours} onClick={renouveler}>
-                {enCours ? "Enregistrement…" : "✅ Enregistrer"}
+                {enCours ? "Enregistrement…" : <><Icone nom="marche" /> Enregistrer</>}
               </button>
             </div>
           </>
@@ -687,7 +688,7 @@ export default function GererAbonnement({
       case "paiements":
         return (
           <>
-            <h4 className="titre-rubrique-reseau">📨 Paiements déclarés par la boutique</h4>
+            <h4 className="titre-rubrique-reseau">Paiements déclarés par la boutique</h4>
             <p className="note-aide">
               La boutique envoie l'argent par Mobile Money puis déclare la référence dans l'appli. Vérifiez la référence
               sur votre téléphone, puis validez (la période est ajoutée) ou rejetez avec un motif.
@@ -719,7 +720,7 @@ export default function GererAbonnement({
                         <td>{d.mode_libelle}</td>
                         <td>
                           <code>{d.reference}</code>
-                          {d.numero_payeur && <div className="sous-info">📱 {d.numero_payeur}</div>}
+                          {d.numero_payeur && <div className="sous-info">{d.numero_payeur}</div>}
                         </td>
                         <td>
                           <span
@@ -773,7 +774,7 @@ export default function GererAbonnement({
       case "historique":
         return (
           <>
-            <h4 className="titre-rubrique-reseau">🧾 Historique de l'abonnement</h4>
+            <h4 className="titre-rubrique-reseau">Historique de l'abonnement</h4>
             {horsLigne ? (
               blocHorsLigne("L'historique est sur le serveur : reconnectez-vous pour le voir.")
             ) : (
@@ -828,10 +829,10 @@ export default function GererAbonnement({
       case "code":
         return (
           <>
-            <h4 className="titre-rubrique-reseau">🔑 Code d'activation hors ligne</h4>
+            <h4 className="titre-rubrique-reseau">Code d'activation hors ligne</h4>
             <p className="note-aide">
               Pour une boutique sans internet : le code reprend la formule et la date de fin <strong>actuelles</strong>{" "}
-              (renouvelez d'abord, puis générez le code). La boutique le colle dans « Gérer l'abonnement → 🔑 Code
+              (renouvelez d'abord, puis générez le code). La boutique le colle dans « Gérer l'abonnement → Code
               d'activation » ; il se vérifie sans internet et ne marche que pour elle.
             </p>
             <div className="carte-info-reseau">
@@ -854,7 +855,7 @@ export default function GererAbonnement({
                 <code className="code-activation-genere">{code}</code>
                 <div className="actions-code-reseau">
                   <button type="button" onClick={() => navigator.clipboard?.writeText(code)}>
-                    📋 Copier
+                    <Icone nom="copier" /> Copier
                   </button>
                   <button
                     type="button"
@@ -864,7 +865,7 @@ export default function GererAbonnement({
                       )
                     }
                   >
-                    💬 Envoyer par WhatsApp
+                    <Icone nom="messages" /> Envoyer par WhatsApp
                   </button>
                 </div>
               </div>
@@ -874,10 +875,10 @@ export default function GererAbonnement({
       case "options":
         return (
           <>
-            <h4 className="titre-rubrique-reseau">🧩 Options payantes</h4>
+            <h4 className="titre-rubrique-reseau">Options payantes</h4>
             <p className="note-aide">
               Pour la formule Essentiel : chaque option se prend à part (payée ou offerte), pour une durée, jusqu'à une date ou
-              liée à l'abonnement. Toutes sont comprises dans Pro. L'envoi en ligne reste à allumer dans « 🌐 Envoi en ligne ».
+              liée à l'abonnement. Toutes sont comprises dans Pro. L'envoi en ligne reste à allumer dans « Envoi en ligne ».
             </p>
             {horsLigne || !detail?.options ? (
               blocHorsLigne("L'état des options est sur le serveur : reconnectez-vous pour le voir et le modifier.")
@@ -903,7 +904,7 @@ export default function GererAbonnement({
             : "abonnement à renouveler";
         return (
           <>
-            <h4 className="titre-rubrique-reseau">🧪 Essai gratuit</h4>
+            <h4 className="titre-rubrique-reseau">Essai gratuit</h4>
             <p className="note-aide">
               L'essai commence aujourd'hui et passe devant l'abonnement payé, qui n'est pas touché : à la fin de l'essai,
               la boutique retrouve d'elle-même sa formule et sa date. Inscrit à l'historique comme « Essai gratuit ».
@@ -915,7 +916,7 @@ export default function GererAbonnement({
                   <p>{texteEssai(essai)}</p>
                 </div>
                 <button type="button" disabled={enCours} onClick={arreterEssai}>
-                  ⏹ Arrêter l'essai
+                  <Icone nom="arret" /> Arrêter l'essai
                 </button>
               </div>
             )}
@@ -983,7 +984,7 @@ export default function GererAbonnement({
                 </p>
               </div>
               <button type="button" className="bouton-primaire" disabled={enCours || !finEssai} onClick={accorderEssai}>
-                {essai ? "🧪 Remplacer l'essai" : "🧪 Accorder l'essai"}
+                {essai ? <><Icone nom="recette" /> Remplacer l'essai</> : <><Icone nom="recette" /> Accorder l'essai</>}
               </button>
             </div>
           </>
@@ -998,7 +999,7 @@ export default function GererAbonnement({
     <div className="fond-modale" onClick={onFermer}>
       <div className="modale-selection-produits modale-abonnement-admin" onClick={(e) => e.stopPropagation()}>
         <div className="modale-entete">
-          <h3>💳 Gérer abonnement{boutique ? ` — ${boutique.boutiqueNom}` : ""}</h3>
+          <h3>Gérer abonnement{boutique ? ` — ${boutique.boutiqueNom}` : ""}</h3>
           <button type="button" className="lien bouton-retour" onClick={onFermer}>
             ← Retour
           </button>

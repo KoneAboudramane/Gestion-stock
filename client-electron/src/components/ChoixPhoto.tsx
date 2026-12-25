@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 
 import { ErreurPhoto, preparerPhoto, type PhotoArticle } from "../lib/photo";
+import Icone from "./Icone";
 
 /**
  * Photo d'un article ou d'une variante : cadre cliquable (📷 si vide) qui ouvre
@@ -68,7 +69,7 @@ export default function ChoixPhoto({
         title={photo ? "Changer la photo" : heritee ? "Photo de l'article — cliquer pour en mettre une propre" : "Ajouter une photo"}
         aria-label={photo ? `${libelle} : changer` : `${libelle} : ajouter`}
       >
-        {enCours ? <span className="cadre-photo-icone">⏳</span> : affichee ? <img src={affichee} alt="" /> : <span className="cadre-photo-icone">📷</span>}
+        {enCours ? <span className="cadre-photo-icone"><Icone nom="sablier" /></span> : affichee ? <img src={affichee} alt="" /> : <span className="cadre-photo-icone"><Icone nom="photo" /></span>}
       </button>
       {taille === "petite" && photo && onRetiree && (
         <button
@@ -79,13 +80,13 @@ export default function ChoixPhoto({
           title="Retirer cette photo"
           aria-label={`${libelle} : retirer`}
         >
-          ✕
+          <Icone nom="fermer" />
         </button>
       )}
       {taille !== "petite" && (
         <div className="actions-choix-photo">
           <button type="button" className="lien" onClick={() => champ.current?.click()} disabled={desactive || enCours}>
-            {photo ? "Changer" : "📷 Ajouter une photo"}
+            {photo ? "Changer" : <><Icone nom="photo" /> Ajouter une photo</>}
           </button>
           {photo && onRetiree && (
             <button type="button" className="lien lien-danger" onClick={retirer} disabled={desactive || enCours}>

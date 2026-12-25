@@ -30,6 +30,7 @@ import {
   listerStock,
   type DepotResume,
 } from "../services/stock";
+import Icone, { type NomIcone } from "../components/Icone";
 
 // --- Carte « Entrée de stock » de la page Stock ---
 // Port de client-electron/src/pages/EntreeStock.tsx.
@@ -40,31 +41,31 @@ import {
 
 type Origine = "achat" | "ouverture" | "fabrication" | "don";
 
-const ORIGINES: { cle: Origine; icone: string; label: string; aide: string; regle: string }[] = [
+const ORIGINES: { cle: Origine; icone: NomIcone; label: string; aide: string; regle: string }[] = [
   {
     cle: "achat",
-    icone: "🛒",
+    icone: "caisse",
     label: "Achat rapide",
     aide: "Marchandise achetée : coût, caisse et dette fournisseur suivis comme une réception.",
     regle: "Enregistré comme une vraie réception : le coût moyen, la caisse et la dette du fournisseur sont mis à jour.",
   },
   {
     cle: "ouverture",
-    icone: "📦",
+    icone: "stock",
     label: "Stock d'ouverture",
     aide: "Articles créés sans stock initial : complétez ici la quantité que vous avez déjà.",
     regle: "Voici vos articles qui n'ont pas encore de stock dans le dépôt choisi. Saisissez la quantité de ceux que vous avez : une ligne laissée à 0 reste pour plus tard. Changez de dépôt pour compléter les autres.",
   },
   {
     cle: "fabrication",
-    icone: "🏭",
+    icone: "fabrication",
     label: "Fabrication",
     aide: "Produits fabriqués par la boutique, à leur coût de fabrication.",
     regle: "Le coût de fabrication est moyenné avec le stock existant (coût moyen pondéré).",
   },
   {
     cle: "don",
-    icone: "🎁",
+    icone: "cadeau",
     label: "Don / échantillon reçu",
     aide: "Marchandise reçue gratuitement (cadeau d'un fournisseur, échantillon) : elle se vend comme le reste.",
     regle: "Les articles reçus gratuitement entrent à 0 : leur coût moyen baisse d'autant, et le bénéfice sera juste à la vente. Choisissez le fournisseur qui les offre : le don apparaîtra dans sa fiche.",
@@ -149,7 +150,7 @@ export function ModaleEntreeStock({ session, onFermer }: { session: Session; onF
                         setOrigine(o.cle);
                       }}
                     >
-                      <span className="icone-document-comptable">{o.icone}</span>
+                      <span className="icone-document-comptable"><Icone nom={o.icone} /></span>
                       {o.label}
                       <span className="sous-info aide-origine-entree">
                         {indisponible
@@ -474,7 +475,7 @@ function FormulaireEntreeStock({
       }
       const depotNom = depots.find((d) => d.id === depotId)?.nom ?? "";
       onEnregistree(
-        `✅ ${titre.label} enregistré : ${lignesAEnregistrer.length} article${lignesAEnregistrer.length > 1 ? "s" : ""} (${formaterMontant(unites)} unité${unites > 1 ? "s" : ""}) entrés au dépôt ${depotNom}.` +
+        `${titre.label} enregistré : ${lignesAEnregistrer.length} article${lignesAEnregistrer.length > 1 ? "s" : ""} (${formaterMontant(unites)} unité${unites > 1 ? "s" : ""}) entrés au dépôt ${depotNom}.` +
           (origine === "achat" && resteAPayer > 0
             ? ` Reste dû à ${nomFournisseur} : ${formaterMontant(resteAPayer)} ${devise}.`
             : ""),
@@ -494,7 +495,7 @@ function FormulaireEntreeStock({
     <div className={`formulaire-mouvement-groupe formulaire-entree-stock entree-${origine}`}>
       <div className="modale-entete entete-fixe">
         <h3>
-          <span className="pastille-entree">{titre.icone}</span> {titre.label}
+          <span className="pastille-entree"><Icone nom={titre.icone} /></span> {titre.label}
         </h3>
         <div className="actions-formulaire">
           <button type="button" className="bouton-primaire bouton-enregistrer" onClick={enregistrer} disabled={enCours}>
@@ -559,7 +560,7 @@ function FormulaireEntreeStock({
             <input
               ref={champRecherche}
               autoFocus
-              placeholder="🔍 Rechercher ou scanner un article (nom, référence, code-barres)…"
+              placeholder="Rechercher ou scanner un article (nom, référence, code-barres)…"
               value={terme}
               onChange={(e) => setTerme(e.target.value)}
               onFocus={() => setDropdownOuvert(true)}
@@ -578,7 +579,7 @@ function FormulaireEntreeStock({
               onMouseDown={(e) => e.preventDefault()}
               onClick={ouvrirTousLesArticles}
             >
-              ☰ Tous les articles
+              <Icone nom="liste" /> Tous les articles
             </button>
             {terme.trim() && dropdownOuvert && (
               <ul className="resultats-recherche">
@@ -652,12 +653,12 @@ function FormulaireEntreeStock({
                   />
                   {montantPaye > 0 && (
                     <select value={modePaiement} onChange={(e) => setModePaiement(e.target.value as ModePaiement)}>
-                      <option value="especes">💵 Espèces (caisse)</option>
-                      <option value="mobile_money">📱 Mobile Money</option>
-                      <option value="banque">🏦 Banque</option>
+                      <option value="especes">Espèces (caisse)</option>
+                      <option value="mobile_money">Mobile Money</option>
+                      <option value="banque">Banque</option>
                       {soldeCompteFournisseur > 0 && (
                         <option value="compte_fournisseur">
-                          👛 Compte fournisseur (disponible {formaterMontant(soldeCompteFournisseur)})
+                          Compte fournisseur (disponible {formaterMontant(soldeCompteFournisseur)})
                         </option>
                       )}
                     </select>
@@ -692,7 +693,7 @@ function FormulaireEntreeStock({
           </div>
           {consommation.size > 0 && (
             <div className={`consommation-recettes${manques.length > 0 ? " consommation-manque" : ""}`}>
-              <strong>🧪 Ingrédients qui sortiront du stock :</strong>{" "}
+              <strong>Ingrédients qui sortiront du stock :</strong>{" "}
               {[...consommation.values()].map((c, i) => (
                 <span key={c.nom} className={c.enStock < c.besoin ? "texte-erreur" : undefined}>
                   {i > 0 && " · "}
@@ -747,7 +748,7 @@ function FormulaireEntreeStock({
                           <span className="cout-recette" title="Coût calculé par la recette : ingrédients au coût moyen + frais.">
                             <strong>{formaterMontant(coutLigne(l))}</strong>
                             <button type="button" className="lien lien-recette" onClick={() => setRecetteOuverte(l)}>
-                              🧪 Recette
+                              <Icone nom="recette" /> Recette
                             </button>
                           </span>
                         ) : origine === "fabrication" ? (
@@ -801,7 +802,7 @@ function FormulaireEntreeStock({
                             title="Retirer de la liste"
                             onClick={() => retirerLigne(l.varianteId)}
                           >
-                            ✕
+                            <Icone nom="fermer" />
                           </button>
                         </td>
                       )}

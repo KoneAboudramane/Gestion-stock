@@ -3,6 +3,7 @@ import { useState } from "react";
 import ChampMontant from "./ChampMontant";
 import { useDevise } from "../contexts/DeviseContext";
 import { formaterMontant } from "../lib/formatage";
+import Icone from "./Icone";
 
 const RYTHMES_ECHEANCIER = [
   { valeur: "semaine", label: "Chaque semaine" },
@@ -132,7 +133,7 @@ export default function PlanificateurEcheancier({
                           title="Retirer cette tranche"
                           onClick={() => setTranches(tranches.filter((_, j) => j !== i))}
                         >
-                          ×
+                          <Icone nom="fermer" />
                         </button>
                       )}
                     </td>

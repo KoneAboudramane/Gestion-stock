@@ -1,0 +1,238 @@
+/* ===== Apparence de Nafa Boutik (2026-12-25) =====
+   1. Icônes dessinées (composant Icone, dessins Lucide) à la place des emojis.
+   2. Thème Clair aux couleurs de la marque : blanc cassé (moins éblouissant
+      qu'un blanc pur) et orange du logo, couleurs unies.
+   Importé APRÈS index.css et admin.css dans le main.tsx du bureau et du web :
+   source unique pour les deux. Les autres thèmes gardent leurs couleurs. */
+
+/* --- 1. Icônes (tous les thèmes) --- */
+.icone {
+  display: inline-block;
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  vertical-align: -0.2em;
+}
+
+.icone-nav > .icone,
+.cloche > .icone,
+.icone-document-comptable > .icone,
+.icone-deconnexion > .icone,
+.indicateur-synchro-icone > .icone,
+.icone-menu-modale > .icone,
+.icone-champ > .icone,
+.icone-verrouillage > .icone,
+.bandeau-abonnement-icone > .icone,
+.bouton-afficher-mot-de-passe > .icone,
+.lien-icone > .icone {
+  display: block;
+}
+
+.barre-laterale .icone-nav > .icone,
+.barre-laterale .cloche > .icone {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* Le dessin suffit : plus de cadre autour des icônes du menu. */
+.barre-laterale .item-nav .icone-nav,
+.barre-laterale .item-nav .cloche,
+:root[data-theme] .barre-laterale .item-nav .icone-nav,
+:root[data-theme] .barre-laterale .item-nav .cloche {
+  background: none;
+  border-color: transparent;
+}
+
+.tuile-accueil .icone-document-comptable {
+  color: var(--accent-tuile);
+}
+
+.tuile-accueil .icone-document-comptable > .icone {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+/* --- 2. Thème Clair --- */
+:root[data-theme="clair"] {
+  --surface: #fffdfa;
+  --surface-entete: #f7f3ec;
+  --surface-caisse: #fffdfa;
+  --bordure-tableau: #e7e1d8;
+  --bordure-tableau-forte: #cfc6b8;
+
+  --couleur-primaire: #c2410c;
+  --couleur-primaire-fonce: #9a3412;
+  --couleur-primaire-clair: #fff1e8;
+  --couleur-primaire-tres-fonce: #7c2d12;
+  --couleur-accent: #c2410c;
+  --degrade-primaire: #c2410c;
+  --succes: #15803d;
+  --succes-fonce: #166534;
+  --degrade-succes: #15803d;
+
+  /* Gris légèrement chauds, assortis au blanc cassé. */
+  --gris-50: #f6f3ee;
+  --gris-100: #f1ede6;
+  --gris-200: #e7e1d8;
+  --gris-300: #d3cabd;
+  --gris-400: #a39a8d;
+  --gris-500: #6f675c;
+  --gris-600: #554e45;
+  --gris-700: #403a33;
+  --gris-800: #2b2621;
+  --gris-900: #1c1917;
+
+  --barre-fond: #fffdfa;
+  --barre-texte: var(--gris-600);
+  --barre-texte-fort: var(--gris-900);
+}
+
+:root[data-theme="clair"] .barre-laterale {
+  background: #fffdfa;
+}
+
+:root[data-theme="clair"] .entete {
+  border-bottom: 1px solid var(--gris-200);
+}
+
+:root[data-theme="clair"] .barre-laterale .item-nav.actif,
+:root[data-theme="clair"] .barre-laterale .item-nav.actif:hover:not(:disabled) {
+  background: var(--couleur-primaire-clair);
+  color: var(--couleur-primaire-fonce);
+}
+
+/* Trait orange du menu : à gauche sur ordinateur, en haut sur téléphone. */
+@media (min-width: 721px) {
+  :root[data-theme="clair"] .barre-laterale .item-nav.actif,
+  :root[data-theme="clair"] .barre-laterale .item-nav.actif:hover:not(:disabled) {
+    box-shadow: inset 4px 0 0 #ea580c;
+  }
+}
+
+:root[data-theme="clair"] .tuile-accueil {
+  --accent-tuile: #c2410c;
+}
+
+:root[data-theme="clair"] .tuile-accueil .icone-document-comptable {
+  background: var(--couleur-primaire-clair);
+  border-color: transparent;
+}
+
+/* Caisse : « Confirmer la vente » est le seul bouton plein, « Annuler » reste discret. */
+:root[data-theme="clair"] .actions-bas-article .bouton-annuler-vente {
+  background: var(--surface);
+  border-color: color-mix(in srgb, var(--danger), transparent 60%);
+  color: var(--danger-fonce);
+}
+
+:root[data-theme="clair"] .actions-bas-article .bouton-annuler-vente:hover:not(:disabled) {
+  background: var(--danger-clair);
+}
+
+/* Bulles du fond de l'accueil : retirées du thème Clair, comme sur la maquette choisie. */
+:root[data-theme="clair"] .cercle-fond {
+  display: none;
+}
+
+/* Couleurs unies : pas de dégradé ni de halo sur « Clôturer la caisse ». */
+:root[data-theme="clair"] .bouton-cloture-coin,
+:root[data-theme="clair"] .bouton-cloture-coin:hover:not(:disabled) {
+  background: var(--couleur-primaire);
+}
+
+/* --- 3. Écran de connexion (tous les thèmes) ---
+   Le titre reprenait le gris foncé des titres : illisible sur le panneau de couleur. */
+.marque-titre {
+  color: inherit;
+}
+
+/* --- 4. Angles droits partout (tous les thèmes) --- */
+:root {
+  --rayon-sm: 0;
+  --rayon-md: 0;
+  --rayon-lg: 0;
+}
+
+/* --- 5. Pastilles d'état (à la place des ronds de couleur 🟢 🟠 🔴) --- */
+.icone-etat {
+  width: 0.62em;
+  height: 0.62em;
+  vertical-align: 0.02em;
+  fill: currentColor;
+}
+
+.icone-etat--ok {
+  color: var(--succes, #15803d);
+}
+
+.icone-etat--attention {
+  color: var(--avertissement, #d97706);
+}
+
+.icone-etat--erreur {
+  color: var(--danger, #dc2626);
+}
+
+.icone-etat--neutre {
+  color: var(--gris-400, #9ca3af);
+}
+
+/* --- 6. Boutons d'action des tableaux (modifier, supprimer, WhatsApp…) : carrés et lisibles --- */
+@media (min-width: 721px) {
+  button.lien-icone,
+  td button.lien-icone {
+    box-sizing: border-box;
+    width: 1.6rem;
+    min-width: 1.6rem;
+    height: 1.6rem;
+    min-height: 0;
+    padding: 0;
+    border-radius: 0;
+    border-color: color-mix(in srgb, currentColor, transparent 65%);
+  }
+
+  button.lien-icone > .icone {
+    width: 0.9rem;
+    height: 0.9rem;
+  }
+}
+
+/* --- 7. Cartes des pages (Stock, Rapports, Achats…) : icônes à la couleur du thème, comme l'accueil --- */
+.icone-document-comptable {
+  color: var(--couleur-primaire);
+}
+
+.icone-document-comptable > .icone {
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: 0 auto;
+}
+
+/* Icônes de repère des écrans d'administration et de réseau. */
+.icone-carte-accueil,
+.icone-vue-ensemble,
+.icone-option-admin,
+.icone-choix-reseau,
+.icone-noeud-reseau,
+.icone-auth-admin,
+.icone-etat-vide-destockage {
+  color: var(--couleur-primaire);
+}
+
+/* --- 8. Téléphone : rien ne dépasse de la fenêtre --- */
+@media (max-width: 720px) {
+  .tuiles-synthese .tuiles-fiche {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .tuiles-synthese .tuile-fiche > strong {
+    font-size: 1.1rem;
+  }
+
+  .ligne-tuiles-actions > .actions-ligne {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    min-width: 0;
+    max-width: 100%;
+  }
+}

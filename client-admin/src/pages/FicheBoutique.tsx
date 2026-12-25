@@ -9,6 +9,7 @@ import { BadgeAbonnement, Chargement, Erreur, Info, Modale } from "../composants
 import { date, dateHeure, depuis, montant } from "../format";
 import type { FicheBoutique as Fiche, ResumeBoutique } from "../types";
 import { useChargement } from "../useChargement";
+import Icone, { type NomIcone } from "../composants/Icone";
 
 /**
  * Fiche d'une boutique sur le site d'administration, au même design que
@@ -147,7 +148,7 @@ export default function FicheBoutique({ id, surFermer, surModifiee }: Props) {
           ...(nature === "paiement" ? { montant: montantSaisi, mode, reference: reference.trim() } : {}),
         }),
       });
-      appliquer(await api<Fiche>(url), "✅ Abonnement enregistré.");
+      appliquer(await api<Fiche>(url), "Abonnement enregistré.");
       setReference("");
     });
   }
@@ -169,10 +170,10 @@ export default function FicheBoutique({ id, surFermer, surModifiee }: Props) {
         : niveau === "bientot"
           ? "attention"
           : "ok";
-    const icone = fiche!.essai_en_cours ? "🧪" : { ok: "✅", bientot: "⏳", grace: "🟠", bloque: "🔴", illimite: "♾️" }[niveau];
+    const icone: NomIcone = fiche!.essai_en_cours ? "recette" : ({ ok: "marche", bientot: "sablier", grace: "attention", bloque: "bloque", illimite: "infini" } as const)[niveau];
     const aFaire: { ton: Ton; texte: ReactNode; action?: { libelle: string; rubrique: Rubrique } }[] = [];
     if (fiche!.paiements_declares_en_attente) {
-      aFaire.push({ ton: "attention", texte: `${fiche!.paiements_declares_en_attente} paiement(s) déclaré(s) à vérifier dans 💳 Paiements.` });
+      aFaire.push({ ton: "attention", texte: `${fiche!.paiements_declares_en_attente} paiement(s) déclaré(s) à vérifier dans Paiements.` });
     }
     if (demandeReseau) {
       aFaire.push({ ton: "attention", texte: "La boutique demande l'activation du réseau.", action: { libelle: "Traiter", rubrique: "reseau" } });
@@ -181,14 +182,14 @@ export default function FicheBoutique({ id, surFermer, surModifiee }: Props) {
       aFaire.push({
         ton: niveau === "bientot" ? "attention" : "alerte",
         texte: niveau === "bientot" ? "L'abonnement se termine bientôt." : "La boutique ne peut plus vendre (ou bientôt plus).",
-        action: { libelle: "💳 Renouveler", rubrique: "abonnement" },
+        action: { libelle: "Renouveler", rubrique: "abonnement" },
       });
     }
     return (
       <>
         <div className={`carte-etat-serveur carte-etat-serveur--${CLASSE_TON[ton]}`}>
           <div className="entete-vue-ensemble">
-            <span className="icone-vue-ensemble">{icone}</span>
+            <span className="icone-vue-ensemble"><Icone nom={icone} /></span>
             <div>
               <strong className="etat-serveur-titre">{fiche!.abonnement.libelle}</strong>
               <span className="sous-info ligne-detail-article">
@@ -199,7 +200,7 @@ export default function FicheBoutique({ id, surFermer, surModifiee }: Props) {
           </div>
           {fiche!.peut.paiements && (
             <button type="button" className="bouton-primaire" onClick={() => aller("abonnement")}>
-              🔄 Renouveler
+              <Icone nom="synchroniser" /> Renouveler
             </button>
           )}
         </div>
@@ -227,17 +228,17 @@ export default function FicheBoutique({ id, surFermer, surModifiee }: Props) {
         )}
         <div className="grille-cartes-reseau">
           <button type="button" className="carte-info-reseau carte-info-reseau--lien" onClick={() => aller("options")}>
-            <span className="titre-carte-reseau">🌐 Envoi en ligne</span>
-            <strong>{fiche!.synchro_autorisee ? "🌐 en ligne" : "🔒 100 % local"}</strong>
-            <span className="sous-info">📱 appli {fiche!.appli_mobile_autorisee ? "activée" : "non activée"}</span>
+            <span className="titre-carte-reseau">Envoi en ligne</span>
+            <strong>{fiche!.synchro_autorisee ? <><Icone nom="enLigne" /> en ligne</> : <><Icone nom="verrou" /> 100 % local</>}</strong>
+            <span className="sous-info"><Icone nom="telephone" /> appli {fiche!.appli_mobile_autorisee ? "activée" : "non activée"}</span>
           </button>
           <button type="button" className="carte-info-reseau carte-info-reseau--lien" onClick={() => aller("reseau")}>
-            <span className="titre-carte-reseau">📶 Réseau</span>
+            <span className="titre-carte-reseau">Réseau</span>
             <strong>{fiche!.reseau_autorise ? "Activé" : "Non activé"}</strong>
             <span className="sous-info">{fiche!.demandes_reseau_en_attente ? "demande en attente" : "aucune demande"}</span>
           </button>
           <button type="button" className="carte-info-reseau carte-info-reseau--lien" onClick={() => aller("utilisateurs")}>
-            <span className="titre-carte-reseau">👥 Utilisateurs</span>
+            <span className="titre-carte-reseau">Utilisateurs</span>
             <strong>{fiche!.utilisateurs.length} compte(s)</strong>
             <span className="sous-info">
               {fiche!.postes.length} poste(s) · sauvegarde {depuis(fiche!.date_derniere_sauvegarde)}
@@ -291,7 +292,7 @@ export default function FicheBoutique({ id, surFermer, surModifiee }: Props) {
           </section>
         </div>
         <p className="note-confidentialite">
-          🔒 Informations de compte seulement : les ventes, le stock et les clients de la boutique restent privés.
+          Informations de compte seulement : les ventes, le stock et les clients de la boutique restent privés.
         </p>
       </>
     );
@@ -300,7 +301,7 @@ export default function FicheBoutique({ id, surFermer, surModifiee }: Props) {
   function abonnement() {
     return (
       <>
-        <h4 className="titre-rubrique-reseau">💳 Abonnement</h4>
+        <h4 className="titre-rubrique-reseau">Abonnement</h4>
         <dl className="infos infos-ligne">
           <Info libelle="Formule payée">{fiche!.formule_libelle}</Info>
           <Info libelle="Fin">{date(fiche!.date_expiration_abonnement)}</Info>
@@ -369,9 +370,9 @@ export default function FicheBoutique({ id, surFermer, surModifiee }: Props) {
             <div className="choix-methode-restauration">
               {(
                 [
-                  ["paiement", "💵 Paiement reçu"],
-                  ["offert", "🎁 Offert"],
-                  ["ajustement", "✏️ Correction de date"],
+                  ["paiement", "Paiement reçu"],
+                  ["offert", "Offert"],
+                  ["ajustement", "Correction de date"],
                 ] as const
               ).map(([cle, libelle]) => (
                 <label key={cle}>
@@ -407,12 +408,12 @@ export default function FicheBoutique({ id, surFermer, surModifiee }: Props) {
         </div>
         <div className="actions-formulaire">
           <button type="button" className="bouton-primaire" disabled={enregistrement} onClick={renouveler}>
-            {enregistrement ? "Enregistrement…" : "💳 Enregistrer"}
+            {enregistrement ? "Enregistrement…" : <><Icone nom="carte" /> Enregistrer</>}
           </button>
         </div>
         {fiche!.date_expiration_abonnement && (
           <section className="carte">
-            <h3>🔑 Code d'activation hors ligne</h3>
+            <h3>Code d'activation hors ligne</h3>
             <CodeActivation boutiqueId={fiche!.id} nom={fiche!.nom} />
           </section>
         )}
@@ -429,7 +430,7 @@ export default function FicheBoutique({ id, surFermer, surModifiee }: Props) {
         : "abonnement à renouveler";
     return (
       <>
-        <h4 className="titre-rubrique-reseau">🧪 Essai gratuit</h4>
+        <h4 className="titre-rubrique-reseau">Essai gratuit</h4>
         <p className="note-aide">
           L'essai commence aujourd'hui et passe devant l'abonnement payé, qui n'est pas touché : à la fin de l'essai, la
           boutique retrouve d'elle-même sa formule et sa date. Inscrit au registre comme « Essai gratuit ».
@@ -450,7 +451,7 @@ export default function FicheBoutique({ id, surFermer, surModifiee }: Props) {
                 modifier({ essai_fin: null }, "Essai gratuit arrêté : l'abonnement payé s'applique de nouveau.")
               }
             >
-              ⏹ Arrêter l'essai
+              <Icone nom="arret" /> Arrêter l'essai
             </button>
           </div>
         )}
@@ -525,11 +526,11 @@ export default function FicheBoutique({ id, surFermer, surModifiee }: Props) {
               finEssai &&
               modifier(
                 { essai_fin: finEssai.toISOString(), essai_formule: essaiFormule },
-                `✅ Essai gratuit ${LIBELLES_FORMULE[essaiFormule]} accordé jusqu'au ${date(finEssai.toISOString())}.`,
+                `Essai gratuit ${LIBELLES_FORMULE[essaiFormule]} accordé jusqu'au ${date(finEssai.toISOString())}.`,
               )
             }
           >
-            {fiche!.essai_en_cours ? "🧪 Remplacer l'essai" : "🧪 Accorder l'essai"}
+            {fiche!.essai_en_cours ? <><Icone nom="recette" /> Remplacer l'essai</> : <><Icone nom="recette" /> Accorder l'essai</>}
           </button>
         </div>
       </>
@@ -540,20 +541,20 @@ export default function FicheBoutique({ id, surFermer, surModifiee }: Props) {
     const droitEnLigne = fiche!.options?.en_ligne?.droit ?? true;
     return (
       <>
-        <h4 className="titre-rubrique-reseau">🌐 Envoi en ligne</h4>
+        <h4 className="titre-rubrique-reseau">Envoi en ligne</h4>
         <p className="note-aide">
           Même avec l'option En ligne (ou en Pro), l'envoi reste éteint tant qu'on ne l'allume pas : certains commerçants
           refusent que leurs données partent sur le serveur.
         </p>
         <CarteOption
-          icone="🌐"
+          icone="enLigne"
           titre="Envoi des données en ligne"
           actif={fiche!.synchro_autorisee}
           libelleOui="Allumé"
           libelleNon="100 % local"
           detail={
             !droitEnLigne && !fiche!.synchro_autorisee
-              ? "🔒 L'option En ligne n'est pas prise : prenez-la ou offrez-la dans « 🧩 Options » avant de l'allumer."
+              ? "L'option En ligne n'est pas prise : prenez-la ou offrez-la dans « Options » avant de l'allumer."
               : fiche!.synchro_autorisee
                 ? "Ventes, stock et fiches envoyés au serveur : sauvegarde en ligne, appli web et mobile à jour."
                 : "Tout reste sur les appareils de la boutique ; seuls le nom et l'abonnement sont en ligne."
@@ -564,7 +565,7 @@ export default function FicheBoutique({ id, surFermer, surModifiee }: Props) {
               : `Passer « ${fiche!.nom} » en 100 % local ? L'appli continue de fonctionner sur ses appareils.`
           }
           enCours={enregistrement || (!droitEnLigne && !fiche!.synchro_autorisee)}
-          onBasculer={(v) => modifier({ synchro_autorisee: v }, v ? "✅ Envoi en ligne allumé." : "Boutique passée en 100 % local.")}
+          onBasculer={(v) => modifier({ synchro_autorisee: v }, v ? "Envoi en ligne allumé." : "Boutique passée en 100 % local.")}
         />
         <dl className="infos infos-ligne">
           <Info libelle="Dernière synchro">{dateHeure(fiche!.derniere_synchro)}</Info>
@@ -577,7 +578,7 @@ export default function FicheBoutique({ id, surFermer, surModifiee }: Props) {
   function optionsPayantes() {
     return (
       <>
-        <h4 className="titre-rubrique-reseau">🧩 Options payantes</h4>
+        <h4 className="titre-rubrique-reseau">Options payantes</h4>
         <p className="note-aide">
           Pour la formule Essentiel : chaque option se prend à part (payée ou offerte), pour une durée, jusqu'à une date ou
           liée à l'abonnement. Toutes sont comprises dans Pro.
@@ -599,7 +600,7 @@ export default function FicheBoutique({ id, surFermer, surModifiee }: Props) {
                       ...(e.nature === "paiement" ? { montant: e.montant, mode: e.mode, reference: e.reference } : {}),
                     }),
                   }),
-                  `✅ ${fiche!.options?.[e.cle]?.libelle ?? "Option"} enregistrée.`,
+                  `${fiche!.options?.[e.cle]?.libelle ?? "Option"} enregistrée.`,
                 ),
               )
             }
@@ -632,26 +633,26 @@ export default function FicheBoutique({ id, surFermer, surModifiee }: Props) {
   function reseau() {
     return (
       <>
-        <h4 className="titre-rubrique-reseau">📶 Réseau de la boutique</h4>
+        <h4 className="titre-rubrique-reseau">Réseau de la boutique</h4>
         <div className={`prochaine-etape prochaine-etape--${fiche!.options?.reseau?.droit ? "ok" : "neutre"}`}>
           <div>
             <span className="libelle-prochaine-etape">Droit au réseau</span>
             <p>
               {(
                 {
-                  pro: "✅ compris dans la formule Pro",
-                  suit: "✅ option Réseau liée à l'abonnement",
-                  payee: `✅ option Réseau prise jusqu'au ${date(fiche!.options?.reseau?.fin ?? null)}`,
-                  exception: "✅ accordé sans paiement",
+                  pro: "compris dans la formule Pro",
+                  suit: "option Réseau liée à l'abonnement",
+                  payee: `option Réseau prise jusqu'au ${date(fiche!.options?.reseau?.fin ?? null)}`,
+                  exception: "accordé sans paiement",
                 } as Record<string, string>
-              )[fiche!.options?.reseau?.source ?? ""] ?? "🔒 option Réseau non prise"}
+              )[fiche!.options?.reseau?.source ?? ""] ?? "option Réseau non prise"}
             </p>
           </div>
         </div>
         {demandeReseau && !fiche!.options?.reseau?.droit && (
           <div className="prochaine-etape prochaine-etape--attention">
             <div>
-              <span className="libelle-prochaine-etape">📨 Demande de la boutique</span>
+              <span className="libelle-prochaine-etape">Demande de la boutique</span>
               <p>
                 Le {date(demandeReseau.date)}
                 {demandeReseau.demandeur ? ` par ${demandeReseau.demandeur}` : ""}
@@ -663,7 +664,7 @@ export default function FicheBoutique({ id, surFermer, surModifiee }: Props) {
                 type="button"
                 className="bouton-primaire"
                 disabled={enregistrement}
-                onClick={() => modifier({ reseau_autorise: true }, "✅ Réseau activé, demande acceptée.")}
+                onClick={() => modifier({ reseau_autorise: true }, "Réseau activé, demande acceptée.")}
               >
                 Accepter et activer
               </button>
@@ -674,7 +675,7 @@ export default function FicheBoutique({ id, surFermer, surModifiee }: Props) {
           </div>
         )}
         <CarteOption
-          icone="🎁"
+          icone="cadeau"
           titre="Réseau accordé sans paiement (exception)"
           actif={fiche!.reseau_autorise}
           libelleOui="Accordé"
@@ -684,7 +685,7 @@ export default function FicheBoutique({ id, surFermer, surModifiee }: Props) {
               ? "Inutile ici : la boutique a déjà droit au réseau."
               : fiche!.reseau_autorise
                 ? "Accordé sans paiement : les appareils de la boutique peuvent se relier sans internet."
-                : "Pour vendre l'option : « 🧩 Options ». Ou accordez-la ici sans paiement (geste commercial)."
+                : "Pour vendre l'option : « Options ». Ou accordez-la ici sans paiement (geste commercial)."
           }
           confirmation={(v) =>
             v
@@ -693,7 +694,7 @@ export default function FicheBoutique({ id, surFermer, surModifiee }: Props) {
           }
           dangereuxSiActif
           enCours={enregistrement}
-          onBasculer={(v) => modifier({ reseau_autorise: v }, v ? "✅ Réseau activé." : "Réseau désactivé.")}
+          onBasculer={(v) => modifier({ reseau_autorise: v }, v ? "Réseau activé." : "Réseau désactivé.")}
         />
         <h4>Demandes de la boutique</h4>
         {fiche!.demandes_reseau && fiche!.demandes_reseau.length > 0 ? (
@@ -735,7 +736,7 @@ export default function FicheBoutique({ id, surFermer, surModifiee }: Props) {
   function utilisateurs() {
     return (
       <>
-        <h4 className="titre-rubrique-reseau">👥 Utilisateurs ({fiche!.utilisateurs.length})</h4>
+        <h4 className="titre-rubrique-reseau">Utilisateurs ({fiche!.utilisateurs.length})</h4>
         <div className="defilement-tableau">
           <table className="tableau">
             <thead>
@@ -761,7 +762,7 @@ export default function FicheBoutique({ id, surFermer, surModifiee }: Props) {
           </table>
         </div>
         {fiche!.peut.comptes && (
-          <p className="note-aide">Pour réinitialiser un mot de passe : menu 🔑 Comptes et mots de passe.</p>
+          <p className="note-aide">Pour réinitialiser un mot de passe : menu Comptes et mots de passe.</p>
         )}
         <h4>Postes synchronisés ({fiche!.postes.length})</h4>
         {fiche!.postes.length === 0 ? (
@@ -785,7 +786,7 @@ export default function FicheBoutique({ id, surFermer, surModifiee }: Props) {
     const registre = fiche!.registre_abonnement ?? [];
     return (
       <>
-        <h4 className="titre-rubrique-reseau">🧾 Historique de l'abonnement</h4>
+        <h4 className="titre-rubrique-reseau">Historique de l'abonnement</h4>
         {registre.length === 0 ? (
           <p className="vide">Aucune ligne.</p>
         ) : (
@@ -833,20 +834,20 @@ export default function FicheBoutique({ id, surFermer, surModifiee }: Props) {
     historique,
   };
   const rubriques = [
-    { cle: "apercu" as const, label: "🧭 Vue d'ensemble" },
+    { cle: "apercu" as const, label: "Vue d'ensemble" },
     ...(fiche.peut.paiements
       ? [
-          { cle: "abonnement" as const, label: "💳 Abonnement", compteur: fiche.paiements_declares_en_attente || undefined },
-          { cle: "essai" as const, label: "🧪 Essai gratuit" },
-          { cle: "optionsPayantes" as const, label: "🧩 Options" },
+          { cle: "abonnement" as const, label: "Abonnement", compteur: fiche.paiements_declares_en_attente || undefined },
+          { cle: "essai" as const, label: "Essai gratuit" },
+          { cle: "optionsPayantes" as const, label: "Options" },
         ]
       : []),
-    { cle: "options" as const, label: "🌐 Envoi en ligne" },
+    { cle: "options" as const, label: "Envoi en ligne" },
     ...(fiche.peut.demandes_reseau
-      ? [{ cle: "reseau" as const, label: "📶 Réseau", compteur: fiche.demandes_reseau_en_attente || undefined }]
+      ? [{ cle: "reseau" as const, label: "Réseau", compteur: fiche.demandes_reseau_en_attente || undefined }]
       : []),
-    { cle: "utilisateurs" as const, label: "👥 Utilisateurs" },
-    ...(fiche.registre_abonnement ? [{ cle: "historique" as const, label: "🧾 Historique" }] : []),
+    { cle: "utilisateurs" as const, label: "Utilisateurs" },
+    ...(fiche.registre_abonnement ? [{ cle: "historique" as const, label: "Historique" }] : []),
   ];
 
   return (
@@ -855,7 +856,7 @@ export default function FicheBoutique({ id, surFermer, surModifiee }: Props) {
         <BarreRubriques
           etiquette="Abonnement"
           etat={`${LIBELLES_FORMULE[fiche.formule_effective]}${fiche.essai_en_cours ? " · essai" : ""}`}
-          details={[fiche.abonnement.libelle, fiche.synchro_autorisee ? "🌐 en ligne" : "🔒 100 % local"]}
+          details={[fiche.abonnement.libelle, fiche.synchro_autorisee ? "en ligne" : "100 % local"]}
           ton={fiche.abonnement.niveau === "grace" || fiche.abonnement.niveau === "bloque" ? "alerte" : "ok"}
           rubriques={rubriques}
           active={rubrique}

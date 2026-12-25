@@ -1,0 +1,261 @@
+/* Caisse > Ajouter des articles : affichage « Photos » (components/GrilleArticles.tsx).
+   Importé par client-electron et client-web, après index.css. */
+.bascule-affichage-articles {
+  margin-left: 0;
+  flex-shrink: 0;
+}
+
+.categories-articles {
+  display: flex;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  gap: 0.4rem;
+  max-height: 5rem;
+  overflow-y: auto;
+}
+
+.categories-articles button,
+.categories-articles button:hover:not(:disabled) {
+  flex-shrink: 0;
+  padding: 0.4rem 0.85rem;
+  border: 1px solid var(--gris-300);
+  border-radius: 0;
+  background: var(--surface);
+  box-shadow: none;
+  transform: none;
+  color: var(--gris-700);
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.categories-articles button:hover:not(:disabled) {
+  border-color: var(--couleur-primaire);
+}
+
+.categories-articles button.actif,
+.categories-articles button.actif:hover:not(:disabled) {
+  border-color: var(--couleur-primaire);
+  background: var(--couleur-primaire-clair);
+  color: var(--couleur-primaire);
+}
+
+.grille-articles {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  align-content: start;
+  gap: 0.75rem;
+  padding: 2px 0.3rem 2px 2px;
+}
+
+.grille-articles > .liste-vide {
+  grid-column: 1 / -1;
+}
+
+.carte-article {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  border: 1px solid var(--gris-200);
+  background: var(--surface);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 235px;
+}
+
+.carte-article:hover {
+  border-color: var(--couleur-primaire);
+}
+
+.carte-article--choisie {
+  border-color: var(--couleur-primaire);
+  outline: 2px solid var(--couleur-primaire);
+  outline-offset: -2px;
+}
+
+.carte-article .carte-article-zone,
+.carte-article .carte-article-zone:hover:not(:disabled) {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0.2rem;
+  width: 100%;
+  min-width: 0;
+  padding: 0.5rem;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+  color: var(--gris-900);
+  font-weight: 400;
+  text-align: left;
+  white-space: normal;
+}
+
+.carte-article-photo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 1;
+  margin-bottom: 0.25rem;
+  overflow: hidden;
+  background: var(--gris-100);
+}
+
+.carte-article-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.carte-article-lettre {
+  color: var(--gris-400);
+  font-size: 2.6rem;
+  font-weight: 700;
+}
+
+.carte-article-nom {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.carte-article-prix {
+  margin-top: auto;
+  color: var(--couleur-primaire);
+  font-weight: 700;
+}
+
+.carte-article-stock {
+  color: var(--gris-600);
+  font-size: 0.8rem;
+}
+
+.carte-article--rupture .carte-article-photo,
+.carte-article--rupture .carte-article-nom,
+.carte-article--rupture .carte-article-prix {
+  opacity: 0.45;
+}
+
+/* − 2 + : posé au bas de la photo, la carte ne change pas de taille. */
+.carte-article-quantite {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  right: 0.5rem;
+  aspect-ratio: 1;
+  display: flex;
+  align-items: flex-end;
+  pointer-events: none;
+}
+
+.carte-article-quantite > * {
+  pointer-events: auto;
+}
+
+.carte-article-quantite button,
+.carte-article-quantite button:hover:not(:disabled) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: var(--couleur-primaire);
+  box-shadow: none;
+  transform: none;
+  color: #fff;
+}
+
+.carte-article-quantite input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  height: 2.5rem;
+  padding: 0;
+  border: none;
+  background: var(--surface);
+  color: var(--gris-900);
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-align: center;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.carte-article-quantite input::-webkit-inner-spin-button {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .bascule-affichage-articles button {
+    flex: 1;
+  }
+
+  .categories-articles {
+    flex-wrap: nowrap;
+    max-height: none;
+    overflow-x: auto;
+  }
+
+  .grille-articles {
+    flex: none;
+    overflow: visible;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    padding: 2px;
+  }
+
+  /* Toute la fenêtre défile ; les catégories restent en haut, le bouton en bas. */
+  .modale-corps:has(> .grille-articles) {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .modale-corps:has(> .grille-articles) > .ajustements-modale,
+  .modale-corps:has(> .grille-articles) .ajustements-modale-corps {
+    display: contents;
+  }
+
+  .modale-corps:has(> .grille-articles) .remise-globale-entete {
+    margin-top: 1rem;
+  }
+
+  .modale-corps:has(> .grille-articles) > .categories-articles {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding: 0.5rem 0;
+    background: var(--surface);
+  }
+
+  .modale-corps:has(> .grille-articles) > .message-erreur {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+  }
+
+  .modale-corps:has(> .grille-articles) .ajustements-modale-corps > .bouton-valider {
+    order: 1;
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    flex-shrink: 0;
+    margin: 0 -1.4rem;
+    width: auto;
+    min-height: 3rem;
+  }
+}

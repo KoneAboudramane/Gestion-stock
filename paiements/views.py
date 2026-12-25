@@ -201,7 +201,7 @@ def retour_paiement(request):
     if paiement is None:
         return _page("Paiement", "Ce paiement est introuvable.")
     if paiement.statut == PaiementEnLigne.Statut.REUSSI:
-        return _page("Paiement réussi ✅", "Votre abonnement est prolongé. Vous pouvez fermer cette page et revenir dans Nafa Boutik.")
+        return _page("Paiement réussi", "Votre abonnement est prolongé. Vous pouvez fermer cette page et revenir dans Nafa Boutik.")
     if paiement.statut == PaiementEnLigne.Statut.ECHOUE:
         return _page("Paiement non abouti", "Aucun montant n'a été validé. Vous pouvez réessayer depuis Nafa Boutik.")
     return _page("Paiement en cours de vérification", "Revenez dans Nafa Boutik : votre abonnement sera prolongé dès la confirmation.")
@@ -222,7 +222,7 @@ def simulateur_paiement(request, reference):
         confirmer_paiement_en_ligne(reference)
         return HttpResponseRedirect(paiement.donnees_brutes.get("url_retour") or "/")
     return _page(
-        "🧪 Paiement simulé",
+        "Paiement simulé",
         f"{paiement.boutique.nom} — {paiement.montant:.0f} {paiement.devise} "
         f"({paiement.option or paiement.formule}, {paiement.duree_mois} mois), "
         + escape(f"Mobile Money {paiement.numero_payeur}" if paiement.moyen == "mobile_money" else "carte bancaire")

@@ -41,6 +41,7 @@ import ModaleEcheancier from "../components/ModaleEcheancier";
 import FiltrePeriodeHistorique from "../components/FiltrePeriodeHistorique";
 import { bornesPeriode, dansPeriode, jourLocal, type PeriodeHistorique } from "../lib/periode";
 import { tuileFiltre } from "../lib/tuileFiltre";
+import Icone, { type NomIcone } from "../components/Icone";
 
 function libelleStatutCommande(statut: StatutCommande): string {
   if (statut === "brouillon") return "Brouillon";
@@ -219,7 +220,7 @@ function FormulaireCommande({
 
             <div className="recherche-commande-combobox recherche-mouvement-groupe">
               <input
-                placeholder="🔍 Rechercher un article à commander…"
+                placeholder="Rechercher un article à commander…"
                 value={terme}
                 onChange={(e) => setTerme(e.target.value)}
                 onFocus={() => setDropdownOuvert(true)}
@@ -232,7 +233,7 @@ function FormulaireCommande({
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={ouvrirTousLesArticles}
               >
-                ☰ Voir tout
+                <Icone nom="liste" /> Voir tout
               </button>
               {terme.trim() && dropdownOuvert && (
                 <ul className="resultats-recherche">
@@ -306,7 +307,7 @@ function FormulaireCommande({
                         title="Retirer de la liste"
                         onClick={() => retirerLigne(l.varianteId)}
                       >
-                        ✕
+                        <Icone nom="fermer" />
                       </button>
                     </td>
                   </tr>
@@ -514,7 +515,7 @@ function ApercuCommandesGroupees({
                   title="Retirer de la liste"
                   onClick={() => retirerLigne(l.varianteId)}
                 >
-                  ✕
+                  <Icone nom="fermer" />
                 </button>
               </td>
             </tr>
@@ -575,15 +576,15 @@ function ConfirmationReception({
 }
 
 const LIBELLES_ETAPE: Record<string, string> = {
-  creee: "📝 Créée",
-  modifiee: "✏️ Modifiée",
-  commandee: "📨 Passée en commandée",
-  reception: "📥 Réception",
-  reception_annulee: "⛔ Réception annulée",
-  retour: "↩️ Retour fournisseur",
-  paiement: "💰 Paiement",
-  paiement_annule: "🚫 Paiement annulé",
-  annulee: "❌ Commande annulée",
+  creee: "Créée",
+  modifiee: "Modifiée",
+  commandee: "Passée en commandée",
+  reception: "Réception",
+  reception_annulee: "Réception annulée",
+  retour: "Retour fournisseur",
+  paiement: "Paiement",
+  paiement_annule: "Paiement annulé",
+  annulee: "Commande annulée",
 };
 
 // Exporté aussi pour ouvrir une réception depuis Stock → Mouvements.
@@ -982,7 +983,7 @@ export function DetailCommande({
                   className={sectionHistorique === "suivi" ? "actif" : ""}
                   onClick={() => setSectionHistorique("suivi")}
                 >
-                  <span className="icone-menu-modale">🧭</span>
+                  <span className="icone-menu-modale"><Icone nom="apercu" /></span>
                   Suivi
                   <span className="compteur-menu-modale">{suivi.length}</span>
                 </button>
@@ -991,7 +992,7 @@ export function DetailCommande({
                   className={sectionHistorique === "receptions" ? "actif" : ""}
                   onClick={() => setSectionHistorique("receptions")}
                 >
-                  <span className="icone-menu-modale">📥</span>
+                  <span className="icone-menu-modale"><Icone nom="recevoir" /></span>
                   Réceptions
                   <span className="compteur-menu-modale">{receptions.length}</span>
                 </button>
@@ -1000,7 +1001,7 @@ export function DetailCommande({
                   className={sectionHistorique === "paiements" ? "actif" : ""}
                   onClick={() => setSectionHistorique("paiements")}
                 >
-                  <span className="icone-menu-modale">💰</span>
+                  <span className="icone-menu-modale"><Icone nom="argent" /></span>
                   Paiements fournisseur
                   <span className="compteur-menu-modale">{paiementsCommande.length}</span>
                 </button>
@@ -1203,12 +1204,12 @@ export function DetailCommande({
                     }
                     title="Espèces : l'argent sort de la caisse du dépôt"
                   >
-                    <option value="especes">💵 Espèces (caisse)</option>
-                    <option value="mobile_money">📱 Mobile Money</option>
-                    <option value="banque">🏦 Banque</option>
+                    <option value="especes">Espèces (caisse)</option>
+                    <option value="mobile_money">Mobile Money</option>
+                    <option value="banque">Banque</option>
                     {soldeCompteFournisseur > 0 && (
                       <option value="compte_fournisseur">
-                        👛 Compte fournisseur (disponible {formaterMontant(soldeCompteFournisseur)})
+                        Compte fournisseur (disponible {formaterMontant(soldeCompteFournisseur)})
                       </option>
                     )}
                   </select>
@@ -1296,7 +1297,7 @@ export function DetailCommande({
                       />
                       {prixInvalide && (
                         <span className="badge-rupture" title="Prix de vente inférieur au prix d'achat">
-                          ⚠
+                          <Icone nom="attention" />
                         </span>
                       )}
                     </td>
@@ -1331,11 +1332,11 @@ export function DetailCommande({
 }
 
 const SECTIONS = [
-  { cle: "commandes", label: "Commandes", icone: "📦" },
-  { cle: "reception", label: "Réceptionner", icone: "📥" },
-  { cle: "historique", label: "Historique", icone: "🗂️" },
-  { cle: "fournisseurs", label: "Fournisseurs", icone: "🚚" },
-  { cle: "dettes", label: "Dettes", icone: "💰" },
+  { cle: "commandes", label: "Commandes", icone: "stock" },
+  { cle: "reception", label: "Réceptionner", icone: "recevoir" },
+  { cle: "historique", label: "Historique", icone: "historique" },
+  { cle: "fournisseurs", label: "Fournisseurs", icone: "achats" },
+  { cle: "dettes", label: "Dettes", icone: "argent" },
 ] as const;
 
 export type Onglet = (typeof SECTIONS)[number]["cle"];
@@ -1478,11 +1479,11 @@ function OngletCommandes({
       )}
       <div className="tuiles-fiche">
         <div {...tuileFiltre(statut === "brouillon" && !recuMoisSeulement, () => basculerStatut("brouillon"))}>
-          <span className="sous-info">📝 Brouillons</span>
+          <span className="sous-info">Brouillons</span>
           <strong>{brouillons.length}</strong>
         </div>
         <div {...tuileFiltre(statut === "commandee" && !recuMoisSeulement, () => basculerStatut("commandee"))}>
-          <span className="sous-info">📨 À recevoir</span>
+          <span className="sous-info">À recevoir</span>
           <strong>
             {aRecevoir.length} · {somme(aRecevoir.map((c) => c.quantiteCommandee - c.quantiteRecue))} article(s)
           </strong>
@@ -1493,13 +1494,13 @@ function OngletCommandes({
             setRecuMoisSeulement(!recuMoisSeulement);
           })}
         >
-          <span className="sous-info">📥 Reçu ce mois</span>
+          <span className="sous-info">Reçu ce mois</span>
           <strong>
             {formaterMontant(recuMois)} {devise}
           </strong>
         </div>
         <div className="tuile-fiche">
-          <span className="sous-info">💰 Engagé (pas encore reçu)</span>
+          <span className="sous-info">Engagé (pas encore reçu)</span>
           <strong>
             {formaterMontant(somme(aRecevoir.map((c) => Math.max(0, c.total - c.valeurRecue))))} {devise}
           </strong>
@@ -1588,7 +1589,7 @@ function OngletCommandes({
                         passerEnCommandee(c);
                       }}
                     >
-                      📨 Commander
+                      <Icone nom="envoyer" /> Commander
                     </button>
                   )}
                   {peutGerer && c.statut === "commandee" && (
@@ -1602,7 +1603,7 @@ function OngletCommandes({
                         setCommandeSelectionneeId(c.id);
                       }}
                     >
-                      📥 Recevoir
+                      <Icone nom="recevoir" /> Recevoir
                     </button>
                   )}</td>
               </tr>
@@ -1712,21 +1713,21 @@ function OngletReception({ session }: { session: Session }) {
     <div className="liste-dettes-credits">
       <div className="tuiles-fiche">
         <div className="tuile-fiche">
-          <span className="sous-info">📨 Commandes à recevoir</span>
+          <span className="sous-info">Commandes à recevoir</span>
           <strong>{commandes.length}</strong>
         </div>
         <div className="tuile-fiche">
-          <span className="sous-info">📦 Articles restants</span>
+          <span className="sous-info">Articles restants</span>
           <strong>{somme(commandes.map((c) => c.quantiteCommandee - c.quantiteRecue))}</strong>
         </div>
         <div className="tuile-fiche">
-          <span className="sous-info">💰 Valeur restante</span>
+          <span className="sous-info">Valeur restante</span>
           <strong>
             {formaterMontant(somme(commandes.map(resteValeur)))} {devise}
           </strong>
         </div>
         <div className={`tuile-fiche${plusAncienne > SEUIL_ATTENTE_JOURS ? " tuile-fiche--alerte" : ""}`}>
-          <span className="sous-info">⏳ Plus ancienne attente</span>
+          <span className="sous-info">Plus ancienne attente</span>
           <strong>
             {commandes.length === 0 ? "—" : `${plusAncienne} jour${plusAncienne > 1 ? "s" : ""}`}
           </strong>
@@ -1785,7 +1786,7 @@ function OngletReception({ session }: { session: Session }) {
                       setCommandeSelectionneeId(c.id);
                     }}
                   >
-                    📥 Recevoir
+                    <Icone nom="recevoir" /> Recevoir
                   </button></td>
               </tr>
             ))}
@@ -2028,7 +2029,7 @@ function FormulaireFournisseursGroupe({
                     title="Retirer de la liste"
                     onClick={() => retirerLigne(l.id)}
                   >
-                    ✕
+                    <Icone nom="fermer" />
                   </button>
                 </td>
               </tr>
@@ -2190,21 +2191,21 @@ function OngletFournisseurs({ session }: { session: Session }) {
     <div className="liste-dettes-credits">
       <div className="tuiles-fiche">
         <div {...tuileFiltre(filtreCarte === null, () => setFiltreCarte(null))}>
-          <span className="sous-info">🚚 Fournisseurs</span>
+          <span className="sous-info">Fournisseurs</span>
           <strong>{fournisseurs.length}</strong>
         </div>
         <div {...tuileFiltre(filtreCarte === "du", () => basculerCarte("du"))}>
-          <span className="sous-info">💰 Total dû</span>
+          <span className="sous-info">Total dû</span>
           <strong>
             {formaterMontant(somme(fournisseurs.map((f) => statsDe(f.nom).du)))} {devise}
           </strong>
         </div>
         <div {...tuileFiltre(filtreCarte === "retard", () => basculerCarte("retard"), avecRetard > 0 ? "tuile-fiche--alerte" : "")}>
-          <span className="sous-info">🔴 Avec un retard</span>
+          <span className="sous-info">Avec un retard</span>
           <strong>{avecRetard}</strong>
         </div>
         <div {...tuileFiltre(filtreCarte === "mois", () => basculerCarte("mois"))}>
-          <span className="sous-info">📦 Acheté ce mois</span>
+          <span className="sous-info">Acheté ce mois</span>
           <strong>
             {formaterMontant(acheteMois)} {devise}
           </strong>
@@ -2370,13 +2371,13 @@ function OngletFournisseurs({ session }: { session: Session }) {
                     <span className="actions-ligne" onClick={(e) => e.stopPropagation()}>
                       {f.telephone && (
                         <button type="button" className="lien-icone" title="Écrire sur WhatsApp" onClick={() => ecrire(f)}>
-                          📲
+                          <Icone nom="messages" />
                         </button>
                       )}
                       {peutGerer && (
                         <>
                           <button type="button" className="lien-icone" title="Modifier" onClick={() => commencerEdition(f)}>
-                            ✎
+                            <Icone nom="modifier" />
                           </button>
                           <button
                             type="button"
@@ -2387,7 +2388,7 @@ function OngletFournisseurs({ session }: { session: Session }) {
                               setASupprimer(f);
                             }}
                           >
-                            ×
+                            <Icone nom="supprimer" />
                           </button>
                         </>
                       )}
@@ -2519,7 +2520,7 @@ function ModaleFicheFournisseur({
               className={ongletFiche === "commandes" ? "actif" : ""}
               onClick={() => setOngletFiche("commandes")}
             >
-              <span className="icone-menu-modale">🧾</span>
+              <span className="icone-menu-modale"><Icone nom="facture" /></span>
               Commandes
               <span className="compteur-menu-modale">{triees.length}</span>
             </button>
@@ -2528,7 +2529,7 @@ function ModaleFicheFournisseur({
               className={ongletFiche === "dettes" ? "actif" : ""}
               onClick={() => setOngletFiche("dettes")}
             >
-              <span className="icone-menu-modale">💰</span>
+              <span className="icone-menu-modale"><Icone nom="argent" /></span>
               Dettes en cours
               <span className="compteur-menu-modale">{dettesEnCours.length}</span>
             </button>
@@ -2537,22 +2538,22 @@ function ModaleFicheFournisseur({
               className={ongletFiche === "compte" ? "actif" : ""}
               onClick={() => setOngletFiche("compte")}
             >
-              <span className="icone-menu-modale">📄</span>
+              <span className="icone-menu-modale"><Icone nom="document" /></span>
               Compte
             </button>
           </nav>
         <div className="modale-corps">
           <div className="cartes-fiche">
             <section className="carte-fiche">
-              <h4>🚚 Coordonnées</h4>
+              <h4>Coordonnées</h4>
               <strong>{fournisseur.nom}</strong>
-              <span>📞 {fournisseur.telephone || "Téléphone non renseigné"}</span>
-              <span>👤 {fournisseur.contact || "Contact non renseigné"}</span>
-              <span>📍 {fournisseur.adresse || "Adresse non renseignée"}</span>
+              <span>{fournisseur.telephone || "Téléphone non renseigné"}</span>
+              <span>{fournisseur.contact || "Contact non renseigné"}</span>
+              <span>{fournisseur.adresse || "Adresse non renseignée"}</span>
               <span className="actions-ligne">
                 {fournisseur.telephone && (
                   <button type="button" onClick={onEcrire}>
-                    📲 WhatsApp
+                    <Icone nom="messages" /> WhatsApp
                   </button>
                 )}
                 {peutGerer && (
@@ -2564,23 +2565,23 @@ function ModaleFicheFournisseur({
             </section>
             <div className="tuiles-fiche tuiles-fiche--carte">
               <div className="tuile-fiche">
-                <span className="sous-info">📦 Total acheté</span>
+                <span className="sous-info">Total acheté</span>
                 <strong>
                   {formaterMontant(achete)} {devise}
                 </strong>
               </div>
               <div className="tuile-fiche">
-                <span className="sous-info">🧾 Commandes</span>
+                <span className="sous-info">Commandes</span>
                 <strong>{valides.length}</strong>
               </div>
               <div className="tuile-fiche">
-                <span className="sous-info">✅ Payé</span>
+                <span className="sous-info">Payé</span>
                 <strong>
                   {formaterMontant(Math.max(0, achete - du))} {devise}
                 </strong>
               </div>
               <div className={`tuile-fiche${dettesEnCours.some((d) => d.prochaineEcheance?.enRetard) ? " tuile-fiche--alerte" : ""}`}>
-                <span className="sous-info">💰 Reste dû</span>
+                <span className="sous-info">Reste dû</span>
                 <strong>
                   {formaterMontant(du)} {devise}
                 </strong>
@@ -2900,15 +2901,15 @@ function ModaleDette({
           </div>
           <div className="cartes-fiche">
             <section className="carte-fiche">
-              <h4>🚚 Fournisseur</h4>
+              <h4>Fournisseur</h4>
               <strong>{dette.fournisseurNom}</strong>
-              <span>📞 {fournisseur?.telephone || "Téléphone non renseigné"}</span>
-              <span>👤 {fournisseur?.contact || "Contact non renseigné"}</span>
-              {fournisseur?.adresse && <span>📍 {fournisseur.adresse}</span>}
+              <span>{fournisseur?.telephone || "Téléphone non renseigné"}</span>
+              <span>{fournisseur?.contact || "Contact non renseigné"}</span>
+              {fournisseur?.adresse && <span>{fournisseur.adresse}</span>}
             </section>
             {peutGerer && dette.statut === "en_cours" ? (
               <section className="carte-fiche carte-fiche--action">
-                <h4>💸 Rembourser</h4>
+                <h4>Rembourser</h4>
                 <div className="ligne-champs-fiche">
                   <ChampMontant placeholder="Montant" value={montant} onChange={setMontant} />
                   <button type="button" onClick={() => setMontant(String(dette.solde))}>
@@ -2923,7 +2924,7 @@ function ModaleDette({
                       </option>
                     ))}
                     {soldeCompte > 0 && (
-                      <option value="compte_fournisseur">👛 Compte fournisseur (disponible {formaterMontant(soldeCompte)})</option>
+                      <option value="compte_fournisseur">Compte fournisseur (disponible {formaterMontant(soldeCompte)})</option>
                     )}
                   </select>
                   {!session.depotId && (
@@ -2950,7 +2951,7 @@ function ModaleDette({
               </section>
             ) : (
               <section className="carte-fiche">
-                <h4>{dette.statut === "solde" ? "✅ Dette soldée" : "💸 Remboursement"}</h4>
+                <h4>{dette.statut === "solde" ? "Dette soldée" : "Remboursement"}</h4>
                 <span className="sous-info">
                   {dette.statut === "solde"
                     ? `Tout a été payé (dernière mise à jour le ${new Date(dette.dateModification).toLocaleDateString("fr-FR")}).`
@@ -2963,7 +2964,7 @@ function ModaleDette({
           <div className="cartes-liens-fiche">
             <button type="button" className="carte-lien-fiche" onClick={() => setPlanification(true)} disabled={!(echeances.length > 0 || (peutGerer && dette.statut === "en_cours"))}>
               <span className="carte-lien-fiche-icone" aria-hidden="true">
-                📅
+                <Icone nom="calendrier" />
               </span>
               <span className="carte-lien-fiche-corps">
                 <strong>Échéancier</strong>
@@ -2975,7 +2976,7 @@ function ModaleDette({
             </button>
             <button type="button" className="carte-lien-fiche" onClick={() => setTracesOuvertes(true)} disabled={false}>
               <span className="carte-lien-fiche-icone" aria-hidden="true">
-                🧾
+                <Icone nom="facture" />
               </span>
               <span className="carte-lien-fiche-corps">
                 <strong>Traces des paiements</strong>
@@ -3051,7 +3052,7 @@ function ModaleDette({
                                     setAAnnuler(t.paiement);
                                   }}
                                 >
-                                  ×
+                                  <Icone nom="fermer" />
                                 </button>
                               )}
                             </td>
@@ -3173,7 +3174,7 @@ function OngletDettes({ session }: { session: Session }) {
       )}
       <div className="tuiles-fiche">
         <div className="tuile-fiche">
-          <span className="sous-info">💰 Total dû</span>
+          <span className="sous-info">Total dû</span>
           <strong>
             {formaterMontant(somme(enCours.map((d) => d.solde)))} {devise}
           </strong>
@@ -3184,15 +3185,15 @@ function OngletDettes({ session }: { session: Session }) {
             setStatut(statut === "en_cours" && !retardSeulement ? "" : "en_cours");
           })}
         >
-          <span className="sous-info">📄 Dettes en cours</span>
+          <span className="sous-info">Dettes en cours</span>
           <strong>{enCours.length}</strong>
         </div>
         <div {...tuileFiltre(retardSeulement, () => setRetardSeulement(!retardSeulement), enRetard > 0 ? "tuile-fiche--alerte" : "")}>
-          <span className="sous-info">🔴 En retard</span>
+          <span className="sous-info">En retard</span>
           <strong>{enRetard}</strong>
         </div>
         <div className="tuile-fiche">
-          <span className="sous-info">✅ Remboursé ce mois</span>
+          <span className="sous-info">Remboursé ce mois</span>
           <strong>
             {formaterMontant(rembourseMois)} {devise}
           </strong>
@@ -3582,7 +3583,7 @@ function ModaleDetailReception({
               <>
                 {resteARetourner && (
                   <button type="button" onClick={() => setAfficherRetour(true)}>
-                    ↩ Retour fournisseur
+                    <Icone nom="retour" /> Retour fournisseur
                   </button>
                 )}
                 {!aDesRetours && (
@@ -4051,47 +4052,47 @@ export function ModaleHistoriqueAchats({
   const paiementsValides = paiementsFiltres.filter((x) => !x.annulee);
   // Cartes qui filtrent : « Commandes » / « Réceptions » (tout) et « Annulées » ; les autres restent informatives.
   function proprietesTuileHistorique(libelle: string) {
-    if (section === "commandes" && libelle === "🧾 Commandes") return tuileFiltre(!statut, () => setStatut(""));
-    if (section === "commandes" && libelle === "❌ Annulées")
+    if (section === "commandes" && libelle === "Commandes") return tuileFiltre(!statut, () => setStatut(""));
+    if (section === "commandes" && libelle === "Annulées")
       return tuileFiltre(statut === "annulee", () => setStatut(statut === "annulee" ? "" : "annulee"));
-    if (section === "receptions" && libelle === "📥 Réceptions")
+    if (section === "receptions" && libelle === "Réceptions")
       return tuileFiltre(!receptionsAnnulees, () => setReceptionsAnnulees(false));
-    if (section === "receptions" && libelle === "❌ Annulées")
+    if (section === "receptions" && libelle === "Annulées")
       return tuileFiltre(receptionsAnnulees, () => setReceptionsAnnulees(!receptionsAnnulees));
     return { className: "tuile-fiche" };
   }
   const tuilesSection: [string, string][] =
     section === "commandes"
       ? [
-          ["🧾 Commandes", String(commandesFiltrees.length)],
-          ["💰 Commandé", montant(somme(commandesValides.map((c) => c.total)))],
-          ["📥 Reçu", montant(somme(commandesValides.map((c) => c.valeurRecue)))],
-          ["❌ Annulées", String(commandesFiltrees.length - commandesValides.length)],
+          ["Commandes", String(commandesFiltrees.length)],
+          ["Commandé", montant(somme(commandesValides.map((c) => c.total)))],
+          ["Reçu", montant(somme(commandesValides.map((c) => c.valeurRecue)))],
+          ["Annulées", String(commandesFiltrees.length - commandesValides.length)],
         ]
       : section === "receptions"
         ? [
-            ["📥 Réceptions", String(receptionsFiltrees.length)],
-            ["📦 Valeur reçue", montant(somme(receptionsValides.map((r) => r.valeurRecue)))],
-            ["💵 Payé à la réception", montant(somme(receptionsValides.map((r) => r.montantPaye)))],
-            ["❌ Annulées", String(receptionsFiltrees.length - receptionsValides.length)],
+            ["Réceptions", String(receptionsFiltrees.length)],
+            ["Valeur reçue", montant(somme(receptionsValides.map((r) => r.valeurRecue)))],
+            ["Payé à la réception", montant(somme(receptionsValides.map((r) => r.montantPaye)))],
+            ["Annulées", String(receptionsFiltrees.length - receptionsValides.length)],
           ]
         : section === "paiements"
           ? [
-              ["💰 Total payé", montant(somme(paiementsValides.map((x) => x.montant)))],
-              ["🚚 Fournisseurs payés", String(paiementsParFournisseur.length)],
-              ["🧾 Paiements", String(paiementsValides.length)],
-              ["⬆️ Plus gros paiement", montant(paiementsValides.length ? Math.max(...paiementsValides.map((x) => x.montant)) : 0)],
+              ["Total payé", montant(somme(paiementsValides.map((x) => x.montant)))],
+              ["Fournisseurs payés", String(paiementsParFournisseur.length)],
+              ["Paiements", String(paiementsValides.length)],
+              ["Plus gros paiement", montant(paiementsValides.length ? Math.max(...paiementsValides.map((x) => x.montant)) : 0)],
             ]
           : section === "dettes"
             ? [
-                ["🧾 Dettes soldées", String(dettesSoldees.length)],
-                ["🚚 Fournisseurs", String(dettesParFournisseur.length)],
-                ["✅ Montant réglé", montant(somme(dettesSoldees.map((d) => Number(d.montant))))],
+                ["Dettes soldées", String(dettesSoldees.length)],
+                ["Fournisseurs", String(dettesParFournisseur.length)],
+                ["Montant réglé", montant(somme(dettesSoldees.map((d) => Number(d.montant))))],
               ]
             : [
-                ["↩️ Retours", String(retoursFiltres.length)],
-                ["💸 Montant retourné", montant(somme(retoursFiltres.map((r) => r.montant)))],
-                ["🎁 Avoirs à récupérer", montant(somme(retoursFiltres.map((r) => r.avoir)))],
+                ["Retours", String(retoursFiltres.length)],
+                ["Montant retourné", montant(somme(retoursFiltres.map((r) => r.montant)))],
+                ["Avoirs à récupérer", montant(somme(retoursFiltres.map((r) => r.avoir)))],
               ];
 
   const jour = (iso: string) => (iso ? new Date(iso).toLocaleDateString("fr-FR") : "");
@@ -4212,12 +4213,12 @@ export function ModaleHistoriqueAchats({
                 })),
               };
 
-  const menu: [SectionHistoriqueAchats, string, string, number][] = [
-    ["commandes", "📦", "Commandes", commandesFiltrees.length],
-    ["receptions", "📥", "Réceptions", receptionsFiltrees.length],
-    ["paiements", "💰", "Paiements fournisseur", paiementsParFournisseur.length],
-    ["dettes", "🧾", "Dettes soldées", dettesParFournisseur.length],
-    ["retours", "↩️", "Retours fournisseur", retoursFiltres.length],
+  const menu: [SectionHistoriqueAchats, NomIcone, string, number][] = [
+    ["commandes", "stock", "Commandes", commandesFiltrees.length],
+    ["receptions", "recevoir", "Réceptions", receptionsFiltrees.length],
+    ["paiements", "argent", "Paiements fournisseur", paiementsParFournisseur.length],
+    ["dettes", "facture", "Dettes soldées", dettesParFournisseur.length],
+    ["retours", "retour", "Retours fournisseur", retoursFiltres.length],
   ];
 
   return (
@@ -4276,7 +4277,7 @@ export function ModaleHistoriqueAchats({
                 className={section === valeur ? "actif" : ""}
                 onClick={() => setSection(valeur)}
               >
-                <span className="icone-menu-modale">{icone}</span>
+                <span className="icone-menu-modale"><Icone nom={icone} /></span>
                 {libelle}
                 <span className="compteur-menu-modale">{nombre}</span>
               </button>
@@ -4728,7 +4729,7 @@ export default function Achats({
             {s.cle === "reception" && compteReception > 0 && (
               <span className="badge-compte-carte">{compteReception > 99 ? "99+" : compteReception}</span>
             )}
-            <span className="icone-document-comptable">{s.icone}</span>
+            <span className="icone-document-comptable"><Icone nom={s.icone} /></span>
             {s.label}
           </button>
         ))}

@@ -13,6 +13,7 @@ import {
 } from "../services/inscriptionLocale";
 import CarteOption from "../components/CarteOption";
 import BarreRubriques from "../components/BarreRubriques";
+import Icone, { type NomIcone } from "../components/Icone";
 
 /** Accès aux données (seule partie qui diffère avec client-electron/src/pages/Inscription.tsx). */
 const appels = {
@@ -36,11 +37,11 @@ const appels = {
 type Etape = 1 | 2 | 3 | 4;
 export type ModaleSuite = "abonnement" | "sauvegarde" | "reseau";
 
-const ETAPES: { numero: Etape; libelle: string; icone: string }[] = [
-  { numero: 1, libelle: "Boutique", icone: "🏪" },
-  { numero: 2, libelle: "Patron", icone: "👤" },
-  { numero: 3, libelle: "Options", icone: "⚙️" },
-  { numero: 4, libelle: "Récapitulatif", icone: "✅" },
+const ETAPES: { numero: Etape; libelle: string; icone: NomIcone }[] = [
+  { numero: 1, libelle: "Boutique", icone: "boutique" },
+  { numero: 2, libelle: "Patron", icone: "personne" },
+  { numero: 3, libelle: "Options", icone: "reglages" },
+  { numero: 4, libelle: "Récapitulatif", icone: "marche" },
 ];
 
 const DUREES = [1, 3, 6, 12];
@@ -242,7 +243,7 @@ export default function Inscription({
 
   const entete = (
     <div className="modale-entete">
-      <h3>🚀 Créer une boutique{resultat ? ` — ${boutiqueNom.trim()}` : ""}</h3>
+      <h3>Créer une boutique{resultat ? ` — ${boutiqueNom.trim()}` : ""}</h3>
       <button type="button" className="lien bouton-retour" onClick={onFermer}>
         ← Retour
       </button>
@@ -279,7 +280,7 @@ export default function Inscription({
           <div className="modale-corps contenu-reseau">
             <div className="carte-etat-serveur carte-etat-serveur--marche">
               <div className="entete-vue-ensemble">
-                <span className="icone-vue-ensemble">🎉</span>
+                <span className="icone-vue-ensemble"><Icone nom="marche" /></span>
                 <div>
                   <strong className="etat-serveur-titre">« {boutiqueNom.trim()} » est prête</strong>
                   <span className="sous-info ligne-detail-article">
@@ -323,20 +324,20 @@ export default function Inscription({
                 <h4>Et ensuite ?</h4>
                 <div className="grille-choix-reseau">
                   <button type="button" className="carte-choix-reseau" onClick={() => ouvrirModale("abonnement")}>
-                    <span className="icone-choix-reseau">💳</span>
+                    <span className="icone-choix-reseau"><Icone nom="carte" /></span>
                     <strong>Abonnement</strong>
                     <span className="note-aide">Vérifier la période, enregistrer un paiement, générer un code.</span>
                   </button>
                   {!synchroAutorisee && (
                     <button type="button" className="carte-choix-reseau" onClick={() => ouvrirModale("sauvegarde")}>
-                      <span className="icone-choix-reseau">💾</span>
+                      <span className="icone-choix-reseau"><Icone nom="sauvegarde" /></span>
                       <strong>Sauvegarde (recommandée)</strong>
                       <span className="note-aide">En 100 % local, les données n'existent que sur {appels.cetAppareil}.</span>
                     </button>
                   )}
                   {reseauAutorise && (
                     <button type="button" className="carte-choix-reseau" onClick={() => ouvrirModale("reseau")}>
-                      <span className="icone-choix-reseau">📶</span>
+                      <span className="icone-choix-reseau"><Icone nom="reseau" /></span>
                       <strong>Réseau de la boutique</strong>
                       <span className="note-aide">Relier les appareils de la boutique sans internet.</span>
                     </button>
@@ -371,15 +372,15 @@ export default function Inscription({
               etiquette="Nouvelle boutique"
               etat={boutiqueNom.trim() || "sans nom"}
               details={[
-                identifiant.trim() ? `👤 ${identifiant.trim()}` : null,
-                essai ? `🎁 essai ${LIBELLES_FORMULE[formule]} ${essaiJours} j` : `💳 ${LIBELLES_FORMULE[formule]} ${duree} mois`,
+                identifiant.trim() ? identifiant.trim() : null,
+                essai ? `essai ${LIBELLES_FORMULE[formule]} ${essaiJours} j` : `${LIBELLES_FORMULE[formule]} ${duree} mois`,
               ]}
               rubriques={ETAPES.map((e) => ({
                 cle: String(e.numero),
                 label: (
                   <>
                     <span className={`numero-etape-nav${e.numero < etape ? " fait" : ""}`}>{e.numero < etape ? "✓" : e.numero}</span>
-                    {e.icone} {e.libelle}
+                    <Icone nom={e.icone} /> {e.libelle}
                   </>
                 ),
               }))}
@@ -391,7 +392,7 @@ export default function Inscription({
 
               {etape === 1 && (
                 <div className="champs-sauvegarde formulaire-assistant">
-                  <h4 className="titre-rubrique-reseau">🏪 La boutique</h4>
+                  <h4 className="titre-rubrique-reseau">La boutique</h4>
                   <label>
                     Nom de la boutique *
                     <input value={boutiqueNom} onChange={(e) => setBoutiqueNom(e.target.value)} autoFocus placeholder="ex. Boutique Awa" />
@@ -415,7 +416,7 @@ export default function Inscription({
 
               {etape === 2 && (
                 <div className="champs-sauvegarde formulaire-assistant">
-                  <h4 className="titre-rubrique-reseau">👤 Le patron</h4>
+                  <h4 className="titre-rubrique-reseau">Le patron</h4>
                   <div className="grille-paiement-abonnement">
                     <label>
                       Prénom
@@ -463,19 +464,19 @@ export default function Inscription({
 
               {etape === 3 && (
                 <div className="champs-sauvegarde formulaire-assistant">
-                  <h4 className="titre-rubrique-reseau">⚙️ Les options</h4>
+                  <h4 className="titre-rubrique-reseau">Les options</h4>
                   <div className="etape-reseau">
                     <span className="numero-etape-reseau">1</span>
                     <div className="champ-etape-reseau">
                       <strong>Abonnement de départ</strong>
                       <div className="grille-choix-reseau">
                         <button type="button" className={`carte-choix-reseau${essai ? " choisi" : ""}`} onClick={() => setEssai(true)}>
-                          <span className="icone-choix-reseau">🎁</span>
+                          <span className="icone-choix-reseau"><Icone nom="cadeau" /></span>
                           <strong>Essai gratuit</strong>
                           <span className="note-aide">7, 15 ou 30 jours, puis à renouveler dans « Gérer abonnement ».</span>
                         </button>
                         <button type="button" className={`carte-choix-reseau${!essai ? " choisi" : ""}`} onClick={() => setEssai(false)}>
-                          <span className="icone-choix-reseau">💳</span>
+                          <span className="icone-choix-reseau"><Icone nom="carte" /></span>
                           <strong>Abonnement payé ou offert</strong>
                           <span className="note-aide">Choisir la formule et la durée dès maintenant.</span>
                         </button>
@@ -533,10 +534,10 @@ export default function Inscription({
                         <strong>Paiement</strong>
                         <div className="choix-methode-restauration">
                           <label>
-                            <input type="radio" checked={nature === "paiement"} onChange={() => setNature("paiement")} /> 💵 Paiement reçu
+                            <input type="radio" checked={nature === "paiement"} onChange={() => setNature("paiement")} /> Paiement reçu
                           </label>
                           <label>
-                            <input type="radio" checked={nature === "offert"} onChange={() => setNature("offert")} /> 🎁 Offert
+                            <input type="radio" checked={nature === "offert"} onChange={() => setNature("offert")} /> Offert
                           </label>
                         </div>
                         {nature === "paiement" && (
@@ -567,12 +568,12 @@ export default function Inscription({
                   )}
                   <strong>Accès de la boutique</strong>
                   <p className="note-aide">
-                    Accès accordés sans paiement. Pour les vendre comme options payantes : après la création, « 💳 Abonnement →
-                    🧩 Options ». En Pro (essai compris), le réseau et l'appli mobile sont compris.
+                    Accès accordés sans paiement. Pour les vendre comme options payantes : après la création, « Abonnement →
+                    Options ». En Pro (essai compris), le réseau et l'appli mobile sont compris.
                   </p>
                   <div className="grille-options-admin">
                     <CarteOption
-                      icone="🌐"
+                      icone="enLigne"
                       titre="Envoi des données en ligne"
                       actif={synchroAutorisee}
                       libelleOui="Autorisé"
@@ -581,7 +582,7 @@ export default function Inscription({
                       onBasculer={setSynchroAutorisee}
                     />
                     <CarteOption
-                      icone="📶"
+                      icone="reseau"
                       titre="Réseau de la boutique"
                       actif={reseauAutorise}
                       libelleOui="Activé"
@@ -590,7 +591,7 @@ export default function Inscription({
                       onBasculer={setReseauAutorise}
                     />
                     <CarteOption
-                      icone="📱"
+                      icone="telephone"
                       titre="Appli mobile"
                       actif={appliMobileAutorisee}
                       libelleOui="Activée"
@@ -604,40 +605,40 @@ export default function Inscription({
 
               {etape === 4 && (
                 <div className="champs-sauvegarde formulaire-assistant">
-                  <h4 className="titre-rubrique-reseau">✅ Récapitulatif</h4>
+                  <h4 className="titre-rubrique-reseau">Récapitulatif</h4>
                   <div className="grille-cartes-reseau">
                     <button type="button" className="carte-info-reseau cliquable" onClick={() => aller(1)}>
-                      <span className="titre-carte-reseau">🏪 Boutique ›</span>
+                      <span className="titre-carte-reseau">Boutique ›</span>
                       <strong>{boutiqueNom.trim()}</strong>
                       <span className="sous-info">{[telephone, adresse, devise].filter((v) => v.trim()).join(" · ")}</span>
                     </button>
                     <button type="button" className="carte-info-reseau cliquable" onClick={() => aller(2)}>
-                      <span className="titre-carte-reseau">👤 Patron ›</span>
+                      <span className="titre-carte-reseau">Patron ›</span>
                       <strong>{identifiant.trim()}</strong>
                       <span className="sous-info">{[[prenom, nom].filter(Boolean).join(" "), email, patronTelephone].filter(Boolean).join(" · ")}</span>
                       <span className="sous-info">{doitChanger ? "choisira son mot de passe à la 1re connexion" : "garde ce mot de passe"}</span>
                     </button>
                     <button type="button" className="carte-info-reseau cliquable" onClick={() => aller(3)}>
-                      <span className="titre-carte-reseau">⚙️ Options ›</span>
+                      <span className="titre-carte-reseau">Options ›</span>
                       <strong>{libelleAbonnement}</strong>
                       {!essai && (
                         <span className="sous-info">{nature === "paiement" ? `${Number(montant || 0).toLocaleString("fr-FR")} F reçus` : "offert"}</span>
                       )}
                       <span className="sous-info">
-                        {synchroAutorisee ? "🌐 en ligne" : "🔒 100 % local"} · {reseauAutorise ? "📶 réseau" : "pas de réseau"} ·{" "}
-                        {appliMobileAutorisee ? "📱 appli mobile" : "pas d'appli mobile"}
+                        {synchroAutorisee ? <><Icone nom="enLigne" /> en ligne</> : <><Icone nom="verrou" /> 100 % local</>} · {reseauAutorise ? <><Icone nom="reseau" /> réseau</> : "pas de réseau"} ·{" "}
+                        {appliMobileAutorisee ? <><Icone nom="telephone" /> appli mobile</> : "pas d'appli mobile"}
                       </span>
                     </button>
                   </div>
                   <strong>Où créer la boutique ?</strong>
                   <div className="grille-choix-reseau">
                     <button type="button" className={`carte-choix-reseau${enLigne ? " choisi" : ""}`} onClick={() => setEnLigne(true)}>
-                      <span className="icone-choix-reseau">🌐</span>
+                      <span className="icone-choix-reseau"><Icone nom="enLigne" /></span>
                       <strong>En ligne (recommandé)</strong>
                       <span className="note-aide">Enregistrée tout de suite sur le serveur : le patron se connecte partout.</span>
                     </button>
                     <button type="button" className={`carte-choix-reseau${!enLigne ? " choisi" : ""}`} onClick={() => setEnLigne(false)}>
-                      <span className="icone-choix-reseau">📴</span>
+                      <span className="icone-choix-reseau"><Icone nom="reseauCoupe" /></span>
                       <strong>Sur {appels.cetAppareil} seulement</strong>
                       <span className="note-aide">Sans internet ; à « Activer en ligne » plus tard.</span>
                     </button>
@@ -659,7 +660,7 @@ export default function Inscription({
                   </button>
                 ) : (
                   <button type="button" className="bouton-primaire" disabled={enCours} onClick={creer}>
-                    {enCours ? "Création…" : "🚀 Créer la boutique"}
+                    {enCours ? "Création…" : <><Icone nom="boutique" /> Créer la boutique</>}
                   </button>
                 )}
               </div>

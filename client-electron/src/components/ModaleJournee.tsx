@@ -15,6 +15,7 @@ import { DetailVente } from "../pages/Ventes";
 import { useNomsUtilisateurs } from "../hooks/useNomsUtilisateurs";
 import { formaterMontant } from "../lib/formatage";
 import { libelleCategorieMouvementCaisse, libelleOperateurMobileMoney } from "../lib/libelles";
+import Icone from "./Icone";
 
 function debutDuJour(date: Date): Date {
   const d = new Date(date);
@@ -123,7 +124,7 @@ function FenetreParCaissier({
           <>
             <div className="modale-entete">
               <h3>
-                🧾 Ventes de {nomUtilisateur(caissierOuvert)} — {titreJour}
+                Ventes de {nomUtilisateur(caissierOuvert)} — {titreJour}
               </h3>
               <button type="button" className="lien bouton-retour" onClick={() => setCaissierOuvert(undefined)}>
                 ← Retour
@@ -179,7 +180,7 @@ function FenetreParCaissier({
         ) : (
           <>
             <div className="modale-entete">
-              <h3>👥 Par caissier — {titreJour}</h3>
+              <h3>Par caissier — {titreJour}</h3>
               <button type="button" className="lien bouton-retour" onClick={onFermer}>
                 ← Retour
               </button>
@@ -187,11 +188,11 @@ function FenetreParCaissier({
             <div className="modale-corps">
               <div className="tuiles-fiche">
                 <div className="tuile-fiche">
-                  <span className="sous-info">👥 Caissiers actifs</span>
+                  <span className="sous-info">Caissiers actifs</span>
                   <strong>{caissiers.length}</strong>
                 </div>
                 <div className="tuile-fiche">
-                  <span className="sous-info">🏆 Meilleur vendeur</span>
+                  <span className="sous-info">Meilleur vendeur</span>
                   <strong>{meilleur ? nomUtilisateur(meilleur.utilisateurId) : "—"}</strong>
                   {meilleur && (
                     <span className="sous-info">
@@ -200,13 +201,13 @@ function FenetreParCaissier({
                   )}
                 </div>
                 <div className="tuile-fiche">
-                  <span className="sous-info">💰 Total vendu</span>
+                  <span className="sous-info">Total vendu</span>
                   <strong className="nowrap">
                     {formaterMontant(total)} {devise}
                   </strong>
                 </div>
                 <div className="tuile-fiche">
-                  <span className="sous-info">🧺 Panier moyen</span>
+                  <span className="sous-info">Panier moyen</span>
                   <strong className="nowrap">
                     {formaterMontant(somme("nombreVentes") ? Math.round(total / somme("nombreVentes")) : 0)} {devise}
                   </strong>
@@ -377,7 +378,7 @@ export default function ModaleJournee({
     <div className="fond-modale" onClick={onFermer}>
       <div className="modale-selection-produits" onClick={(e) => e.stopPropagation()}>
         <div className="modale-entete">
-          <h3>📅 Journée — {titreJour}</h3>
+          <h3>Journée — {titreJour}</h3>
           <button type="button" className="lien bouton-retour" onClick={onFermer}>
             ← Retour
           </button>
@@ -423,26 +424,26 @@ export default function ModaleJournee({
             <>
               <div className="tuiles-fiche">
                 <div className="tuile-fiche">
-                  <span className="sous-info">💰 Chiffre d'affaires</span>
+                  <span className="sous-info">Chiffre d'affaires</span>
                   <strong className="nowrap">
                     {formaterMontant(journee.chiffreAffaires)} {devise}
                   </strong>
                   <Evolution actuel={journee.chiffreAffaires} precedent={veille?.chiffreAffaires ?? 0} />
                 </div>
                 <div className="tuile-fiche">
-                  <span className="sous-info">🧾 Ventes</span>
+                  <span className="sous-info">Ventes</span>
                   <strong>{journee.nombreVentes}</strong>
                   <Evolution actuel={journee.nombreVentes} precedent={veille?.nombreVentes ?? 0} />
                 </div>
                 <div className="tuile-fiche">
-                  <span className="sous-info">💵 Encaissé en espèces</span>
+                  <span className="sous-info">Encaissé en espèces</span>
                   <strong className="nowrap">
                     {formaterMontant(encaisseEspeces)} {devise}
                   </strong>
                   <Evolution actuel={encaisseEspeces} precedent={encaisseEspecesVeille} />
                 </div>
                 <div className={`tuile-fiche${journee.soldeAttendu < 0 ? " tuile-fiche--alerte" : ""}`}>
-                  <span className="sous-info">🗄️ Doit être en caisse</span>
+                  <span className="sous-info">Doit être en caisse</span>
                   <strong className="nowrap">
                     {formaterMontant(journee.soldeAttendu)} {devise}
                   </strong>
@@ -452,7 +453,7 @@ export default function ModaleJournee({
 
               <div className="colonnes-journee">
                 <div className="bloc-journee">
-                  <h4>🗄️ Caisse (espèces)</h4>
+                  <h4>Caisse (espèces)</h4>
                   <div className="ligne-journee">
                     <span>Fond de caisse {aujourdhui ? "ce matin" : "le matin"}</span>
                     <strong>{formaterMontant(journee.fondOuverture)}</strong>
@@ -500,7 +501,7 @@ export default function ModaleJournee({
                   </div>
                   {journee.clotures.map((c) => (
                     <div key={c.id} className={`ligne-cloture-journee${c.ecart !== 0 ? " texte-erreur" : ""}`}>
-                      🔒 Clôturée à {new Date(c.dateCreation).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}
+                      Clôturée à {new Date(c.dateCreation).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}
                       {!depotId && nomDepot(c.depotId) && ` (${nomDepot(c.depotId)})`} par {nomUtilisateur(c.utilisateurId)} : compté{" "}
                       {formaterMontant(c.soldeCompte)}, écart {c.ecart > 0 ? "+" : ""}
                       {formaterMontant(c.ecart)}
@@ -508,13 +509,13 @@ export default function ModaleJournee({
                   ))}
                   {peutCloturer && (
                     <button type="button" className="bouton-valider bouton-cloturer-journee" onClick={onCloturer}>
-                      🔒 Clôturer la journée
+                      <Icone nom="verrou" /> Clôturer la journée
                     </button>
                   )}
                 </div>
 
                 <div className="bloc-journee">
-                  <h4>📱 Hors caisse (pour info)</h4>
+                  <h4>Hors caisse (pour info)</h4>
                   <p className="note-aide">Cet argent n'est pas dans le tiroir : ne le comptez pas à la clôture.</p>
                   <div className="ligne-journee ligne-journee--total">
                     <span>Mobile Money</span>
@@ -552,7 +553,7 @@ export default function ModaleJournee({
               </div>
 
               <button type="button" className="bouton-par-caissier" onClick={() => setParCaissierOuvert(true)}>
-                👥 Voir par caissier ({journee.parCaissier.length})
+                <Icone nom="clients" /> Voir par caissier ({journee.parCaissier.length})
               </button>
             </>
           )}

@@ -3,12 +3,13 @@ import { BadgeAbonnement, Chargement, Erreur } from "../composants/Commun";
 import { date } from "../format";
 import type { TableauDeBord as Donnees } from "../types";
 import { useChargement } from "../useChargement";
+import Icone from "../composants/Icone";
 
 const A_TRAITER = [
-  { cle: "inscriptions", libelle: "Inscriptions à valider", icone: "📝", lien: "#/inscriptions" },
-  { cle: "paiements", libelle: "Paiements à vérifier", icone: "💳", lien: "#/paiements" },
-  { cle: "demandes_reseau", libelle: "Demandes de réseau", icone: "🖧", lien: "#/demandes-reseau" },
-  { cle: "signalements", libelle: "Signalements", icone: "⚠️", lien: "#/signalements" },
+  { cle: "inscriptions", libelle: "Inscriptions à valider", icone: "commande", lien: "#/inscriptions" },
+  { cle: "paiements", libelle: "Paiements à vérifier", icone: "carte", lien: "#/paiements" },
+  { cle: "demandes_reseau", libelle: "Demandes de réseau", icone: "reseau", lien: "#/demandes-reseau" },
+  { cle: "signalements", libelle: "Signalements", icone: "attention", lien: "#/signalements" },
 ] as const;
 
 const ABONNEMENTS = [
@@ -38,7 +39,7 @@ export default function TableauDeBord() {
               return (
                 <a key={t.cle} href={t.lien} className={`tuile${n > 0 ? " tuile-alerte" : ""}`}>
                   <span className="tuile-icone" aria-hidden>
-                    {t.icone}
+                    <Icone nom={t.icone} />
                   </span>
                   <strong className="tuile-chiffre">{n}</strong>
                   <span>{t.libelle}</span>

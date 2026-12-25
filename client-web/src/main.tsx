@@ -12,6 +12,8 @@ import { lancerPostePrincipal } from "./services/reseauPrincipal";
 import { lancerSauvegardePlanifiee } from "./services/sauvegarde";
 import "./index.css";
 import "../../partage/styles/admin.css";
+import "../../partage/styles/caisse-photos.css";
+import "../../partage/styles/apparence.css";
 
 initialiserTheme();
 activerBoutonRetourAndroid();

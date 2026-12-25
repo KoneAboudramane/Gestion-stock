@@ -26,6 +26,7 @@ import { useNomsUtilisateurs } from "../hooks/useNomsUtilisateurs";
 import { FormulaireDestockage } from "./Stock";
 import { formaterMontant } from "../lib/formatage";
 import { libelleModePaiement, libelleMotifPerte, libelleStatutDestockage } from "../lib/libelles";
+import Icone from "../components/Icone";
 
 /**
  * Chaque document s'ouvre dans sa propre modale (même principe que
@@ -91,9 +92,9 @@ function EnteteModale({ titre, onFermer }: { titre: string; onFermer: () => void
   );
 }
 
-/** Rang d'un classement : médailles pour les trois premiers. */
+/** Rang d'un classement. */
 function rangClassement(index: number): string {
-  return index < 3 ? ["🥇", "🥈", "🥉"][index] : String(index + 1);
+  return String(index + 1);
 }
 
 /** Part d'une ligne dans le total, avec une petite barre. */
@@ -113,14 +114,14 @@ function CellulePart({ valeur, total }: { valeur: number; total: number }) {
 function TuilesRapport({
   tuiles,
 }: {
-  tuiles: { icone: string; libelle: string; valeur: string; alerte?: boolean; note?: { texte: string; hausse: boolean | null } }[];
+  tuiles: { libelle: string; valeur: string; alerte?: boolean; note?: { texte: string; hausse: boolean | null } }[];
 }) {
   return (
     <div className="tuiles-fiche">
       {tuiles.map((t) => (
         <div key={t.libelle} className={`tuile-fiche${t.alerte ? " tuile-fiche--alerte" : ""}`}>
           <span className="sous-info">
-            {t.icone} {t.libelle}
+            {t.libelle}
           </span>
           <strong className="nowrap">{t.valeur}</strong>
           {t.note && (
@@ -135,16 +136,16 @@ function TuilesRapport({
 }
 
 const DOCUMENTS = [
-  { cle: "synthese", label: "Synthèse", icone: "📊" },
-  { cle: "topProduits", label: "Top articles", icone: "🏷️" },
-  { cle: "topClients", label: "Top clients", icone: "🏆" },
-  { cle: "valeurStock", label: "Valeur du stock", icone: "📦" },
-  { cle: "dormants", label: "Produits dormants", icone: "😴" },
-  { cle: "pertes", label: "Pertes", icone: "🗑️" },
-  { cle: "destockages", label: "Déstockages", icone: "🏷️" },
-  { cle: "vendeurs", label: "Ventes par vendeur", icone: "🧑‍💼" },
-  { cle: "categories", label: "Ventes par catégorie", icone: "🗂️" },
-  { cle: "modePaiement", label: "Ventes par mode de paiement", icone: "💳" },
+  { cle: "synthese", label: "Synthèse", icone: "diagramme" },
+  { cle: "topProduits", label: "Top articles", icone: "articles" },
+  { cle: "topClients", label: "Top clients", icone: "trophee" },
+  { cle: "valeurStock", label: "Valeur du stock", icone: "stock" },
+  { cle: "dormants", label: "Produits dormants", icone: "dormant" },
+  { cle: "pertes", label: "Pertes", icone: "supprimer" },
+  { cle: "destockages", label: "Déstockages", icone: "articles" },
+  { cle: "vendeurs", label: "Ventes par vendeur", icone: "vendeur" },
+  { cle: "categories", label: "Ventes par catégorie", icone: "dossier" },
+  { cle: "modePaiement", label: "Ventes par mode de paiement", icone: "carte" },
 ] as const;
 
 export type OngletRapports = (typeof DOCUMENTS)[number]["cle"];
@@ -232,18 +233,17 @@ function ModaleSynthese({ session, periodeInitiale, onFermer }: { session: Sessi
             <div className="tuiles-synthese">
               <TuilesRapport
                 tuiles={[
-                  { icone: "💰", libelle: "Chiffre d'affaires net", valeur: `${formaterMontant(s.totalNet)} ${devise}`, note: comparaison(s.totalNet, p?.totalNet) },
-                  { icone: "🧾", libelle: "Nombre de ventes", valeur: String(s.nombreVentes), note: comparaison(s.nombreVentes, p?.nombreVentes) },
-                  { icone: "🧺", libelle: "Panier moyen", valeur: `${formaterMontant(s.panierMoyen)} ${devise}`, note: comparaison(s.panierMoyen, p?.panierMoyen) },
+                  { libelle: "Chiffre d'affaires net", valeur: `${formaterMontant(s.totalNet)} ${devise}`, note: comparaison(s.totalNet, p?.totalNet) },
+                  { libelle: "Nombre de ventes", valeur: String(s.nombreVentes), note: comparaison(s.nombreVentes, p?.nombreVentes) },
+                  { libelle: "Panier moyen", valeur: `${formaterMontant(s.panierMoyen)} ${devise}`, note: comparaison(s.panierMoyen, p?.panierMoyen) },
                   {
-                    icone: "📈",
                     libelle: `Bénéfice (marge ${tauxMarge} %)`,
                     valeur: `${formaterMontant(s.beneficeTotal)} ${devise}`,
                     alerte: s.beneficeTotal < 0,
                     note: comparaison(s.beneficeTotal, p?.beneficeTotal),
                   },
-                  { icone: "🏷️", libelle: "Remises accordées", valeur: `${formaterMontant(s.totalRemises)} ${devise}`, note: comparaison(s.totalRemises, p?.totalRemises) },
-                  { icone: "🧮", libelle: "Total brut (avant remises)", valeur: `${formaterMontant(s.totalBrut)} ${devise}` },
+                  { libelle: "Remises accordées", valeur: `${formaterMontant(s.totalRemises)} ${devise}`, note: comparaison(s.totalRemises, p?.totalRemises) },
+                  { libelle: "Total brut (avant remises)", valeur: `${formaterMontant(s.totalBrut)} ${devise}` },
                 ]}
               />
               {f.periode !== "tout" && (
@@ -289,10 +289,10 @@ function ModaleTopProduits({ session, periodeInitiale, onFermer }: { session: Se
         <EnteteModale titre="Top articles" onFermer={onFermer} />
         <div className="modale-corps">
           <TuilesRapport tuiles={[
-            { icone: "🏷️", libelle: "Articles classés", valeur: String(lignes.length) },
-            { icone: "📦", libelle: "Quantité vendue", valeur: formaterMontant(quantite) },
-            { icone: "💰", libelle: "Chiffre d'affaires", valeur: `${formaterMontant(total)} ${devise}` },
-            { icone: "🏆", libelle: ordre === "desc" ? "Le plus vendu" : "Le moins vendu", valeur: lignes[0]?.produit ?? "—" },
+            { libelle: "Articles classés", valeur: String(lignes.length) },
+            { libelle: "Quantité vendue", valeur: formaterMontant(quantite) },
+            { libelle: "Chiffre d'affaires", valeur: `${formaterMontant(total)} ${devise}` },
+            { libelle: ordre === "desc" ? "Le plus vendu" : "Le moins vendu", valeur: lignes[0]?.produit ?? "—" },
           ]} />
           <div className="barre-actions barre-filtres-historique">
             <SelecteurPeriode
@@ -396,10 +396,10 @@ function ModaleTopClients({ session, periodeInitiale, onFermer }: { session: Ses
         <EnteteModale titre="Top clients" onFermer={onFermer} />
         <div className="modale-corps">
           <TuilesRapport tuiles={[
-            { icone: "👥", libelle: "Clients", valeur: String(lignes.length) },
-            { icone: "🧾", libelle: "Ventes", valeur: String(ventes) },
-            { icone: "💰", libelle: "Chiffre d'affaires", valeur: `${formaterMontant(total)} ${devise}` },
-            { icone: "🏆", libelle: "Meilleur client", valeur: lignes[0]?.clientNom ?? "—" },
+            { libelle: "Clients", valeur: String(lignes.length) },
+            { libelle: "Ventes", valeur: String(ventes) },
+            { libelle: "Chiffre d'affaires", valeur: `${formaterMontant(total)} ${devise}` },
+            { libelle: "Meilleur client", valeur: lignes[0]?.clientNom ?? "—" },
           ]} />
           <div className="barre-actions barre-filtres-historique">
             <SelecteurPeriode
@@ -548,16 +548,15 @@ function ModaleValeurStock({ session, onFermer }: { session: Session; onFermer: 
           ) : (
             <TuilesRapport
               tuiles={[
-                { icone: "💰", libelle: "Valeur au coût (prix d'achat)", valeur: `${formaterMontant(valeur.valeurAchat)} ${devise}` },
-                { icone: "🏷️", libelle: "Valeur au prix de vente", valeur: `${formaterMontant(valeur.valeurVentePotentielle)} ${devise}` },
+                { libelle: "Valeur au coût (prix d'achat)", valeur: `${formaterMontant(valeur.valeurAchat)} ${devise}` },
+                { libelle: "Valeur au prix de vente", valeur: `${formaterMontant(valeur.valeurVentePotentielle)} ${devise}` },
                 {
-                  icone: "📈",
                   libelle: "Bénéfice potentiel",
                   valeur: `${formaterMontant(benefice)} ${devise}`,
                   alerte: benefice < 0,
                 },
-                { icone: "📦", libelle: "Lignes de stock", valeur: String(valeur.nombreVariantes) },
-                { icone: "⚠️", libelle: "En rupture", valeur: String(valeur.nombreRuptures), alerte: valeur.nombreRuptures > 0 },
+                { libelle: "Lignes de stock", valeur: String(valeur.nombreVariantes) },
+                { libelle: "En rupture", valeur: String(valeur.nombreRuptures), alerte: valeur.nombreRuptures > 0 },
               ]}
             />
           )}
@@ -654,10 +653,10 @@ function ModaleVentesParVendeur({ session, periodeInitiale, onFermer }: { sessio
         <EnteteModale titre="Ventes par vendeur" onFermer={onFermer} />
         <div className="modale-corps">
           <TuilesRapport tuiles={[
-            { icone: "🧑‍💼", libelle: "Vendeurs", valeur: String(lignes.length) },
-            { icone: "🧾", libelle: "Ventes", valeur: String(ventes) },
-            { icone: "💰", libelle: "Chiffre d'affaires", valeur: `${formaterMontant(total)} ${devise}` },
-            { icone: "🏆", libelle: "Meilleur vendeur", valeur: lignes[0] ? nomUtilisateur(lignes[0].utilisateurId) : "—" },
+            { libelle: "Vendeurs", valeur: String(lignes.length) },
+            { libelle: "Ventes", valeur: String(ventes) },
+            { libelle: "Chiffre d'affaires", valeur: `${formaterMontant(total)} ${devise}` },
+            { libelle: "Meilleur vendeur", valeur: lignes[0] ? nomUtilisateur(lignes[0].utilisateurId) : "—" },
           ]} />
           <div className="barre-actions barre-filtres-historique">
             <SelecteurPeriode
@@ -760,10 +759,10 @@ function ModaleVentesParCategorie({ session, periodeInitiale, onFermer }: { sess
         <EnteteModale titre="Ventes par catégorie" onFermer={onFermer} />
         <div className="modale-corps">
           <TuilesRapport tuiles={[
-            { icone: "🗂️", libelle: "Catégories", valeur: String(lignes.length) },
-            { icone: "📦", libelle: "Quantité vendue", valeur: formaterMontant(quantite) },
-            { icone: "💰", libelle: "Chiffre d'affaires", valeur: `${formaterMontant(total)} ${devise}` },
-            { icone: "🏆", libelle: "Catégorie qui vend le plus", valeur: lignes[0]?.categorie ?? "—" },
+            { libelle: "Catégories", valeur: String(lignes.length) },
+            { libelle: "Quantité vendue", valeur: formaterMontant(quantite) },
+            { libelle: "Chiffre d'affaires", valeur: `${formaterMontant(total)} ${devise}` },
+            { libelle: "Catégorie qui vend le plus", valeur: lignes[0]?.categorie ?? "—" },
           ]} />
           <div className="barre-actions barre-filtres-historique">
             <SelecteurPeriode
@@ -860,10 +859,9 @@ function ModaleVentesParModePaiement({ session, periodeInitiale, onFermer }: { s
         <EnteteModale titre="Ventes par mode de paiement" onFermer={onFermer} />
         <div className="modale-corps">
           <TuilesRapport tuiles={[
-            { icone: "💰", libelle: "Total encaissé", valeur: `${formaterMontant(total)} ${devise}` },
-            { icone: "💳", libelle: "Modes utilisés", valeur: String(lignes.length) },
+            { libelle: "Total encaissé", valeur: `${formaterMontant(total)} ${devise}` },
+            { libelle: "Modes utilisés", valeur: String(lignes.length) },
             {
-              icone: "🏆",
               libelle: "Mode principal",
               valeur: lignes[0] ? `${libelleModePaiement(lignes[0].mode)} (${total > 0 ? Math.round((lignes[0].total / total) * 100) : 0} %)` : "—",
             },
@@ -990,10 +988,10 @@ function ModalePertes({ session, periodeInitiale, onFermer }: { session: Session
         <EnteteModale titre="Pertes" onFermer={onFermer} />
         <div className="modale-corps">
           <TuilesRapport tuiles={[
-            { icone: "💸", libelle: "Valeur perdue", valeur: `${formaterMontant(total)} ${devise}`, alerte: total > 0 },
-            { icone: "🧾", libelle: "Déclarations", valeur: String(declarations) },
-            { icone: "📦", libelle: "Quantité perdue", valeur: formaterMontant(quantite) },
-            { icone: "🔎", libelle: "Motif principal", valeur: lignes[0]?.motif ?? "—" },
+            { libelle: "Valeur perdue", valeur: `${formaterMontant(total)} ${devise}`, alerte: total > 0 },
+            { libelle: "Déclarations", valeur: String(declarations) },
+            { libelle: "Quantité perdue", valeur: formaterMontant(quantite) },
+            { libelle: "Motif principal", valeur: lignes[0]?.motif ?? "—" },
           ]} />
           <div className="barre-actions barre-filtres-historique">
             <SelecteurPeriode
@@ -1151,10 +1149,10 @@ function ModaleDestockages({ session, onFermer }: { session: Session; onFermer: 
         <div className="modale-corps">
           <TuilesRapport
             tuiles={[
-              { icone: "🏷️", libelle: "Déstockages", valeur: `${lignes.length} (${lignes.filter((d) => d.statut === "en_cours").length} en cours)` },
-              { icone: "💰", libelle: "Argent récupéré", valeur: `${formaterMontant(total("chiffreAffaires"))} ${devise}` },
-              { icone: "📈", libelle: "Marge", valeur: `${formaterMontant(total("marge"))} ${devise}`, alerte: total("marge") < 0 },
-              { icone: "📉", libelle: "Manque à gagner", valeur: `${formaterMontant(total("manqueAGagner"))} ${devise}` },
+              { libelle: "Déstockages", valeur: `${lignes.length} (${lignes.filter((d) => d.statut === "en_cours").length} en cours)` },
+              { libelle: "Argent récupéré", valeur: `${formaterMontant(total("chiffreAffaires"))} ${devise}` },
+              { libelle: "Marge", valeur: `${formaterMontant(total("marge"))} ${devise}`, alerte: total("marge") < 0 },
+              { libelle: "Manque à gagner", valeur: `${formaterMontant(total("manqueAGagner"))} ${devise}` },
             ]}
           />
           <div className="barre-actions barre-filtres-historique">
@@ -1359,10 +1357,10 @@ export function ModaleProduitsDormants({ session, onFermer }: { session: Session
         <div className="modale-corps">
           <TuilesRapport
             tuiles={[
-              { icone: "😴", libelle: "Articles dormants", valeur: String(lignes.length), alerte: lignes.length > 0 },
-              { icone: "💰", libelle: "Argent qui dort", valeur: `${formaterMontant(valeurTotale)} ${devise}`, alerte: valeurTotale > 0 },
-              { icone: "⏳", libelle: "Le plus ancien", valeur: lignes.length > 0 ? `${Math.max(...lignes.map((l) => l.joursSansVente))} jours` : "—" },
-              { icone: "🏷️", libelle: "Déjà en déstockage", valeur: String(lignes.filter((l) => l.enDestockage).length) },
+              { libelle: "Articles dormants", valeur: String(lignes.length), alerte: lignes.length > 0 },
+              { libelle: "Argent qui dort", valeur: `${formaterMontant(valeurTotale)} ${devise}`, alerte: valeurTotale > 0 },
+              { libelle: "Le plus ancien", valeur: lignes.length > 0 ? `${Math.max(...lignes.map((l) => l.joursSansVente))} jours` : "—" },
+              { libelle: "Déjà en déstockage", valeur: String(lignes.filter((l) => l.enDestockage).length) },
             ]}
           />
           <div className="barre-actions barre-filtres-historique">
@@ -1412,7 +1410,7 @@ export function ModaleProduitsDormants({ session, onFermer }: { session: Session
                           <span className="badge-destockage">En déstockage</span>
                         ) : (
                           <button type="button" onClick={() => setArticleADestocker(l)}>
-                            🏷️ Mettre en déstockage
+                            <Icone nom="articles" /> Mettre en déstockage
                           </button>
                         )}
                       </td>
@@ -1530,7 +1528,7 @@ export default function Rapports({
             className="carte-document-comptable"
             onClick={() => setDocumentOuvert(d.cle)}
           >
-            <span className="icone-document-comptable">{d.icone}</span>
+            <span className="icone-document-comptable"><Icone nom={d.icone} /></span>
             {d.label}
           </button>
         ))}

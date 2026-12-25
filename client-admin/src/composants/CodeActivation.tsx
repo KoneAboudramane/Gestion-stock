@@ -3,6 +3,7 @@ import { useState } from "react";
 import { api } from "../api";
 import { date } from "../format";
 import { Erreur } from "./Commun";
+import Icone from "./Icone";
 
 /**
  * Code d'activation hors ligne : quand la boutique n'a pas internet, l'appli
@@ -63,7 +64,7 @@ export default function CodeActivation({ boutiqueId, nom }: { boutiqueId: string
       ) : (
         <div className="actions actions-gauche">
           <button type="button" className="bouton-secondaire" onClick={generer} disabled={enCours}>
-            {enCours ? "Génération…" : "🔑 Générer un code d'activation"}
+            {enCours ? "Génération…" : <><Icone nom="cle" /> Générer un code d'activation</>}
           </button>
         </div>
       )}

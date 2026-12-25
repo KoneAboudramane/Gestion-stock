@@ -44,7 +44,7 @@ export default function MonMotDePasse({ impose = false, surChange }: { impose?: 
   if (fait && !impose) {
     return (
       <section className="carte carte-succes">
-        <h2>✅ Mot de passe changé</h2>
+        <h2>Mot de passe changé</h2>
         <p>Il servira dès votre prochaine connexion.</p>
       </section>
     );
@@ -54,7 +54,7 @@ export default function MonMotDePasse({ impose = false, surChange }: { impose?: 
     <form className="pile formulaire formulaire-etroit" onSubmit={soumettre}>
       {impose && (
         <p className="note-confidentialite">
-          🔑 Votre mot de passe est provisoire : choisissez le vôtre pour continuer.
+          Votre mot de passe est provisoire : choisissez le vôtre pour continuer.
         </p>
       )}
       <section className="carte">

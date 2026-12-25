@@ -58,7 +58,7 @@ export default function DemandesReseau() {
         donnees && (
           <section className="carte carte-tableau">
             {donnees.length === 0 ? (
-              <p className="vide">{statut === "en_attente" ? "Aucune demande en attente. 🎉" : "Aucune demande."}</p>
+              <p className="vide">{statut === "en_attente" ? "Aucune demande en attente." : "Aucune demande."}</p>
             ) : (
               <div className="defilement-tableau">
                 <table className="tableau">

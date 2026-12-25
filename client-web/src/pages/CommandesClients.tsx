@@ -34,6 +34,7 @@ import { listerParametres } from "../services/configuration";
 import { listerDepotsDetail, listerStock, type DepotResume } from "../services/stock";
 import type { ModePaiement } from "../services/ventes";
 import { imprimer } from "../lib/impression";
+import Icone from "../components/Icone";
 
 // --- Carte « Commandes clients » de la page Clients ---
 // Port de client-electron/src/pages/CommandesClients.tsx : seul l'adaptateur
@@ -340,7 +341,7 @@ function ListeCommandes({
     }
   }
 
-  function Tuile({ cle, icone, libelle, valeur, alerte }: { cle: FiltreStatut | null; icone: string; libelle: string; valeur: string; alerte?: boolean }) {
+  function Tuile({ cle, libelle, valeur, alerte }: { cle: FiltreStatut | null; libelle: string; valeur: string; alerte?: boolean }) {
     const classes = ["tuile-fiche"];
     if (alerte) classes.push("tuile-fiche--alerte");
     if (cle) classes.push("tuile-filtre-commande");
@@ -348,7 +349,7 @@ function ListeCommandes({
     const contenu = (
       <>
         <span className="sous-info">
-          {icone} {libelle}
+          {libelle}
         </span>
         <strong className="nowrap">{valeur}</strong>
       </>
@@ -395,23 +396,20 @@ function ListeCommandes({
           )}
         </div>
         <div className="tuiles-fiche">
-          <Tuile cle="ouvertes" icone="📋" libelle="Commandes à livrer" valeur={String(ouvertes.length)} />
+          <Tuile cle="ouvertes" libelle="Commandes à livrer" valeur={String(ouvertes.length)} />
           <Tuile
             cle="retard"
-            icone="⏰"
             libelle="En retard"
             valeur={String(enRetardListe.length)}
             alerte={enRetardListe.length > 0}
           />
           <Tuile
             cle={null}
-            icone="📦"
             libelle="Reste à livrer"
             valeur={`${formaterMontant(ouvertes.reduce((t, c) => t + c.resteALivrer, 0))} ${devise}`}
           />
           <Tuile
             cle="avance"
-            icone="👛"
             libelle={`Avances reçues (${avecAvance.length})`}
             valeur={`${formaterMontant(avecAvance.reduce((t, c) => t + c.avance, 0))} ${devise}`}
           />
@@ -687,7 +685,7 @@ function FormulaireCommande({
           note,
           lignes: lignesEntree,
         });
-        onEnregistree(commandeId, "✅ Commande modifiée.");
+        onEnregistree(commandeId, "Commande modifiée.");
       } else {
         const cree = await donnees.creerCommande({
           boutiqueId: session.boutiqueId,
@@ -698,7 +696,7 @@ function FormulaireCommande({
           note,
           lignes: lignesEntree,
         });
-        onEnregistree(cree.id, `✅ Commande ${cree.numero} enregistrée.`);
+        onEnregistree(cree.id, `Commande ${cree.numero} enregistrée.`);
       }
     } catch (e) {
       setErreur(messageErreur(e));
@@ -830,10 +828,10 @@ function FormulaireCommande({
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={ouvrirTousLesArticles}
               >
-                ☰ Voir tout
+                <Icone nom="liste" /> Voir tout
               </button>
               <input
-                placeholder="🔍 Ajouter un article (nom, référence, code-barres)…"
+                placeholder="Ajouter un article (nom, référence, code-barres)…"
                 value={terme}
                 onChange={(e) => setTerme(e.target.value)}
                 onFocus={() => setRechercheOuverte(true)}
@@ -917,7 +915,7 @@ function FormulaireCommande({
                       </td>
                       <td data-label="Stock libre" className={`nowrap${manque ? " texte-manque-stock" : ""}`} title={manque ? "Pas assez de stock libre : à commander chez le fournisseur." : undefined}>
                         {formaterMontant(libre)}
-                        {manque && " ⚠"}
+                        {manque && <>{" "}<Icone nom="attention" /></>}
                       </td>
                       <td data-label="Qté">
                         <input
@@ -955,7 +953,7 @@ function FormulaireCommande({
                           disabled={l.quantiteLivree > 0}
                           onClick={() => setLignes((actuel) => actuel.filter((x) => x.varianteId !== l.varianteId))}
                         >
-                          ✕
+                          <Icone nom="fermer" />
                         </button>
                       </td>
                     </tr>
@@ -1024,7 +1022,7 @@ function DetailCommande({
     setErreur(null);
     try {
       await donnees.marquerPrete(commande.id, commande.statut !== "prete");
-      setInfo(commande.statut !== "prete" ? "✅ Commande marquée prête." : "Commande remise en attente.");
+      setInfo(commande.statut !== "prete" ? "Commande marquée prête." : "Commande remise en attente.");
       recharger();
     } catch (e) {
       setErreur(messageErreur(e));
@@ -1060,7 +1058,7 @@ function DetailCommande({
         <div className="actions-formulaire">
           {ouverte && session.permissions.vendre && (
             <button type="button" className="bouton-primaire" onClick={() => onOuvrir({ type: "livrer", id: commande.id })}>
-              🚚 Livrer
+              <Icone nom="achats" /> Livrer
             </button>
           )}
           <button type="button" className="lien bouton-retour" onClick={() => onOuvrir({ type: "liste" })}>
@@ -1071,21 +1069,21 @@ function DetailCommande({
       <div className="barre-actions-commande">
         {ouverte && (
           <button type="button" onClick={() => onOuvrir({ type: "avance", id: commande.id })}>
-            👛 Avance
+            <Icone nom="comptes" /> Avance
           </button>
         )}
         {(commande.statut === "en_attente" || commande.statut === "prete") && (
           <button type="button" onClick={basculerPrete}>
-            {commande.statut === "prete" ? "↩ Remettre en attente" : "✔ Marquer prête"}
+            {commande.statut === "prete" ? <><Icone nom="retour" /> Remettre en attente</> : "✓ Marquer prête"}
           </button>
         )}
         {ouverte && session.permissions.vendre && (
           <button type="button" onClick={() => onOuvrir({ type: "formulaire", id: commande.id })}>
-            ✏️ Modifier
+            <Icone nom="modifier" /> Modifier
           </button>
         )}
         <button type="button" onClick={() => onOuvrir({ type: "bon", id: commande.id })}>
-          🧾 Bon de commande
+          <Icone nom="facture" /> Bon de commande
         </button>
         {ouverte && (
           <button
@@ -1095,7 +1093,7 @@ function DetailCommande({
             title={peutAnnuler ? undefined : "Une avance a été versée : annulation réservée au patron ou au gérant."}
             onClick={() => setConfirmerAnnulation(true)}
           >
-            ✕ Annuler la commande
+            <Icone nom="fermer" /> Annuler la commande
           </button>
         )}
       </div>
@@ -1131,25 +1129,25 @@ function DetailCommande({
         </div>
         <div className="tuiles-fiche">
           <div className="tuile-fiche">
-            <span className="sous-info">💰 Total de la commande</span>
+            <span className="sous-info">Total de la commande</span>
             <strong className="nowrap">
               {formaterMontant(commande.total)} {devise}
             </strong>
           </div>
           <div className="tuile-fiche">
-            <span className="sous-info">🚚 Déjà livré</span>
+            <span className="sous-info">Déjà livré</span>
             <strong className="nowrap">
               {formaterMontant(valeurLivree)} {devise}
             </strong>
           </div>
           <div className="tuile-fiche">
-            <span className="sous-info">👛 Avance versée</span>
+            <span className="sous-info">Avance versée</span>
             <strong className="nowrap">
               {formaterMontant(commande.avance)} {devise}
             </strong>
           </div>
           <div className="tuile-fiche" title="Ce que le client a sur son porte-monnaie : servira à payer la livraison.">
-            <span className="sous-info">💼 Sur son compte</span>
+            <span className="sous-info">Sur son compte</span>
             <strong className="nowrap">
               {formaterMontant(commande.soldeCompteClient)} {devise}
             </strong>
@@ -1158,7 +1156,7 @@ function DetailCommande({
         <div className="progression-commande">
           <div className="progression-commande-texte">
             <span>
-              🚚 Livré : <strong>{formaterMontant(quantiteLivree)}</strong> / {formaterMontant(quantiteCommandee)} article
+              Livré : <strong>{formaterMontant(quantiteLivree)}</strong> / {formaterMontant(quantiteCommandee)} article
               {quantiteCommandee > 1 ? "s" : ""}
             </span>
             <strong>{pourcentageLivre} %</strong>
@@ -1198,7 +1196,7 @@ function DetailCommande({
                     </td>
                     <td data-label="Stock libre" className={manque ? "texte-manque-stock" : undefined}>
                       {formaterMontant(libre)}
-                      {manque && ` ⚠ manque ${formaterMontant(reste - Math.max(0, libre))}`}
+                      {manque && ` manque ${formaterMontant(reste - Math.max(0, libre))}`}
                     </td>
                     <td data-label="Prix" className="nowrap col-montant-commande">{formaterMontant(l.prixUnitaire)}</td>
                     <td data-label="Montant" className="nowrap col-montant-commande">{formaterMontant(l.sousTotal)}</td>
@@ -1327,7 +1325,7 @@ function LivraisonCommande({
     setEnCours(true);
     try {
       const vente = await donnees.livrer(aConfirmer);
-      onLivree(`✅ Livraison enregistrée : vente ${vente.numero} (${formaterMontant(vente.totalNet)} ${devise}).`);
+      onLivree(`Livraison enregistrée : vente ${vente.numero} (${formaterMontant(vente.totalNet)} ${devise}).`);
     } catch (e) {
       setErreur(messageErreur(e));
       setAConfirmer(null);
@@ -1340,10 +1338,10 @@ function LivraisonCommande({
   const articlesALivrer = commande.lignes.filter((l) => nombre(quantites[l.varianteId] ?? "") > 0).length;
   const libelleModeReste =
     modeReste === "especes"
-      ? "💵 en espèces"
+      ? "en espèces"
       : modeReste === "credit"
-        ? "📒 à crédit"
-        : `📱 par ${OPERATEURS_MOBILE_MONEY.find((o) => o.valeur === operateur)?.label ?? "Mobile Money"}`;
+        ? "à crédit"
+        : `par ${OPERATEURS_MOBILE_MONEY.find((o) => o.valeur === operateur)?.label ?? "Mobile Money"}`;
 
   return (
     <div className="formulaire-commande-client">
@@ -1371,7 +1369,7 @@ function LivraisonCommande({
         </div>
         {commande.soldeCompteClient > 0 && (
           <div className="ligne-recap-livraison">
-            <span>👛 Payé avec son compte (disponible {formaterMontant(commande.soldeCompteClient)})</span>
+            <span>Payé avec son compte (disponible {formaterMontant(commande.soldeCompteClient)})</span>
             <ChampMontant
               className="champ-montant-deja-paye"
               value={montantCompteSaisi ?? String(compteMax)}
@@ -1386,9 +1384,9 @@ function LivraisonCommande({
             </span>
             <span className="choix-reglement-livraison">
               <select value={modeReste} onChange={(e) => setModeReste(e.target.value as ModeReste)}>
-                <option value="especes">💵 Espèces</option>
-                <option value="mobile_money">📱 Mobile Money</option>
-                <option value="credit">📒 Crédit</option>
+                <option value="especes">Espèces</option>
+                <option value="mobile_money">Mobile Money</option>
+                <option value="credit">Crédit</option>
               </select>
               {modeReste === "mobile_money" && (
                 <select value={operateur} onChange={(e) => setOperateur(e.target.value)}>
@@ -1411,7 +1409,7 @@ function LivraisonCommande({
             setQuantites(quantitesEnStock(commande));
           }}
         >
-          📦 Tout ce qui est en stock
+          <Icone nom="stock" /> Tout ce qui est en stock
         </button>
         <button
           type="button"
@@ -1485,15 +1483,15 @@ function LivraisonCommande({
         >
           <ul className="resume-livraison">
             <li>
-              📦 {articlesALivrer} article{articlesALivrer > 1 ? "s" : ""}, {formaterMontant(unitesALivrer)} unité
+              {articlesALivrer} article{articlesALivrer > 1 ? "s" : ""}, {formaterMontant(unitesALivrer)} unité
               {unitesALivrer > 1 ? "s" : ""}, depuis le dépôt {commande.depotNom}
             </li>
             <li>
-              💰 Total : <strong>{formaterMontant(total)} {devise}</strong>
+              Total : <strong>{formaterMontant(total)} {devise}</strong>
             </li>
             {montantCompte > 0 && (
               <li>
-                👛 Payé avec son compte : {formaterMontant(montantCompte)} {devise}
+                Payé avec son compte : {formaterMontant(montantCompte)} {devise}
               </li>
             )}
             {reste > 0 && (
@@ -1549,7 +1547,7 @@ function AvanceCommande({
         utilisateurId: session.utilisateurId,
       });
       onVersee(
-        `✅ Avance de ${formaterMontant(nombre(montant))} ${devise} enregistrée sur le compte de ${commande.clientNom}. Elle servira à payer la livraison.`,
+        `Avance de ${formaterMontant(nombre(montant))} ${devise} enregistrée sur le compte de ${commande.clientNom}. Elle servira à payer la livraison.`,
       );
     } catch (e) {
       setErreur(messageErreur(e));
@@ -1599,9 +1597,9 @@ function AvanceCommande({
           <label>
             Reçu en
             <select value={mode} onChange={(e) => setMode(e.target.value as ModeArgent)}>
-              <option value="especes">💵 Espèces (caisse du dépôt {commande.depotNom})</option>
-              <option value="mobile_money">📱 Mobile Money</option>
-              <option value="banque">🏦 Banque</option>
+              <option value="especes">Espèces (caisse du dépôt {commande.depotNom})</option>
+              <option value="mobile_money">Mobile Money</option>
+              <option value="banque">Banque</option>
             </select>
           </label>
           {mode === "mobile_money" && (

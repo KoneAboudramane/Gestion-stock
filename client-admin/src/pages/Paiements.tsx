@@ -7,6 +7,7 @@ import { BadgeAbonnement, Chargement, Erreur, Info, Modale } from "../composants
 import { date, dateHeure, montant } from "../format";
 import type { BoutiqueCourte, PaiementDeclare, PaiementsEnLigne, Registre } from "../types";
 import { useChargement } from "../useChargement";
+import Icone from "../composants/Icone";
 
 type Onglet = "declares" | "en_ligne" | "registre" | "enregistrer";
 
@@ -35,10 +36,10 @@ export default function Paiements() {
         etat={nombre === null ? "…" : nombre ? `${nombre} à vérifier` : "rien à vérifier"}
         ton={nombre ? "alerte" : "ok"}
         rubriques={[
-          { cle: "declares" as const, label: "📥 Déclarés dans l'appli", compteur: nombre ?? undefined },
-          { cle: "en_ligne" as const, label: "💳 Payés en ligne" },
-          { cle: "registre" as const, label: "📒 Registre" },
-          { cle: "enregistrer" as const, label: "➕ Enregistrer un paiement" },
+          { cle: "declares" as const, label: "Déclarés dans l'appli", compteur: nombre ?? undefined },
+          { cle: "en_ligne" as const, label: "Payés en ligne" },
+          { cle: "registre" as const, label: "Registre" },
+          { cle: "enregistrer" as const, label: "Enregistrer un paiement" },
         ]}
         active={onglet}
         onChoisir={setOnglet}
@@ -67,7 +68,7 @@ function PayesEnLigne() {
   if (enCours || !donnees) return <Chargement />;
   return (
     <>
-      <h4 className="titre-rubrique-reseau">💳 Payés en ligne</h4>
+      <h4 className="titre-rubrique-reseau">Payés en ligne</h4>
       <p className="note-aide">
         {donnees.prestataire_actif
           ? `Paiement en ligne ouvert aux commerçants (${donnees.prestataire_actif}).`
@@ -79,9 +80,9 @@ function PayesEnLigne() {
       <div className="puces-filtres-comptes">
         {[
           ["", "Tous"],
-          ["reussi", "✅ Réussis"],
-          ["en_attente", "⏳ En attente"],
-          ["echoue", "⛔ Échoués"],
+          ["reussi", "Réussis"],
+          ["en_attente", "En attente"],
+          ["echoue", "Échoués"],
         ].map(([v, l]) => (
           <button key={v} type="button" className={`puce-nom-poste${statut === v ? " choisi" : ""}`} onClick={() => setStatut(v)}>
             {l}
@@ -115,7 +116,7 @@ function PayesEnLigne() {
                     <td className="nombre">{montant(p.montant, p.devise === "XOF" ? "FCFA" : p.devise)}</td>
                     <td>
                       <span className={`badge ${CLASSES_EN_LIGNE[p.statut] ?? ""}`}>{p.statut_libelle}</span>
-                      {p.prestataire === "simulateur" && <small className="sous-ligne">🧪 simulé</small>}
+                      {p.prestataire === "simulateur" && <small className="sous-ligne">simulé</small>}
                     </td>
                     <td>
                       <code>{p.reference}</code>
@@ -144,16 +145,16 @@ function Declares() {
 
   return (
     <>
-      <h4 className="titre-rubrique-reseau">📥 Paiements déclarés dans l'appli</h4>
+      <h4 className="titre-rubrique-reseau">Paiements déclarés dans l'appli</h4>
       <p className="note-aide">
         Le commerçant a envoyé l'argent par Mobile Money et saisi la référence dans l'appli. Vérifiez la transaction sur
         votre téléphone avant de valider : la période s'ajoute alors à la fin de son abonnement en cours.
       </p>
       <div className="puces-filtres-comptes">
         {[
-          ["en_attente", "⏳ À vérifier"],
-          ["validee", "✅ Validés"],
-          ["rejetee", "⛔ Rejetés"],
+          ["en_attente", "À vérifier"],
+          ["validee", "Validés"],
+          ["rejetee", "Rejetés"],
           ["tous", "Tous"],
         ].map(([v, l]) => (
           <button key={v} type="button" className={`puce-nom-poste${statut === v ? " choisi" : ""}`} onClick={() => setStatut(v)}>
@@ -168,7 +169,7 @@ function Declares() {
         donnees && (
           <section className="carte carte-tableau">
             {donnees.length === 0 ? (
-              <p className="vide">{statut === "en_attente" ? "Aucun paiement à vérifier. 🎉" : "Aucun paiement."}</p>
+              <p className="vide">{statut === "en_attente" ? "Aucun paiement à vérifier." : "Aucun paiement."}</p>
             ) : (
               <div className="defilement-tableau">
                 <table className="tableau">
@@ -198,7 +199,7 @@ function Declares() {
                         <td>{p.mode_libelle}</td>
                         <td>
                           <code>{p.reference}</code>
-                          {p.numero_payeur && <div className="aide">📱 {p.numero_payeur}</div>}
+                          {p.numero_payeur && <div className="aide">{p.numero_payeur}</div>}
                         </td>
                         <td>
                           <span className={`badge ${{ en_attente: "badge-orange", validee: "badge-vert", rejetee: "badge-gris" }[p.statut]}`}>
@@ -353,7 +354,7 @@ function RegistreAbonnements() {
 
   return (
     <>
-      <h4 className="titre-rubrique-reseau">📒 Registre des abonnements</h4>
+      <h4 className="titre-rubrique-reseau">Registre des abonnements</h4>
       <div className="barre-filtres ligne-champs">
         <label>
           Du
@@ -521,7 +522,7 @@ function Enregistrer() {
   if (resultat) {
     return (
       <section className="carte carte-succes">
-        <h2>✅ Enregistré pour « {resultat.nom} »</h2>
+        <h2>Enregistré pour « {resultat.nom} »</h2>
         <p>
           Abonnement {resultat.formule === "pro" ? "Pro" : "Essentiel"}{" "}
           {resultat.date_expiration_abonnement ? `jusqu'au ${date(resultat.date_expiration_abonnement)}` : "sans limite"}.
@@ -542,7 +543,7 @@ function Enregistrer() {
 
   return (
     <>
-      <h4 className="titre-rubrique-reseau">➕ Enregistrer un paiement</h4>
+      <h4 className="titre-rubrique-reseau">Enregistrer un paiement</h4>
       <p className="note-aide">
         Pour un paiement reçu en dehors de l'appli (espèces, virement…), des mois offerts, ou pour corriger une date de fin.
         Un paiement ou des mois offerts s'ajoutent à la fin de l'abonnement en cours ; un ajustement fixe la date.
@@ -575,9 +576,9 @@ function Enregistrer() {
           <div className="choix-methode-restauration">
             {(
               [
-                ["paiement", "💵 Paiement reçu"],
-                ["offert", "🎁 Mois offerts"],
-                ["ajustement", "✏️ Correction de date"],
+                ["paiement", "Paiement reçu"],
+                ["offert", "Mois offerts"],
+                ["ajustement", "Correction de date"],
               ] as const
             ).map(([cle, libelle]) => (
               <label key={cle}>
@@ -688,7 +689,7 @@ function Enregistrer() {
           </p>
         </div>
         <button type="button" className="bouton-primaire" disabled={enCours || !f.boutique_id} onClick={(e) => soumettre(e as unknown as FormEvent)}>
-          {enCours ? "Enregistrement…" : "💳 Enregistrer"}
+          {enCours ? "Enregistrement…" : <><Icone nom="carte" /> Enregistrer</>}
         </button>
       </div>
     </>

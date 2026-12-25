@@ -30,8 +30,8 @@ export default defineConfig(({ mode }) => ({
         start_url: "/",
         scope: "/",
         display: "standalone",
-        background_color: "#ffffff",
-        theme_color: "#2563eb",
+        background_color: "#fffdfa",
+        theme_color: "#c2410c",
         icons: [
           { src: "/pwa-icon.png", sizes: "192x192", type: "image/png" },
           { src: "/pwa-icon.png", sizes: "512x512", type: "image/png" },

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import Icone from "./Icone";
 
 /**
  * Options payantes d'une boutique (formule Essentiel ; comprises dans Pro), pour
@@ -70,15 +71,15 @@ function prixLisible(valeur: string | number): string {
 function libelleEtat(o: EtatOption): string {
   switch (o.source) {
     case "pro":
-      return "✅ Comprise dans Pro";
+      return "Comprise dans Pro";
     case "suit":
-      return o.fin ? `✅ Liée à l'abonnement (jusqu'au ${dateCourte(o.fin)})` : "✅ Liée à l'abonnement";
+      return o.fin ? `Liée à l'abonnement (jusqu'au ${dateCourte(o.fin)})` : "Liée à l'abonnement";
     case "payee":
-      return `✅ Prise jusqu'au ${dateCourte(o.fin)}`;
+      return `Prise jusqu'au ${dateCourte(o.fin)}`;
     case "exception":
-      return "✅ Accordée sans paiement";
+      return "Accordée sans paiement";
     default:
-      return "🔒 Non prise";
+      return "Non prise";
   }
 }
 
@@ -165,7 +166,7 @@ export default function PanneauOptions({
             </p>
             <div className="actions-option-admin">
               <button type="button" className={ouverte === cle ? "" : "bouton-primaire"} disabled={enCours} onClick={() => ouvrir(cle)}>
-                {ouverte === cle ? "Fermer" : o.source === "payee" || o.source === "suit" ? "🔄 Prolonger / changer" : "➕ Prendre l'option"}
+                {ouverte === cle ? "Fermer" : o.source === "payee" || o.source === "suit" ? <><Icone nom="synchroniser" /> Prolonger / changer</> : <><Icone nom="ajouter" /> Prendre l'option</>}
               </button>
               {(o.source === "payee" || o.source === "suit" || (o.source === "pro" && (o.fin || o.suit))) &&
                 (aConfirmer === `retirer-${cle}` ? (
@@ -187,7 +188,7 @@ export default function PanneauOptions({
                   </span>
                 ) : (
                   <button type="button" className="lien" onClick={() => setAConfirmer(`retirer-${cle}`)}>
-                    ⛔ Retirer
+                    <Icone nom="bloque" /> Retirer
                   </button>
                 ))}
               <label className="case-exception-option">
@@ -213,10 +214,10 @@ export default function PanneauOptions({
                         if (t) setMontant(String(Number(t.prix)));
                       }}
                     />{" "}
-                    💵 Paiement reçu
+                    Paiement reçu
                   </label>
                   <label>
-                    <input type="radio" checked={nature === "offert"} onChange={() => setNature("offert")} /> 🎁 Offert
+                    <input type="radio" checked={nature === "offert"} onChange={() => setNature("offert")} /> Offert
                   </label>
                 </div>
                 <div className="grille-durees-abonnement">
@@ -243,7 +244,7 @@ export default function PanneauOptions({
                       setDateFin("");
                     }}
                   >
-                    <strong>🔗 Liée</strong>
+                    <strong><Icone nom="lier" /> Liée</strong>
                     <span className="sous-info">à l'abonnement</span>
                   </button>
                 </div>
@@ -292,7 +293,7 @@ export default function PanneauOptions({
                 )}
                 <div className="actions-formulaire">
                   <button type="button" className="bouton-primaire" disabled={enCours || !pret} onClick={() => enregistrer(cle)}>
-                    {enCours ? "Enregistrement…" : `✅ Enregistrer ${o.libelle}`}
+                    {enCours ? "Enregistrement…" : <><Icone nom="marche" /> {`Enregistrer ${o.libelle}`}</>}
                   </button>
                 </div>
               </div>

@@ -1,3 +1,4 @@
+import logoNafaBoutik from "../logo-nafa-boutik.svg";
 import { useEffect, useMemo, useState } from "react";
 
 import type { Moi } from "../api";
@@ -20,6 +21,7 @@ import Versions from "../pages/Versions";
 import Signalements from "../pages/Signalements";
 import LaissezPasser from "../pages/LaissezPasser";
 import TableauDeBord from "../pages/TableauDeBord";
+import Icone from "./Icone";
 
 interface Props {
   moi: Moi;
@@ -49,7 +51,7 @@ const PAGES: Record<string, (moi: Moi) => JSX.Element> = {
 const MON_MOT_DE_PASSE: Rubrique = {
   id: "mon-mot-de-passe",
   libelle: "Mon mot de passe",
-  icone: "🔑",
+  icone: "cle",
   droit: null,
   groupe: "suivi",
   lot: 5,
@@ -103,7 +105,7 @@ export default function Coquille({ moi, surDeconnexion, surProfilChange }: Props
     <div className={`coquille${menuVisible ? "" : " menu-masque"}`}>
       <nav className="barre-laterale" aria-label="Menu" hidden={!menuVisible}>
         <div className="barre-marque">
-          <span className="barre-pastille">GS</span>
+          <img className="barre-pastille" src={logoNafaBoutik} alt="" />
           <span>
             <strong>Nafa Boutik</strong>
             <small>Administration</small>
@@ -117,7 +119,7 @@ export default function Coquille({ moi, surDeconnexion, surProfilChange }: Props
               {rubriques.map((r) => (
                 <a key={r.id} href={`#/${r.id}`} className={`lien-menu${r.id === active.id ? " actif" : ""}`}>
                   <span className="icone-menu" aria-hidden>
-                    {r.icone}
+                    <Icone nom={r.icone} />
                   </span>
                   {r.libelle}
                 </a>
@@ -129,13 +131,13 @@ export default function Coquille({ moi, surDeconnexion, surProfilChange }: Props
           <div className="compte-connecte">
             <strong>{moi.nom || moi.username}</strong>
             <small>{moi.superuser ? "Administrateur principal" : "Administrateur"}</small>
-            {moi.double_verification_active && <small className="pastille-2fa">🔒 Double vérification</small>}
+            {moi.double_verification_active && <small className="pastille-2fa">Double vérification</small>}
           </div>
           <ChoixTheme initial={moi.theme} />
           {!impose && (
             <a href="#/mon-mot-de-passe" className={`lien-menu${active.id === MON_MOT_DE_PASSE.id ? " actif" : ""}`}>
               <span className="icone-menu" aria-hidden>
-                🔑
+                <Icone nom="cle" />
               </span>
               Mon mot de passe
             </a>
@@ -155,11 +157,11 @@ export default function Coquille({ moi, surDeconnexion, surProfilChange }: Props
             aria-expanded={menuVisible}
             title={menuVisible ? "Masquer le menu" : "Afficher le menu"}
           >
-            {menuVisible ? "⟨" : "☰"}
+            {menuVisible ? "⟨" : <Icone nom="liste" />}
             <span className="libelle-bouton-menu">{menuVisible ? "Masquer le menu" : "Menu"}</span>
           </button>
           <h1>
-            <span aria-hidden>{affichee.icone}</span> {affichee.libelle}
+            {affichee.libelle}
           </h1>
         </header>
         {impose ? (
@@ -180,7 +182,7 @@ function ChoixTheme({ initial }: { initial: string }) {
   const [erreur, setErreur] = useState(false);
   return (
     <label className="choix-theme">
-      <span>🎨 Thème</span>
+      <span>Thème</span>
       <select
         value={theme}
         onChange={async (e) => {
@@ -196,7 +198,7 @@ function ChoixTheme({ initial }: { initial: string }) {
       >
         {THEMES.map((t) => (
           <option key={t.valeur} value={t.valeur}>
-            {t.icone} {t.libelle}
+            {t.libelle}
           </option>
         ))}
       </select>

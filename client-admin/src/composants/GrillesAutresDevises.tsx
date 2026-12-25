@@ -10,9 +10,9 @@ import { useChargement } from "../useChargement";
 const PRIX = [
   ["prix_mensuel_essentiel", "Essentiel / mois"],
   ["prix_mensuel_pro", "Pro / mois"],
-  ["prix_mensuel_option_en_ligne", "🌐 En ligne / mois"],
-  ["prix_mensuel_option_reseau", "📶 Réseau / mois"],
-  ["prix_mensuel_option_mobile", "📱 Mobile / mois"],
+  ["prix_mensuel_option_en_ligne", "En ligne / mois"],
+  ["prix_mensuel_option_reseau", "Réseau / mois"],
+  ["prix_mensuel_option_mobile", "Mobile / mois"],
 ] as const;
 
 type ClePrix = (typeof PRIX)[number][0];

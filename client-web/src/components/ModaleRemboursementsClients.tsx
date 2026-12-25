@@ -92,21 +92,21 @@ export default function ModaleRemboursementsClients({
         <div className="modale-corps">
           <div className="tuiles-fiche">
             <div className="tuile-fiche">
-              <span className="sous-info">💰 Encaissé</span>
+              <span className="sous-info">Encaissé</span>
               <strong className="nowrap">
                 {formaterMontant(total)} {devise}
               </strong>
             </div>
             <div className="tuile-fiche">
-              <span className="sous-info">💳 Remboursements</span>
+              <span className="sous-info">Remboursements</span>
               <strong>{filtres.length}</strong>
             </div>
             <div className="tuile-fiche">
-              <span className="sous-info">👥 Clients</span>
+              <span className="sous-info">Clients</span>
               <strong>{nombreClients}</strong>
             </div>
             <div className="tuile-fiche">
-              <span className="sous-info">📊 Remboursement moyen</span>
+              <span className="sous-info">Remboursement moyen</span>
               <strong className="nowrap">
                 {formaterMontant(
                   filtres.length > 0 ? Math.round(total / filtres.length) : 0,

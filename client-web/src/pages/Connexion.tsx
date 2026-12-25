@@ -9,6 +9,7 @@ import RejoindreReseauAvantConnexion from "../components/RejoindreReseauAvantCon
 import { estAppliMobile } from "../lib/appliAndroid";
 import { etatReseauComplet, lireConfigReseau, surChangementReseau } from "../services/reseau";
 import MotDePasseOublie from "./MotDePasseOublie";
+import Icone from "../components/Icone";
 
 /** « Se souvenir de mon identifiant » : l'identifiant seulement, jamais le mot de passe. */
 const CLE_IDENTIFIANT_RETENU = "gestion-stock:identifiant-retenu";
@@ -131,7 +132,7 @@ export default function Connexion({
           ) : poste?.boutique ? (
             <div className="entete-auth-boutique">
               <span className="initiale-boutique" aria-hidden="true">
-                {poste.boutique.nom.trim().charAt(0).toUpperCase() || "🏪"}
+                {poste.boutique.nom.trim().charAt(0).toUpperCase() || <Icone nom="boutique" />}
               </span>
               <div>
                 <h1>Bienvenue chez {poste.boutique.nom}</h1>
@@ -149,12 +150,12 @@ export default function Connexion({
             <div className={`etat-connexion-admin etat-connexion-admin--${poste.serveurJoint || posteRelie ? "ok" : "horsligne"}`}>
               <span>
                 {posteRelie
-                  ? `📶 Relié au poste principal « ${posteRelie} »${relieAuPoste ? "" : " (injoignable pour l'instant)"}`
+                  ? `Relié au poste principal « ${posteRelie} »${relieAuPoste ? "" : " (injoignable pour l'instant)"}`
                   : poste.serveurJoint
                     ? poste.boutique && !poste.boutique.synchroAutorisee
-                      ? "🔒 100 % local · serveur joint pour la connexion"
-                      : "🌐 En ligne"
-                    : `🟠 Sans internet : seuls les comptes déjà utilisés sur cet appareil peuvent entrer (${poste.comptesDuPoste}).`}
+                      ? "100 % local · serveur joint pour la connexion"
+                      : "En ligne"
+                    : <><Icone nom="point" className="icone-etat icone-etat--attention" /> {`Sans internet : seuls les comptes déjà utilisés sur cet appareil peuvent entrer (${poste.comptesDuPoste}).`}</>}
               </span>
             </div>
           )}
@@ -162,20 +163,20 @@ export default function Connexion({
           {poste?.abonnement && poste.abonnement.niveau !== "ok" && (
             <div className={poste.abonnement.niveau === "bientot" ? "message-avertissement-auth" : "message-erreur"}>
               {poste.abonnement.niveau === "bientot"
-                ? `⏳ Abonnement : plus que ${poste.abonnement.joursRestants ?? "?"} jour(s). Pensez à le renouveler.`
+                ? `Abonnement : plus que ${poste.abonnement.joursRestants ?? "?"} jour(s). Pensez à le renouveler.`
                 : poste.abonnement.niveau === "grace"
-                  ? `🟠 Abonnement terminé : la vente reste permise jusqu'au ${poste.abonnement.finGrace ? new Date(poste.abonnement.finGrace).toLocaleDateString("fr-FR") : "?"}.`
-                  : "🔴 Abonnement terminé : la vente est bloquée. Le patron peut se connecter pour le renouveler."}
+                  ? <><Icone nom="point" className="icone-etat icone-etat--attention" /> {`Abonnement terminé : la vente reste permise jusqu'au ${poste.abonnement.finGrace ? new Date(poste.abonnement.finGrace).toLocaleDateString("fr-FR") : "?"}.`}</>
+                  : <><Icone nom="point" className="icone-etat icone-etat--erreur" /> Abonnement terminé : la vente est bloquée. Le patron peut se connecter pour le renouveler.</>}
             </div>
           )}
 
-          {attente > 0 && <div className="message-erreur">⏳ Trop d'essais : réessayez dans {minutesSecondes(attente)}.</div>}
+          {attente > 0 && <div className="message-erreur">Trop d'essais : réessayez dans {minutesSecondes(attente)}.</div>}
           {erreur && attente === 0 && <div className="message-erreur">{erreur}</div>}
           <label>
             Nom d'utilisateur
             <div className="champ-avec-icone">
               <span className="icone-champ" aria-hidden="true">
-                👤
+                <Icone nom="personne" />
               </span>
               <input
                 value={username}
@@ -190,7 +191,7 @@ export default function Connexion({
             Mot de passe
             <div className="champ-mot-de-passe champ-avec-icone">
               <span className="icone-champ" aria-hidden="true">
-                🔒
+                <Icone nom="verrou" />
               </span>
               <input
                 type={afficherMotDePasse ? "text" : "password"}
@@ -209,7 +210,7 @@ export default function Connexion({
                 aria-label={afficherMotDePasse ? "Masquer le mot de passe" : "Afficher le mot de passe"}
                 tabIndex={-1}
               >
-                {afficherMotDePasse ? "🙈" : "👁"}
+                {afficherMotDePasse ? <Icone nom="oeilBarre" /> : <Icone nom="oeil" />}
               </button>
             </div>
           </label>
@@ -226,10 +227,10 @@ export default function Connexion({
               Mot de passe oublié ?
             </button>
           )}
-          {posteRelie && <p className="note-aide note-poste-relie">📶 Relié au poste principal « {posteRelie} »</p>}
+          {posteRelie && <p className="note-aide note-poste-relie">Relié au poste principal « {posteRelie} »</p>}
           {!posteRelie && estAppliMobile && (
             <button type="button" className="lien lien-rejoindre-reseau" onClick={() => setRejoindreOuvert(true)}>
-              📶 Rejoindre le réseau de la boutique
+              <Icone nom="reseau" /> Rejoindre le réseau de la boutique
             </button>
           )}
           {/* Navigateur seulement : demande validée ensuite dans le site d'administration. */}
@@ -255,7 +256,7 @@ export default function Connexion({
             aria-label="Espace Admin"
             title="Espace Admin"
           >
-            ⚙
+            <Icone nom="reglages" />
           </button>
         )}
       </div>

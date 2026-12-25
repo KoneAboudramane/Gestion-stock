@@ -12,6 +12,7 @@ import {
   libelleDateVente,
 } from "../components/VenteApresCoupure";
 import FactureVente from "../components/FactureVente";
+import GrilleArticles, { BasculeAffichageArticles, lireAffichageArticles, retenirAffichageArticles } from "../components/GrilleArticles";
 import ModaleConfirmation from "../components/ModaleConfirmation";
 import { useDevise } from "../contexts/DeviseContext";
 import { formaterMontant, normaliserTelephone, telephoneValide } from "../lib/formatage";
@@ -29,6 +30,7 @@ import { compteClient } from "../services/comptesTiers";
 import { creerVente, ErreurVente, type VenteCreee } from "../services/ventes";
 import { obtenirProduit } from "../services/produits";
 import { ModaleCommandesClients, type CommandePreparee } from "./CommandesClients";
+import Icone from "../components/Icone";
 
 /**
  * Port navigateur de client-electron/src/pages/Caisse.tsx : même UI/logique,
@@ -101,6 +103,8 @@ export default function Caisse({ session }: { session: Session }) {
   const [erreurModale, setErreurModale] = useState<string | null>(null);
   const [modaleClientsOuverte, setModaleClientsOuverte] = useState(false);
   const [masquerRuptures, setMasquerRuptures] = useState(false);
+  // Fenêtre des articles en liste ou en photos : choix retenu sur cet appareil.
+  const [affichageArticles, setAffichageArticles] = useState(lireAffichageArticles);
   // Article de détail en rupture mais un article de gros en stock : la caisse
   // propose de détailler (tout vendeur peut le faire ici, l'opération est à son nom).
   const [detailEnCaisse, setDetailEnCaisse] = useState<{
@@ -754,7 +758,7 @@ export default function Caisse({ session }: { session: Session }) {
                 title="Enregistrer une commande client, à livrer plus tard (le stock ne bouge pas). Le panier en cours la pré-remplit."
                 onClick={ouvrirMiseEnCommande}
               >
-                📋 Passer commande
+                <Icone nom="commande" /> Passer commande
               </button>
               {peutSaisirApresCoupure && (
                 <ChampDateVente valeur={dateVenteApresCoupure} onValeur={setDateVenteApresCoupure} disabled={enCours} />
@@ -848,7 +852,7 @@ export default function Caisse({ session }: { session: Session }) {
             {erreur && <div className="message-erreur">{erreur}</div>}
             {avertissementsReserve.map((texte) => (
               <div key={texte} className="message-avertissement-reserve">
-                ⚠ {texte}
+                <Icone nom="attention" /> {texte}
               </div>
             ))}
           </div>
@@ -952,6 +956,13 @@ export default function Caisse({ session }: { session: Session }) {
                   <input type="checkbox" checked={masquerRuptures} onChange={(e) => setMasquerRuptures(e.target.checked)} />
                   Masquer les ruptures
                 </label>
+                <BasculeAffichageArticles
+                  affichage={affichageArticles}
+                  onChange={(affichage) => {
+                    setAffichageArticles(affichage);
+                    retenirAffichageArticles(affichage);
+                  }}
+                />
                 <div className="calculette-monnaie">
                   <ChampMontant placeholder="Montant reçu" value={montantRecuEspeces} onChange={setMontantRecuEspeces} />
                   <div className="monnaie-a-rendre">
@@ -962,119 +973,142 @@ export default function Caisse({ session }: { session: Session }) {
                   </div>
                 </div>
               </div>
-              <div className="catalogue-caisse">
-                <table className="tableau-catalogue carte-mobile">
-                  <thead>
-                    <tr>
-                      <th>N°</th>
-                      {catalogueAvecPhotos && <th className="colonne-photo">Photo</th>}
-                      <th>Référence</th>
-                      <th>Désignation</th>
-                      <th>Qté disponible</th>
-                      <th>Prix de vente</th>
-                      <th>Qté sélectionnée</th>
-                      <th>Total</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {catalogueModale.map((v, index) => {
-                      const quantiteBase = quantitesDisponiblesAjustees.get(v.id) ?? v.quantiteDisponible;
-                      const selection = selectionModale.find((s) => s.varianteId === v.id);
-                      const estSelectionnee = !!selection;
-                      const quantiteAjustee = quantiteBase - (selection?.quantite ?? 0);
-                      const enRupture = quantiteAjustee <= 0;
-                      return (
-                        <tr
-                          key={v.id}
-                          tabIndex={0}
-                          role="button"
-                          aria-pressed={estSelectionnee}
-                          className={[enRupture && !estSelectionnee ? "ligne-rupture" : "", estSelectionnee ? "ligne-selectionnee" : ""].filter(Boolean).join(" ") || undefined}
-                          onClick={() => selectionnerProduitModale(v)}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter" || e.key === " ") {
-                              e.preventDefault();
-                              selectionnerProduitModale(v);
-                            }
-                          }}
-                        >
-                          <td data-label="N°">{index + 1}</td>
-                          {catalogueAvecPhotos && (
-                            <td data-label="Photo" className="colonne-photo">
-                              <CellulePhoto
-                                vignette={v.vignette ?? ""}
-                                titre={v.produitNom}
-                                chargerGrande={() => grandePhotoVariante(v.produitId, v.id)}
-                              />
-                            </td>
-                          )}
-                          <td data-label="Référence">{v.reference || ""}</td>
-                          <td data-label="Désignation">
-                            {v.produitNom}
-                          </td>
-                          <td data-label="Qté disponible">{quantiteAjustee <= v.seuilAlerte ? <span className="badge-rupture">{quantiteAjustee}</span> : quantiteAjustee}</td>
-                          <td data-label="Prix de vente" onClick={selection ? (e) => e.stopPropagation() : undefined}>
-                            {selection ? (
-                              <ChampMontant
-                                className={
-                                  selection.prixUnitaire < v.prixAchat && !venteAPertePermise(v, selection.prixUnitaire)
-                                    ? "champ-invalide"
-                                    : undefined
-                                }
-                                title={selection.prixUnitaire < v.prixAchat ? "Le prix de vente est inférieur au prix d'achat." : undefined}
-                                value={String(selection.prixUnitaire)}
-                                onChange={(valeur) => modifierPrixSelectionModale(v.id, Number(valeur) || 0)}
-                              />
-                            ) : (
-                              <PrixCaisse variante={v} devise={devise} />
-                            )}
-                          </td>
-                          <td data-label="Qté sélectionnée" onClick={selection ? (e) => e.stopPropagation() : undefined}>
-                            {selection ? (
-                              <div className="qte-selection-controle">
-                                <input
-                                  className="champ-quantite"
-                                  type="number"
-                                  min={0.01}
-                                  step="any"
-                                  value={selection.quantite}
-                                  onChange={(e) => modifierQuantiteSelectionModale(v.id, Number(e.target.value) || 0)}
-                                />
-                                <button type="button" className="bouton-deselection" onClick={() => deselectionnerModale(v.id)} title="Retirer de la sélection">
-                                  ✕
-                                </button>
-                              </div>
-                            ) : null}
-                          </td>
-                          <td data-label="Total">{selection ? `${formaterMontant(Math.round(selection.quantite * selection.prixUnitaire))} ${devise}` : ""}</td>
-                        </tr>
-                      );
-                    })}
-                    {catalogueModale.length === 0 && (
+              {affichageArticles === "photos" ? (
+                <GrilleArticles
+                  articles={catalogueModale}
+                  catalogue={catalogue}
+                  recherche={terme}
+                  onEffacerRecherche={() => setTerme("")}
+                  quantiteDisponible={(v) => quantitesDisponiblesAjustees.get(v.id) ?? v.quantiteDisponible}
+                  quantiteChoisie={(v) => selectionModale.find((s) => s.varianteId === v.id)?.quantite ?? 0}
+                  prix={(v) => {
+                    const selection = selectionModale.find((s) => s.varianteId === v.id);
+                    // Prix changé à la main dans la liste : c'est lui qui sera facturé.
+                    return selection && selection.prixUnitaire !== v.prixVente ? (
+                      `${formaterMontant(selection.prixUnitaire)} ${devise}`
+                    ) : (
+                      <PrixCaisse variante={v} devise={devise} />
+                    );
+                  }}
+                  chargerPhoto={grandePhotoVariante}
+                  onAjouter={selectionnerProduitModale}
+                  onQuantite={(v, quantite) => modifierQuantiteSelectionModale(v.id, quantite)}
+                />
+              ) : (
+                <div className="catalogue-caisse">
+                  <table className="tableau-catalogue carte-mobile">
+                    <thead>
                       <tr>
-                        <td colSpan={7} className="liste-vide">
-                          Aucun article ne correspond.
-                        </td>
+                        <th>N°</th>
+                        {catalogueAvecPhotos && <th className="colonne-photo">Photo</th>}
+                        <th>Référence</th>
+                        <th>Désignation</th>
+                        <th>Qté disponible</th>
+                        <th>Prix de vente</th>
+                        <th>Qté sélectionnée</th>
+                        <th>Total</th>
                       </tr>
-                    )}
-                    {/* Lignes vides pour que le tableau soit déjà tracé (grille visible,
-                        au moins 10 lignes) même quand peu d'articles correspondent. */}
-                    {catalogueModale.length > 0 &&
-                      Array.from({ length: Math.max(0, 10 - catalogueModale.length) }).map((_, i) => (
-                        <tr key={`vide-${i}`} className="ligne-groupe-vide">
-                          <td>&nbsp;</td>
-                          {catalogueAvecPhotos && <td className="colonne-photo">&nbsp;</td>}
-                          <td>&nbsp;</td>
-                          <td>&nbsp;</td>
-                          <td>&nbsp;</td>
-                          <td>&nbsp;</td>
-                          <td>&nbsp;</td>
-                          <td>&nbsp;</td>
+                    </thead>
+                    <tbody>
+                      {catalogueModale.map((v, index) => {
+                        const quantiteBase = quantitesDisponiblesAjustees.get(v.id) ?? v.quantiteDisponible;
+                        const selection = selectionModale.find((s) => s.varianteId === v.id);
+                        const estSelectionnee = !!selection;
+                        const quantiteAjustee = quantiteBase - (selection?.quantite ?? 0);
+                        const enRupture = quantiteAjustee <= 0;
+                        return (
+                          <tr
+                            key={v.id}
+                            tabIndex={0}
+                            role="button"
+                            aria-pressed={estSelectionnee}
+                            className={[enRupture && !estSelectionnee ? "ligne-rupture" : "", estSelectionnee ? "ligne-selectionnee" : ""].filter(Boolean).join(" ") || undefined}
+                            onClick={() => selectionnerProduitModale(v)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                selectionnerProduitModale(v);
+                              }
+                            }}
+                          >
+                            <td data-label="N°">{index + 1}</td>
+                            {catalogueAvecPhotos && (
+                              <td data-label="Photo" className="colonne-photo">
+                                <CellulePhoto
+                                  vignette={v.vignette ?? ""}
+                                  titre={v.produitNom}
+                                  chargerGrande={() => grandePhotoVariante(v.produitId, v.id)}
+                                />
+                              </td>
+                            )}
+                            <td data-label="Référence">{v.reference || ""}</td>
+                            <td data-label="Désignation">
+                              {v.produitNom}
+                            </td>
+                            <td data-label="Qté disponible">{quantiteAjustee <= v.seuilAlerte ? <span className="badge-rupture">{quantiteAjustee}</span> : quantiteAjustee}</td>
+                            <td data-label="Prix de vente" onClick={selection ? (e) => e.stopPropagation() : undefined}>
+                              {selection ? (
+                                <ChampMontant
+                                  className={
+                                    selection.prixUnitaire < v.prixAchat && !venteAPertePermise(v, selection.prixUnitaire)
+                                      ? "champ-invalide"
+                                      : undefined
+                                  }
+                                  title={selection.prixUnitaire < v.prixAchat ? "Le prix de vente est inférieur au prix d'achat." : undefined}
+                                  value={String(selection.prixUnitaire)}
+                                  onChange={(valeur) => modifierPrixSelectionModale(v.id, Number(valeur) || 0)}
+                                />
+                              ) : (
+                                <PrixCaisse variante={v} devise={devise} />
+                              )}
+                            </td>
+                            <td data-label="Qté sélectionnée" onClick={selection ? (e) => e.stopPropagation() : undefined}>
+                              {selection ? (
+                                <div className="qte-selection-controle">
+                                  <input
+                                    className="champ-quantite"
+                                    type="number"
+                                    min={0.01}
+                                    step="any"
+                                    value={selection.quantite}
+                                    onChange={(e) => modifierQuantiteSelectionModale(v.id, Number(e.target.value) || 0)}
+                                  />
+                                  <button type="button" className="bouton-deselection" onClick={() => deselectionnerModale(v.id)} title="Retirer de la sélection">
+                                    <Icone nom="fermer" />
+                                  </button>
+                                </div>
+                              ) : null}
+                            </td>
+                            <td data-label="Total">{selection ? `${formaterMontant(Math.round(selection.quantite * selection.prixUnitaire))} ${devise}` : ""}</td>
+                          </tr>
+                        );
+                      })}
+                      {catalogueModale.length === 0 && (
+                        <tr>
+                          <td colSpan={7} className="liste-vide">
+                            Aucun article ne correspond.
+                          </td>
                         </tr>
-                      ))}
-                  </tbody>
-                </table>
-              </div>
+                      )}
+                      {/* Lignes vides pour que le tableau soit déjà tracé (grille visible,
+                          au moins 10 lignes) même quand peu d'articles correspondent. */}
+                      {catalogueModale.length > 0 &&
+                        Array.from({ length: Math.max(0, 10 - catalogueModale.length) }).map((_, i) => (
+                          <tr key={`vide-${i}`} className="ligne-groupe-vide">
+                            <td>&nbsp;</td>
+                            {catalogueAvecPhotos && <td className="colonne-photo">&nbsp;</td>}
+                            <td>&nbsp;</td>
+                            <td>&nbsp;</td>
+                            <td>&nbsp;</td>
+                            <td>&nbsp;</td>
+                            <td>&nbsp;</td>
+                            <td>&nbsp;</td>
+                          </tr>
+                        ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -1096,7 +1130,7 @@ export default function Caisse({ session }: { session: Session }) {
                   className={ongletModaleClients === "reguliers" ? "actif" : ""}
                   onClick={() => setOngletModaleClients("reguliers")}
                 >
-                  <span className="icone-menu-modale">👥</span>
+                  <span className="icone-menu-modale"><Icone nom="clients" /></span>
                   Clients réguliers
                   <span className="compteur-menu-modale">{clients.length}</span>
                 </button>
@@ -1105,12 +1139,12 @@ export default function Caisse({ session }: { session: Session }) {
                   className={ongletModaleClients === "occasionnel" ? "actif" : ""}
                   onClick={() => setOngletModaleClients("occasionnel")}
                 >
-                  <span className="icone-menu-modale">🚶</span>
+                  <span className="icone-menu-modale"><Icone nom="passage" /></span>
                   Client de passage
                 </button>
                 {clientId && (
                   <button type="button" className="bouton-menu-danger" onClick={retirerClient}>
-                    <span className="icone-menu-modale">✕</span>
+                    <span className="icone-menu-modale"><Icone nom="fermer" /></span>
                     Retirer « {clientTerme} »
                   </button>
                 )}
@@ -1229,7 +1263,7 @@ export default function Caisse({ session }: { session: Session }) {
                                 <td data-label="Crédit en cours" className="nowrap">
                                   {solde > 0 ? (
                                     <span className={info?.enRetard ? "badge-credit-retard" : "badge-credit"}>
-                                      {info?.enRetard ? "⚠ " : ""}
+                                      {info?.enRetard && <Icone nom="attention" />}
                                       {formaterMontant(solde)} {devise}
                                       {info?.enRetard ? " · en retard" : ""}
                                     </span>
@@ -1347,13 +1381,13 @@ export default function Caisse({ session }: { session: Session }) {
                     {formaterMontant(l.sousTotal)}
                     {l.sousPrixAchat && (
                       <span className="badge-rupture" title="Sous le prix d'achat">
-                        ⚠
+                        <Icone nom="attention" />
                       </span>
                     )}
                   </td>
                   <td className="colonne-supprimer">
                     <button type="button" className="lien-icone lien-icone-danger" title="Retirer du panier" onClick={() => retirerLigne(l.varianteId)}>
-                      ✕
+                      <Icone nom="fermer" />
                     </button>
                   </td>
                 </tr>
